@@ -122,11 +122,11 @@ Contextual Encapsulation</h1>
 <div class="ttc" id="astructsbgl__Context_html"><div class="ttname"><a href="structsbgl__Context.html">sbgl_Context</a></div><div class="ttdoc">Engine context.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00268">sbgl_types.h:268</a></div></div>
 <div class="ttc" id="astructsbgl__Context_html_a2e852292cbacb1ba95293ded643212e6"><div class="ttname"><a href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">sbgl_Context::inner</a></div><div class="ttdeci">void * inner</div><div class="ttdoc">Opaque pointer to the internal engine state.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00278">sbgl_types.h:278</a></div></div>
 <div class="ttc" id="astructsbgl__Context_html_abe268ff7fded4efc67005acc9b7f42f0"><div class="ttname"><a href="structsbgl__Context.html#abe268ff7fded4efc67005acc9b7f42f0">sbgl_Context::result</a></div><div class="ttdeci">sbgl_Result result</div><div class="ttdoc">Status of the last major operation.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00286">sbgl_types.h:286</a></div></div>
-</div><!-- fragment --><p>This design ensures that:</p><ul>
-<li>Input state is thread-safe relative to the context.</li>
-<li>The state is always available internally without making system calls.</li>
-<li>Multiple windows can have independent input states.</li>
-<li>The public API remains strictly controlled.</li>
+</div><!-- fragment --><p>This design provides per-context input storage. It does not make concurrent access to a context thread-safe.</p>
+<p>The context model provides:</p><ul>
+<li>Input state is stored for retrieval between event-polling calls.</li>
+<li>Separate contexts have separate input storage.</li>
+<li>The public API exposes input through a read-only state pointer.</li>
 </ul>
 <h1><a class="anchor" id="the-key-map-pattern"></a>
 The Key Map Pattern</h1>
@@ -251,13 +251,13 @@ Technical Summary</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">Feature   </th><th class="markdownTableHeadLeft">Implementation   </th><th class="markdownTableHeadLeft">Benefit    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>State Storage</b>   </td><td class="markdownTableBodyLeft">Embedded in <code><a class="el" href="structsbgl__InternalContext.html" title="Internal state for the engine context.">sbgl_InternalContext</a></code>   </td><td class="markdownTableBodyLeft">Strict encapsulation and thread-safety.    </td></tr>
+<td class="markdownTableBodyLeft"><b>State Storage</b>   </td><td class="markdownTableBodyLeft">Embedded in <code><a class="el" href="structsbgl__InternalContext.html" title="Internal state for the engine context.">sbgl_InternalContext</a></code>   </td><td class="markdownTableBodyLeft">Per-context input state; concurrent access requires external synchronization.    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Polling</b>   </td><td class="markdownTableBodyLeft">Event-driven (Async)   </td><td class="markdownTableBodyLeft">Zero OS overhead during frame logic.    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft"><b>Data Layout</b>   </td><td class="markdownTableBodyLeft">Tightly packed fixed arrays   </td><td class="markdownTableBodyLeft">Cache efficiency and batch-processing support.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Memory</b>   </td><td class="markdownTableBodyLeft">O(1) Allocation (Arena)   </td><td class="markdownTableBodyLeft">No dynamic allocation during input events.   </td></tr>
+<td class="markdownTableBodyLeft"><b>Memory</b>   </td><td class="markdownTableBodyLeft">Fixed arrays in the context   </td><td class="markdownTableBodyLeft">Input events update existing storage; they do not allocate per event.   </td></tr>
 </table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

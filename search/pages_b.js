@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['performance_20telemetry_20system_0',['Performance Telemetry System',['../md_docs_2manual_2telemetry.html',1,'']]],
-  ['pipeline_1',['SBgl Rendering Pipeline',['../md_docs_2manual_2rendering__pipeline.html',1,'']]],
-  ['platform_20abstraction_20layer_20hal_2',['SBgl Platform Abstraction Layer (HAL)',['../md_docs_2manual_2platform__abstraction.html',1,'']]]
+  ['rendering_20examples_0',['Voxel Rendering Examples',['../md_docs_2manual_2voxel__rendering.html',1,'']]],
+  ['rendering_20guide_1',['Triangle Rendering Guide',['../md_docs_2getting__started_2first__triangle.html',1,'']]],
+  ['rendering_20pipeline_2',['SBgl Rendering Pipeline',['../md_docs_2manual_2rendering__pipeline.html',1,'']]],
+  ['roadmap_3',['SBgl Roadmap',['../md_docs_2ROADMAP.html',1,'']]]
 ];

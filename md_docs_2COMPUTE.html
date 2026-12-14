@@ -119,7 +119,7 @@ Differences Between Compute and Graphics Shaders</h1>
 </ul>
 <h1><a class="anchor" id="using-the-compute-api"></a>
 Using the Compute API</h1>
-<p>SBgl provides a streamlined API for creating and executing compute pipelines.</p>
+<p>SBgl exposes compute-pipeline creation, dispatch, and explicit memory-barrier calls.</p>
 <h2><a class="anchor" id="creating-a-compute-pipeline"></a>
 Creating a Compute Pipeline</h2>
 <p>A compute pipeline is created from a single shader stage. The shader must be loaded with the <code>SBGL_SHADER_STAGE_COMPUTE</code> stage.</p>
@@ -133,12 +133,25 @@ Creating a Compute Pipeline</h2>
 </div><!-- fragment --><h2><a class="anchor" id="dispatching-work"></a>
 Dispatching Work</h2>
 <p>Execution is triggered using <code>sbgl_DispatchCompute</code>. The parameters specify the number of workgroups to launch.</p>
-<div class="fragment"><div class="line"><a class="code hl_function" href="sbgl_8h.html#a82de834b156624a808218e770f0d18ee">sbgl_BindComputePipeline</a>(ctx, pipeline);</div>
-<div class="line"><span class="comment">// Dispatch 64x64 workgroups (Z=1 for 2D tasks)</span></div>
+<p>Compute commands must be recorded inside an active frame command stream. Start the frame before binding pipelines, and finish it through the graphics lifecycle so the command buffer is submitted and presented:</p>
+<div class="fragment"><div class="line"><a class="code hl_function" href="sbgl_8h.html#aa67b5f075dc291ef0edf00baadb3dc99">sbgl_BeginCompute</a>(ctx);</div>
+<div class="line"> </div>
+<div class="line"><a class="code hl_function" href="sbgl_8h.html#a82de834b156624a808218e770f0d18ee">sbgl_BindComputePipeline</a>(ctx, pipeline);</div>
 <div class="line"><a class="code hl_function" href="sbgl_8h.html#afeff46583789a993bc89549177631ae8">sbgl_DispatchCompute</a>(ctx, 64, 64, 1);</div>
+<div class="line"> </div>
+<div class="line"><a class="code hl_function" href="sbgl_8h.html#a8f8504a80fcb93ec6a2a64400f395713">sbgl_EndCompute</a>(ctx);</div>
+<div class="line"> </div>
+<div class="line"><a class="code hl_function" href="sbgl_8h.html#ae766fcd081bc95541c9bc89dd1f95e52">sbgl_BeginDrawing</a>(ctx);</div>
+<div class="line"><span class="comment">/* Graphics work, if any. */</span></div>
+<div class="line"><a class="code hl_function" href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a>(ctx);</div>
+<div class="ttc" id="asbgl_8h_html_a7ed3273fa5fa3d7b9f48fcff63652049"><div class="ttname"><a href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a></div><div class="ttdeci">void sbgl_EndDrawing(sbgl_Context *ctx)</div><div class="ttdoc">Finalizes the current frame and presents it to the screen.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00315">sbgl_core.c:315</a></div></div>
 <div class="ttc" id="asbgl_8h_html_a82de834b156624a808218e770f0d18ee"><div class="ttname"><a href="sbgl_8h.html#a82de834b156624a808218e770f0d18ee">sbgl_BindComputePipeline</a></div><div class="ttdeci">void sbgl_BindComputePipeline(sbgl_Context *ctx, sbgl_ComputePipeline pipeline)</div><div class="ttdoc">Binds a compute pipeline for subsequent dispatch calls.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00649">sbgl_core.c:649</a></div></div>
+<div class="ttc" id="asbgl_8h_html_a8f8504a80fcb93ec6a2a64400f395713"><div class="ttname"><a href="sbgl_8h.html#a8f8504a80fcb93ec6a2a64400f395713">sbgl_EndCompute</a></div><div class="ttdeci">void sbgl_EndCompute(sbgl_Context *ctx)</div><div class="ttdoc">Finalizes the compute phase.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00385">sbgl_core.c:385</a></div></div>
+<div class="ttc" id="asbgl_8h_html_aa67b5f075dc291ef0edf00baadb3dc99"><div class="ttname"><a href="sbgl_8h.html#aa67b5f075dc291ef0edf00baadb3dc99">sbgl_BeginCompute</a></div><div class="ttdeci">void sbgl_BeginCompute(sbgl_Context *ctx)</div><div class="ttdoc">Prepares the engine for compute operations before the main drawing pass.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00344">sbgl_core.c:344</a></div></div>
+<div class="ttc" id="asbgl_8h_html_ae766fcd081bc95541c9bc89dd1f95e52"><div class="ttname"><a href="sbgl_8h.html#ae766fcd081bc95541c9bc89dd1f95e52">sbgl_BeginDrawing</a></div><div class="ttdeci">void sbgl_BeginDrawing(sbgl_Context *ctx)</div><div class="ttdoc">Prepares the engine for a new frame of drawing.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00262">sbgl_core.c:262</a></div></div>
 <div class="ttc" id="asbgl_8h_html_afeff46583789a993bc89549177631ae8"><div class="ttname"><a href="sbgl_8h.html#afeff46583789a993bc89549177631ae8">sbgl_DispatchCompute</a></div><div class="ttdeci">void sbgl_DispatchCompute(sbgl_Context *ctx, uint32_t groupCountX, uint32_t groupCountY, uint32_t groupCountZ)</div><div class="ttdoc">Dispatches a compute workload.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00657">sbgl_core.c:657</a></div></div>
-</div><!-- fragment --><h2><a class="anchor" id="memory-synchronization"></a>
+</div><!-- fragment --><p><code>sbgl_BeginCompute</code> starts the frame when one is not already active; <code>sbgl_EndCompute</code> does not submit the command buffer. <code>sbgl_EndDrawing</code> performs submission and presentation. A compute-only application must still record a drawing phase so the swapchain image receives the presentation layout transition; presenting after compute without that phase is invalid in the current backend.</p>
+<h2><a class="anchor" id="memory-synchronization"></a>
 Memory Synchronization</h2>
 <p>Because the GPU may execute commands asynchronously, synchronization is required when one operation depends on the results of another. <code>sbgl_MemoryBarrier</code> ensures that memory writes are visible to subsequent operations.</p>
 <div class="fragment"><div class="line"><span class="comment">// Ensure compute writes are complete before the graphics pipeline reads them</span></div>
@@ -151,22 +164,21 @@ Memory Synchronization</h2>
 <div class="ttc" id="asbgl__types_8h_html_a9de58aad9f996b2eb33daa6f2e387e62ab0cfbd63228f2890db7d67937a556310"><div class="ttname"><a href="sbgl__types_8h.html#a9de58aad9f996b2eb33daa6f2e387e62ab0cfbd63228f2890db7d67937a556310">SBGL_BARRIER_COMPUTE_TO_GRAPHICS</a></div><div class="ttdeci">@ SBGL_BARRIER_COMPUTE_TO_GRAPHICS</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00145">sbgl_types.h:145</a></div></div>
 </div><!-- fragment --><h1><a class="anchor" id="gpu-driven-frustum-culling"></a>
 GPU-Driven Frustum Culling</h1>
-<p>One of the most powerful applications of compute shaders in SBgl is GPU-driven culling. In traditional engines, the CPU iterates over every object to determine visibility. For scenes with millions of voxels or instances, this becomes a major bottleneck.</p>
-<p>SBgl shifts this responsibility to the GPU:</p>
+<p>The voxel example performs chunk visibility testing on the GPU. The CPU iterates over required chunk coordinates, while a compute shader tests stored bounds and writes indirect draw commands.</p>
 <ul>
 <li><b>Visibility Testing:</b> A compute shader tests each chunk or object against the camera's view frustum.</li>
-<li><b>Indirect Draw Generation:</b> The compute shader populates a buffer with <code>VkDrawIndexedIndirectCommand</code> structures. Only visible objects are added to this buffer.</li>
-<li><b>Single Draw Call:</b> The CPU issues one <code>vkCmdDrawIndexedIndirect</code> call. The GPU then renders exactly the number of visible instances determined by the compute shader.</li>
+<li><b>Indirect Draw Generation:</b> The compute shader writes one <code>VkDrawIndexedIndirectCommand</code> entry per configured slot. Invisible or empty entries have zero draw counts.</li>
+<li><b>Fixed-Count Submission:</b> The CPU issues one <code>vkCmdDrawIndexedIndirect</code> call with the configured slot capacity. The current path does not compact visible entries or submit an indirect GPU-generated draw count.</li>
 </ul>
-<p>This approach minimizes CPU overhead and eliminates the need to transfer visibility results back from the GPU.</p>
+<p>This approach avoids CPU-side visibility readback, but indirect-command processing still scales with slot capacity. The <code>voxel3D</code> culling shader currently uses a hardcoded bound of 512; capacities above that are truncated and some smaller nonmultiples of the 64-invocation workgroup size can access beyond allocated arrays. Treat other capacities as unsupported until the bound is derived from the actual allocation and the final workgroup is guarded.</p>
 <h1><a class="anchor" id="other-applications"></a>
 Other Applications</h1>
-<p>The compute API supports various other advanced techniques:</p>
+<p>Compute dispatch can also be used for other GPU data-parallel work, provided the required buffer access and synchronization barriers are recorded:</p>
 <ul>
-<li><b>Particle Systems:</b> Simulating millions of particles with complex physics (gravity, collisions) entirely on the GPU.</li>
-<li><b>Post-Processing:</b> Implementing sophisticated image filters like Bloom, Depth of Field, or Temporal Anti-Aliasing (TAA) through compute-based image manipulation.</li>
-<li><b>Terrain Generation:</b> Procedurally generating heightmaps or voxel data on the fly based on player proximity.</li>
-<li><b>Physics Integration:</b> Resolving collisions and constraints for large-scale simulations directly within the graphics memory space. </li>
+<li>Particle integration and collision queries.</li>
+<li>Image filters and post-processing, once image storage and layout transitions are available in the application path.</li>
+<li>Procedural terrain or voxel occupancy generation, as demonstrated by the 3D voxel example.</li>
+<li>Physics or constraint iterations that operate on storage buffers. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

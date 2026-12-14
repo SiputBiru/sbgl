@@ -135,14 +135,14 @@ Physical Device Selection</h1>
 <p>The <code><a class="el" href="sbgl__backend__vulkan_8c.html#a4248a130792631b938856c786dd62eec">select_physical_device()</a></code> function identifies the most suitable hardware:</p>
 <ul>
 <li><b>Enumeration:</b> All available GPUs (NVIDIA, AMD, Intel) are queried.</li>
-<li><b>Preference:</b> A <code>VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU</code> is searched for first.</li>
-<li><b>Queue Support:</b> The chosen GPU must have a "Queue Family" that supports <b>both</b> Graphics commands and Surface Presentation.</li>
+<li><b>Preference:</b> The first discrete GPU is selected if present; otherwise the first enumerated GPU is selected. Device suitability and required-feature support are not comprehensively checked before device creation.</li>
+<li><b>Queue Support:</b> A graphics queue family supporting presentation to the created surface is required.</li>
 </ul>
 <h1><a class="anchor" id="logical-device-and-queue-management"></a>
 Logical Device and Queue Management</h1>
 <p>Once a GPU is chosen, a <code>VkDevice</code> is created.</p>
 <ul>
-<li><b>Dynamic Rendering:</b> The <code>dynamicRendering</code> feature is enabled. This allows drawing directly to an image without the overhead of pre-defined RenderPass objects.</li>
+<li><b>Enabled features:</b> Dynamic rendering, Buffer Device Address, shader 64-bit integers, shader draw parameters, multi-draw indirect, and host query reset are requested. Several are enabled without a prior support query, so devices lacking them may fail device creation.</li>
 <li><b>Queues:</b> A single Graphics Queue is requested. This is the "lane" where drawing instructions are sent to the hardware.</li>
 </ul>
 <h1><a class="anchor" id="debugging--validation"></a>
@@ -150,7 +150,7 @@ Debugging &amp; Validation</h1>
 <p>To ensure API correctness, SBgl provides configurable Vulkan validation through the <code>enableValidation</code> flag in <code><a class="el" href="structsbgl__InitConfig.html" title="Configuration for engine initialization.">sbgl_InitConfig</a></code>:</p>
 <ul>
 <li><b>Condition:</b> When <code>enableValidation</code> is true, the backend requests the <code>"VK_LAYER_KHRONOS_validation"</code> layer and sets up a debug messenger.</li>
-<li><b>Debug Messenger:</b> The <code>VK_EXT_debug_utils</code> extension routes validation messages through SBgl's logging system with source location tracking (file, line, function).</li>
+<li><b>Debug Messenger:</b> When validation is enabled, the backend attempts to create a debug messenger and routes messages through SBgl logging. The source does not currently add <code>VK_EXT_debug_utils</code> to the requested instance-extension list; availability and messenger creation need to be verified.</li>
 <li><b>Reporting:</b> Validation errors and warnings are printed to <code>stderr</code> with category tagging (e.g., <code>[GFX]</code>) for filtering.</li>
 <li><b>Performance:</b> Set <code>enableValidation = false</code> in production to eliminate real-time API checking overhead.</li>
 </ul>
@@ -212,20 +212,20 @@ Frame Presentation</h2>
 <hr  />
 <h1><a class="anchor" id="memory-management--lifecycle"></a>
 Memory Management &amp; Lifecycle</h1>
-<p>SBgl strictly avoids standard <code>malloc</code>/<code>free</code> calls and individual <code>vkCreateBuffer</code> operations during its runtime to ensure deterministic performance and prevent memory fragmentation.</p>
+<p>The backend uses arenas and preallocated Vulkan memory heaps for several allocation paths. It also creates individual <code>VkBuffer</code> objects, and arena growth uses standard heap allocation. This section describes the current implementation rather than a no-allocation runtime guarantee.</p>
 <h2><a class="anchor" id="hybrid-gpu-memory-manager"></a>
 Hybrid GPU Memory Manager</h2>
 <p>The backend implements a Hybrid GPU Memory Manager that handles all buffer allocations through sub-allocation from pre-allocated physical memory pools.</p>
 <ul>
-<li><b>Sub-allocation via <code>sbgl_gfx_CreateBuffer</code></b>: Instead of calling <code>vkCreateBuffer</code> for every request, <code>sbgl_gfx_CreateBuffer</code> identifies the target heap (Static, Dynamic, or Managed) and returns a sub-allocated range (offset and size) within a master buffer.</li>
+<li><b>Sub-allocation via <code>sbgl_gfx_CreateBuffer</code></b>: A <code>VkBuffer</code> is created per resource and its memory is bound to a range in one of the preallocated heaps. Heap selection is based on broad usage categories.</li>
 <li><b>Reduced Driver Pressure</b>: By managing memory internally, the system reduces the number of memory-map operations and descriptor updates required per frame.</li>
 </ul>
 <h2><a class="anchor" id="managed-heap-range-tracking"></a>
 Managed Heap Range Tracking</h2>
 <p>For resources with non-linear lifecycles, the Managed Heap utilizes an internal array-based tracker to maintain visibility of active and free ranges.</p>
 <ul>
-<li><b>Metadata Storage</b>: Range metadata is stored in a flat array, allowing the memory manager to perform rapid searches for free space without pointer indirection.</li>
-<li><b>Fragmentation Control</b>: The manager prioritizes contiguous blocks and can merge adjacent free ranges, ensuring high density for intermediate-lifetime data like voxel chunks.</li>
+<li><b>Metadata Storage</b>: Range metadata is stored in a fixed array of 1024 entries and searched linearly.</li>
+<li><b>Fragmentation Control</b>: The managed allocator uses first-fit ranges and attempts to merge adjacent free ranges. Its fixed 1024-entry range table can limit allocation patterns.</li>
 </ul>
 <h2><a class="anchor" id="dynamic-swapchain-recreation-markrewind"></a>
 Dynamic Swapchain Recreation (Mark/Rewind)</h2>
@@ -235,14 +235,14 @@ Dynamic Swapchain Recreation (Mark/Rewind)</h2>
 <li><b>The Rewind</b>: During the <code>cleanup_swapchain</code> phase, the backend calls <code><a class="el" href="sbl__arena_8h.html#abfb39bd6a9c24d9028de871cca91c02b">sbl_arena_rewind()</a></code> to reset the arena to that bookmark.</li>
 <li><b>The Recreation</b>: The new, appropriately sized arrays are then pushed back onto the arena at the same location.</li>
 </ul>
-<p>This pattern allows the engine to handle resize events without increasing the memory footprint or leaking memory.</p>
+<p>This is the current implementation strategy, but the swapchain arrays share the context's persistent arena with unrelated long-lived allocations. Rewinding the shared arena can invalidate later allocations, so this strategy is not safe until swapchain storage has independent ownership.</p>
 <hr  />
 <h1><a class="anchor" id="context-based-backend-multi-context-support"></a>
 Context-Based Backend (Multi-Context Support)</h1>
-<p>The graphics backend is fully decoupled from global state. All Vulkan function pointers and device state are stored within an opaque <code><a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a></code> structure.</p>
+<p>The backend stores Vulkan device dispatch and state in <code><a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a></code>. Platform and Vulkan code paths remain compile-time selected. This storage layout does not by itself establish concurrent multi-context correctness.</p>
 <ul>
-<li><b>Initialization:</b> <code>sbgl_gfx_Init</code> accepts a <code>sbgl_Window*</code> and an <code>SblArena*</code> for all its internal state allocations.</li>
-<li><b>Reentrancy:</b> Multiple SBgl contexts can exist simultaneously, each with its own independent Vulkan logical device and swapchain.</li>
+<li><b>Initialization:</b> <code>sbgl_gfx_Init</code> accepts a <code>sbgl_Window*</code> and an <code>SblArena*</code> for backend state allocations.</li>
+<li><b>Context state:</b> Vulkan dispatch and backend fields are stored in <code><a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a></code>. Independent concurrent contexts and windows have not been established by runtime testing.</li>
 </ul>
 <h2><a class="anchor" id="configurable-resource-limits-1"></a>
 Configurable Resource Limits</h2>
@@ -280,14 +280,14 @@ Configurable Resource Limits</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Pipelines   </td><td class="markdownTableBodyNone">256   </td><td class="markdownTableBodyNone">16   </td><td class="markdownTableBodyNone">~8KB per 256 entries   </td></tr>
 </table>
-<p>Limits below the minimum are automatically clamped. Resource arrays are allocated from the persistent arena during initialization and remain fixed for the context lifetime to ensure O(1) handle lookups.</p>
+<p>Limits below the minimum are automatically clamped. Resource arrays are allocated during initialization and remain fixed for the context lifetime. Handle lookup is direct by index after validation; allocation of a free handle currently scans the active array.</p>
 <hr  />
 <h1><a class="anchor" id="gpu-synchronization--teardown"></a>
 GPU Synchronization &amp; Teardown</h1>
 <dl class="section warning"><dt>Warning</dt><dd><b>GPU Synchronization is Mandatory:</b> In Vulkan, the CPU and GPU operate asynchronously. It is illegal to destroy a resource (Pipeline, Buffer, Shader) that is currently being used by the GPU or is referenced by a command buffer that has been submitted but not yet finished execution.</dd></dl>
 <h2><a class="anchor" id="safe-teardown-pattern"></a>
 Safe Teardown Pattern</h2>
-<p>Before destroying resources during application shutdown or major state transitions, the CPU MUST wait for the GPU to become idle.</p>
+<p>Before destroying resources that may still be referenced by submitted GPU work, the CPU must ensure that work has completed. <code><a class="el" href="sbgl_8h.html#ad31330828b674339c58edc4d5536fbf9" title="Synchronizes the CPU with the GPU, waiting for all commands to complete.">sbgl_DeviceWaitIdle()</a></code> provides a coarse device-wide wait for teardown; per-resource safe destruction without a device-wide stall is not currently documented as available.</p>
 <div class="fragment"><div class="line"><span class="comment">// Correct shutdown sequence</span></div>
 <div class="line"><span class="keywordflow">while</span> (!<a class="code hl_function" href="sbgl_8h.html#a462685de5f942231920818b330ec6718">sbgl_WindowShouldClose</a>(ctx)) {</div>
 <div class="line">    <span class="comment">// ... main loop ...</span></div>
@@ -317,19 +317,19 @@ Validation Errors</h2>
 <p>SBgl maintains this synchronization as explicit. This prevents unnecessary stalls during execution while ensuring full API correctness during cleanup.</p>
 <h1><a class="anchor" id="buffer-device-address-bda"></a>
 Buffer Device Address (BDA)</h1>
-<p>SBgl utilizes the <code>VK_KHR_buffer_device_address</code> extension (core in Vulkan 1.3) to achieve efficient memory access.</p>
+<p>SBgl requests Vulkan 1.3 and the <code>VK_KHR_buffer_device_address</code> device extension/feature path to access buffers through 64-bit device addresses.</p>
 <ul>
 <li><b>Pointer-Like Access:</b> BDA allows the GPU to access buffer memory via 64-bit GPU virtual addresses rather than traditional descriptor sets.</li>
-<li><b>Reduced Binding Overhead:</b> By passing these addresses directly (e.g., via Push Constants), the engine eliminates the need to frequently update and rebind descriptor sets for every draw call.</li>
-<li><b>DOD Alignment:</b> This enables more efficient data-oriented structures on the GPU, such as linked lists or trees stored in a single large buffer and traversed using raw addresses.</li>
+<li><b>Binding Model:</b> The current voxel and batch shaders use buffer device addresses passed through push constants; alternative descriptor-based paths are not currently implemented for these shaders.</li>
+<li><b>Addressing:</b> Device addresses allow shaders to index buffer-backed structures through 64-bit addresses. Correct allocation flags, memory binding, feature support, and address alignment remain required.</li>
 </ul>
 <h1><a class="anchor" id="indirect-drawing"></a>
 Indirect Drawing</h1>
 <p>To maximize the "Where there is one, there are many" mandate, SBgl employs Indirect Drawing for its automated batching system.</p>
 <ul>
-<li><b>CPU Submission:</b> The CPU records a single <code>vkCmdDrawIndirect</code> (or <code>vkCmdDrawIndexedIndirect</code>) command.</li>
+<li><b>CPU Submission:</b> The CPU can record one <code>vkCmdDrawIndexedIndirect</code> command for an array of indexed indirect commands.</li>
 <li><b>GPU Execution:</b> The actual draw parameters (vertex count, instance count, first vertex, etc.) are read by the GPU from a buffer at execution time.</li>
-<li><b>Batch Processing:</b> This allows thousands of draw calls to be submitted with minimal CPU overhead, as the CPU only needs to update a single "draw command buffer" rather than recording individual commands for every object.</li>
+<li><b>Batch Processing:</b> The current command records the configured number of entries in the indirect buffer. It does not use an indirect-count command to submit only visible entries.</li>
 </ul>
 <h1><a class="anchor" id="function-loading-volk"></a>
 Function Loading (volk)</h1>
@@ -349,16 +349,16 @@ Technical Summary</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Meta-loader</b>   </td><td class="markdownTableBodyLeft">volk (v1.4.350)   </td><td class="markdownTableBodyLeft">Device-level function dispatching via device tables.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>Rendering</b>   </td><td class="markdownTableBodyLeft">Dynamic Rendering   </td><td class="markdownTableBodyLeft">No RenderPass/Framebuffer boilerplate.    </td></tr>
+<td class="markdownTableBodyLeft"><b>Rendering</b>   </td><td class="markdownTableBodyLeft">Dynamic Rendering   </td><td class="markdownTableBodyLeft">Uses <code>vkCmdBeginRendering</code> and rendering attachments.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Sync</b>   </td><td class="markdownTableBodyLeft">Fences &amp; Semaphores   </td><td class="markdownTableBodyLeft">Synchronization and stable frame rates.    </td></tr>
+<td class="markdownTableBodyLeft"><b>Sync</b>   </td><td class="markdownTableBodyLeft">Fences &amp; Semaphores   </td><td class="markdownTableBodyLeft">Frame-slot reuse and swapchain submission synchronization.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>GPU Memory</b>   </td><td class="markdownTableBodyLeft">Hybrid Sub-allocation   </td><td class="markdownTableBodyLeft">Reduced API overhead and fragmentation via heap partitioning.    </td></tr>
+<td class="markdownTableBodyLeft"><b>GPU Memory</b>   </td><td class="markdownTableBodyLeft">Three preallocated, host-visible coherent heaps with per-buffer Vulkan objects   </td><td class="markdownTableBodyLeft">Buffers are suballocated by broad usage categories; Vulkan memory compatibility and buffer-specific alignment remain limitations.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Arch</b>   </td><td class="markdownTableBodyLeft">Context-Based   </td><td class="markdownTableBodyLeft">No global singletons; supports multi-window.   </td></tr>
+<td class="markdownTableBodyLeft"><b>Arch</b>   </td><td class="markdownTableBodyLeft">Context-local graphics state   </td><td class="markdownTableBodyLeft">Multiple independent windows/contexts have not been validated by runtime tests.   </td></tr>
 </table>
 <hr  />
-<h1><a class="anchor" id="references--further-reading-1"></a>
+<h1><a class="anchor" id="references--further-reading"></a>
 References &amp; Further Reading</h1>
 <p>For detailed technical specifications of the Vulkan API and its implementations, refer to the following official documentation:</p>
 <ul>

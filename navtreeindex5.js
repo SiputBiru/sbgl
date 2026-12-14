@@ -1,17 +1,5 @@
 var NAVTREEINDEX5 =
 {
-"structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b":[19,0,9,25],
-"structsbgl__GfxContext.html#ac5c545ca8bac769895ae56691bb3d031":[19,0,9,8],
-"structsbgl__GfxContext.html#ac892e9048d9828d2fe5c9d0bde8d2686":[19,0,9,10],
-"structsbgl__GfxContext.html#acb292fd1a972d7755d1b4dcdde609357":[19,0,9,17],
-"structsbgl__GfxContext.html#ad3439cabe68f47a670cfae9d9942b29b":[19,0,9,3],
-"structsbgl__GfxContext.html#ad6f12cfde45708ddf6cead21cd1af8d8":[19,0,9,7],
-"structsbgl__GfxContext.html#ad9d2dd913e253ea09d97d00dca97558a":[19,0,9,36],
-"structsbgl__GfxContext.html#ae21b6b54026296317728f36ba3e38460":[19,0,9,13],
-"structsbgl__GfxContext.html#ae5e73e66d54778fe7c0e93a8612d40c0":[19,0,9,39],
-"structsbgl__GfxContext.html#ae6fc6aa2dc2786478cbb61ebac337a32":[19,0,9,31],
-"structsbgl__GfxContext.html#ae74a176fdf7d88358f8b8d5c04e31496":[19,0,9,15],
-"structsbgl__GfxContext.html#aec06808c382ccdd9cabde15c90d503dd":[19,0,9,4],
 "structsbgl__GfxContext.html#aeca44381965753f5db4403ba1b57fd54":[19,0,9,2],
 "structsbgl__GfxContext.html#aff4d49561ac70647afa4ee041a6b91fd":[19,0,9,29],
 "structsbgl__GfxDynamicHeap.html":[19,0,10],
@@ -249,5 +237,17 @@ var NAVTREEINDEX5 =
 "voxel__main_8c.html#ad63bc7e124b44adf37ea9e97fa1bf581":[20,0,1,4,2,1],
 "voxel__main_8c_source.html":[20,0,1,4,2],
 "win32__internal_8h.html":[20,0,3,2,1,1],
-"win32__internal_8h.html#a09ecca53f2cd1b8d1c566bedb245e141":[20,0,3,2,1,1,1]
+"win32__internal_8h.html#a09ecca53f2cd1b8d1c566bedb245e141":[20,0,3,2,1,1,1],
+"win32__internal_8h.html#a0f9a1787d1a7f5132b43857f36a3b440":[20,0,3,2,1,1,3],
+"win32__internal_8h.html#a6b66703e3c0c2a76b293731496a54a51":[20,0,3,2,1,1,4],
+"win32__internal_8h.html#ac7bef5d85e3dcd73eef56ad39ffc84a9":[20,0,3,2,1,1,2],
+"win32__internal_8h_source.html":[20,0,3,2,1,1],
+"window_8c.html":[20,0,3,2,1,2],
+"window_8c.html#a19b2c191eb7bfa61836076f4df2546b4":[20,0,3,2,1,2,12],
+"window_8c.html#a24c890daed1fb53c811b8f27fb78b3c3":[20,0,3,2,1,2,5],
+"window_8c.html#a3ec5ae966e395754fb623c5a109ea83a":[20,0,3,2,1,2,9],
+"window_8c.html#a54e2eedc8835bb6950600fca02701698":[20,0,3,2,1,2,10],
+"window_8c.html#a595fe71a95ebd87d10a8422ae8637689":[20,0,3,2,1,2,6],
+"window_8c.html#a60836aa52f476fb119210bfa945ffb98":[20,0,3,2,1,2,4],
+"window_8c.html#a6d0095fdb53d95e6148601bb3698365f":[20,0,3,2,1,2,11]
 };

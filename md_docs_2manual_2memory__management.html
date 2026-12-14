@@ -108,7 +108,7 @@ $(function(){initNavTree('md_docs_2manual_2memory__management.html',''); initRes
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="memory-management-architecture"></a></p>
-<p>SBgl utilizes a deterministic, arena-based memory architecture designed to eliminate runtime fragmentation and provide allocation with unified lifecycles.</p>
+<p>SBgl uses chained arenas for context and frame-local CPU storage, together with preallocated Vulkan memory heaps for buffer ranges. The arena provides bulk lifetime management rather than individual frees.</p>
 <hr  />
 <h1><a class="anchor" id="memory-visualization"></a>
 Memory Visualization</h1>
@@ -117,42 +117,36 @@ Memory Visualization</h1>
 Core Hierarchy and Ownership</h2>
 <p>The public context shell encapsulates the internal state and the physical memory controller. <img src="ownership_flow.svg" alt="SBgl Ownership Flow" style="pointer-events: none;" width="600" class="inline"/></p>
 <ul>
-<li><b>Persistent Arena (4MB)</b>: Where the Window and Gfx state live.</li>
-<li><b>Transient Arena (16MB)</b>: Where high-frequency, frame-local data lives (e.g., sort keys, merged packets).</li>
+<li><b>Persistent Arena (4 MiB initial block)</b>: Holds the context, platform state, and backend state. The arena can grow by adding blocks.</li>
+<li><b>Transient Arena (16 MiB initial block)</b>: Holds frame-local data such as sort keys and merged packets.</li>
 </ul>
 <h2><a class="anchor" id="memory-block-layout"></a>
 Memory Block Layout</h2>
-<p>The linear allocation pattern and the mark/rewind recycling mechanic are used during runtime events like window resizing. <img src="memory_block_layout.svg" alt="SBgl Memory Block Layout" style="pointer-events: none;" width="600" class="inline"/></p>
-<p>TECHNICAL SPECIFICATIONS</p>
-<ol type="1">
-<li>MINIMUM ALIGNMENT: 16 Bytes Satisfies requirements for SIMD types (<a class="el" href="structsbgl__Mat4.html" title="4x4 Matrix, 16-byte aligned, column-major.">sbgl_Mat4</a>, <a class="el" href="unionsbgl__Vec4.html" title="4D Vector, 16-byte aligned.">sbgl_Vec4</a>) and Vulkan Buffer Device Address (BDA) storage alignment.</li>
-<li>HEADER SIZE: 32 Bytes The <a class="el" href="structSblArenaBlock.html" title="A single block of memory in the arena.">SblArenaBlock</a> header is explicitly padded. Since 32 is a multiple of 16, the data payload in every block starts perfectly aligned, preventing "misalignment drift" in multi-block arenas.</li>
-<li>ALLOCATION LOGIC (O(1)): ptr = (aligned_offset + size) The "Increment Only" pattern ensures zero heap contention and zero fragmentation during the frame-processing hot path.</li>
-</ol>
+<p>The diagram shows the linear allocation pattern and the mark/rewind mechanism. Rewind is only valid when every allocation after the mark can be discarded. <img src="memory_block_layout.svg" alt="SBgl Memory Block Layout" style="pointer-events: none;" width="600" class="inline"/></p>
+<h1><a class="anchor" id="allocation-properties"></a>
+Allocation Properties</h1>
+<p>The arena returns 16-byte-aligned addresses, which satisfies the alignment of <code><a class="el" href="structsbgl__Mat4.html" title="4x4 Matrix, 16-byte aligned, column-major.">sbgl_Mat4</a></code> and <code><a class="el" href="unionsbgl__Vec4.html" title="4D Vector, 16-byte aligned.">sbgl_Vec4</a></code>. Vulkan device-memory alignment is a separate requirement and is not covered by the arena guarantee.</p>
+<p>Each <code><a class="el" href="structSblArenaBlock.html" title="A single block of memory in the arena.">SblArenaBlock</a></code> header occupies 32 bytes, so the payload begins at a 16-byte boundary.</p>
+<p>Allocation aligns the current offset, checks the remaining block capacity, and advances the offset. A request that does not fit may move to another block or trigger a new allocation. The common path requires no free-list search, but growth can allocate memory and failure must be handled.</p>
 <hr  />
 <h1><a class="anchor" id="the-arena-allocator-sblarena"></a>
 The Arena Allocator (SblArena)</h1>
-<p>The core of the memory system is the linear arena allocator defined in <code><a class="el" href="sbl__arena_8h.html" title="Arena allocator implementation.">sbl_arena.h</a></code>. This allocator manages contiguous blocks of memory and satisfies allocation requests by simply incrementing an offset pointer.</p>
+<p>The allocator in <code><a class="el" href="sbl__arena_8h.html" title="Arena allocator implementation.">src/core/sbl_arena.h</a></code> uses chained blocks and a current allocation offset. Allocations align the returned address to 16 bytes and advance the selected block offset. Requests that do not fit can reuse a following block or allocate a larger block.</p>
 <ul>
-<li><b>Complexity</b>: O(1) for both allocation and deallocation. The allocator satisfies requests by simply <b>incrementing an internal offset pointer</b>. This design eliminates the need to traverse free-lists or communicate with the OS kernel during the performance-critical render loop, ensuring zero-latency memory access.</li>
-<li><b>Alignment</b>: The allocator enforces a default <b>16-byte alignment</b> for all allocations. This is a critical requirement for SIMD-optimized data types (like <code><a class="el" href="structsbgl__Mat4.html" title="4x4 Matrix, 16-byte aligned, column-major.">sbgl_Mat4</a></code> and <code><a class="el" href="structsbgl__InstanceData.html" title="Per-instance data for automated batching.">sbgl_InstanceData</a></code>) which trigger hardware exceptions if accessed on unaligned boundaries.</li>
-<li><b>Safety</b>: Individual elements are never freed; instead, the entire arena is released at once, preventing dangling pointers and leaks.</li>
-<li><b>Block Reuse</b>: The <code>sbl_arena_reset</code> function allows for zero-allocation recycling of existing memory blocks. If the arena grew to multiple blocks during a heavy workload, subsequent frames will <b>reuse the existing chain</b> rather than allocating new heap memory, maintaining a stable memory watermark.</li>
-<li><b>Leak Prevention</b>: The allocator strictly manages the block chain. If a request exceeds the capacity of an existing block in the chain, the system automatically releases the outdated segments of the chain before allocating a larger replacement, ensuring zero memory leakage during growth-reset cycles.</li>
+<li><b>Complexity</b>: Allocations that fit in the current block take constant-time offset arithmetic. Block changes can traverse or free a chain and may call <code>malloc</code>; reset traverses the block chain. These operations are not all constant-time.</li>
+<li><b>Alignment</b>: Returned addresses are aligned to 16 bytes. This is an allocator guarantee; Vulkan buffer and device-memory requirements still need to be handled separately.</li>
+<li><b>Lifetime</b>: Individual allocations are not freed. <code>sbl_arena_reset</code> resets offsets for reuse, while <code>sbl_arena_free</code> releases the block chain.</li>
+<li><b>Growth</b>: When a new block is needed, the implementation can free the remainder of the existing chain and allocate a larger block. Allocation and growth failure must be handled by callers.</li>
 </ul>
 <h2><a class="anchor" id="block-header-architecture"></a>
 Block Header Architecture</h2>
-<p>To maintain strict alignment across multiple memory blocks, the <code><a class="el" href="structSblArenaBlock.html" title="A single block of memory in the arena.">SblArenaBlock</a></code> header is explicitly padded to 32 bytes. This ensures that the start of the data payload in every new block is already aligned to a 16-byte boundary, preventing "drift" when the arena grows.</p>
+<p>The <code><a class="el" href="structSblArenaBlock.html" title="A single block of memory in the arena.">SblArenaBlock</a></code> header is padded to 32 bytes. Each block payload therefore begins at an offset suitable for 16-byte alignment, and per-allocation alignment is still applied by the allocator.</p>
 <h1><a class="anchor" id="context-encapsulated-lifecycles"></a>
 Context-Encapsulated Lifecycles</h1>
 <p>The <code><a class="el" href="structsbgl__Context.html" title="Engine context.">sbgl_Context</a></code> holds the primary <code><a class="el" href="structSblArena.html" title="Arena allocator.">SblArena</a></code> for the entire engine instance. When <code>sbgl_Init</code> is called, the arena is initialized first, and then the context shell and all internal platform structures (like the window state) are allocated directly from it.</p>
 <h2><a class="anchor" id="the-transient-arena"></a>
 The Transient Arena</h2>
-<p>While the primary arena manages the context lifecycle, SBgl utilizes a <b>Transient Arena</b> for data that only needs to exist for the duration of a single frame (e.g., sort keys, merged draw packets, temporary math buffers).</p>
-<ul>
-<li><b>Default Size</b>: Initialized to <b>16MB</b> to support high-frequency batching of up to 100,000 instances without triggering runtime reallocations.</li>
-<li><b>Lifecycle</b>: This arena is reset at the beginning of every frame processing cycle, providing zero-latency "scratch" memory without the overhead of heap fragmentation.</li>
-</ul>
+<p>The context initializes a 16 MiB transient arena for frame-local CPU allocations. Sorting and batching code can use this scratch storage. Its size does not establish support for a particular number of draw packets; capacity depends on packet and workspace sizes.</p>
 <h2><a class="anchor" id="arena-hierarchy-ascii"></a>
 Arena Hierarchy (ASCII)</h2>
 <div class="fragment"><div class="line">[ Context Memory Block ]</div>
@@ -166,44 +160,38 @@ Arena Hierarchy (ASCII)</h2>
 <div class="line">|   |-- Merged Draw Packets</div>
 <div class="line">|   |-- Radix Sort Key/Index Buffers</div>
 <div class="line">|   |-- Temporary Transformation Workspace</div>
-</div><!-- fragment --><h1><a class="anchor" id="hybrid-gpu-memory-management"></a>
-Hybrid GPU Memory Management</h1>
-<p>To eliminate the overhead of individual <code>vkCreateBuffer</code> calls and minimize GPU memory fragmentation, SBgl utilizes a Hybrid GPU Memory Manager. This system pre-allocates large physical device memory blocks and sub-allocates them into logical segments using specialized strategies.</p>
+</div><!-- fragment --><h1><a class="anchor" id="vulkan-buffer-memory"></a>
+Vulkan Buffer Memory</h1>
+<p>The Vulkan backend preallocates static, dynamic, and managed <code>VkDeviceMemory</code> heaps, each persistently mapped and created with host-visible, host-coherent memory. Each public buffer request still creates a separate <code>VkBuffer</code>, then suballocates a range from a selected heap and binds the buffer to that memory.</p>
 <h2><a class="anchor" id="the-three-gpu-heaps"></a>
 The Three GPU Heaps</h2>
-<p>The manager partitions memory into three distinct heaps, each tailored to specific data lifecycles and access patterns:</p>
+<p>The backend partitions memory into three heaps with different reuse policies:</p>
 <ul>
-<li><b>Static Heap (Linear)</b>: Reserved for resources that live for the duration of the context (e.g., textures, permanent vertex buffers). It utilizes a linear allocation strategy with zero overhead.</li>
-<li><b>Dynamic Heap (Ring-Buffer)</b>: Designed for high-frequency, frame-local data such as instance transforms and camera matrices. It operates as a ring buffer, resetting offsets at the start of each frame to ensure zero-latency scratch memory.</li>
-<li><b>Managed Heap (Block-Based)</b>: Handles resources with intermediate lifecycles that may be created or destroyed during execution (e.g., chunked voxel data). It employs a block-based sub-allocation strategy with range tracking.</li>
+<li><b>Static Heap (Linear)</b>: Vertex and index buffers are assigned from a linear offset that is not reclaimed individually.</li>
+<li><b>Dynamic Heap (Double-buffered slices)</b>: The heap is split between two frame slots and offsets reset when the corresponding frame slot is reused.</li>
+<li><b>Managed Heap (Tracked ranges)</b>: Other buffers use first-fit range tracking; managed allocations can be returned and adjacent free ranges merged.</li>
 </ul>
-<h2><a class="anchor" id="data-oriented-design-dod-benefits"></a>
-Data-Oriented Design (DOD) Benefits</h2>
-<p>The hybrid approach aligns strictly with DOD principles:</p>
+<h2><a class="anchor" id="memory-properties-and-requirements"></a>
+Memory Properties and Requirements</h2>
 <ul>
-<li><b>Sub-allocation Efficiency</b>: By sub-allocating from a single large buffer, multiple logical resources share the same physical memory, improving cache locality during GPU command execution.</li>
-<li><b>Cache-Efficient SoA Metadata</b>: Allocation metadata is stored in a Struct of Arrays (SoA) format within the memory manager, allowing for rapid batch lookups and updates without cache misses.</li>
-<li><b>Reduced API Overhead</b>: Pre-allocating memory blocks eliminates the need for expensive Vulkan driver calls during the rendering hot path, moving the complexity to a deterministic CPU-side tracker.</li>
+<li><b>Sub-allocation</b>: Multiple <code>VkBuffer</code> objects can bind to ranges in the preallocated heap allocations.</li>
+<li><b>Memory properties</b>: Heap memory is host-visible and host-coherent; this is not a device-local-only policy.</li>
+<li><b>Requirements</b>: The current heap allocator does not select each heap memory type from the buffer's <code>memoryTypeBits</code>, and its fixed 256-byte range alignment is not derived from every buffer's <code>VkMemoryRequirements</code>. Binding results are also not checked. This is a correctness and portability limitation, not merely a performance tradeoff.</li>
 </ul>
 <h2><a class="anchor" id="allocation-strategies"></a>
 Allocation Strategies</h2>
-<p>Each heap employs a strategy optimized for its specific workload:</p>
+<p>Each heap uses a different allocation strategy:</p>
 <ul>
-<li><b>Linear Strategy</b>: A simple increment-only pointer for the Static Heap.</li>
-<li><b>Ring Strategy</b>: Sequential allocation with wrap-around logic for the Dynamic Heap, ensuring data is valid for all frames in flight.</li>
-<li><b>Block Strategy</b>: Divides the Managed Heap into uniform blocks, using an internal array-based tracker to manage availability and fragmentation.</li>
+<li><b>Linear Strategy</b>: A monotonically increasing offset for the Static Heap.</li>
+<li><b>Frame-slice Strategy</b>: Separate sequential offsets for the two Dynamic Heap frame slices.</li>
+<li><b>Range Strategy</b>: First-fit variable-size ranges in the Managed Heap, tracked in a fixed-capacity array.</li>
 </ul>
 <h2><a class="anchor" id="ownership-transfer"></a>
 Ownership Transfer</h2>
-<p>The <code><a class="el" href="structsbgl__InternalContext.html" title="Internal state for the engine context.">sbgl_InternalContext</a></code> assumes ownership of the arena. This creates a single point of failure and success: calling <code><a class="el" href="sbl__arena_8h.html#a97efbcea33cd0d6157770efea863c44c">sbl_arena_free()</a></code> during shutdown automatically releases every byte of memory used by the core, platform, and graphics layers.</p>
+<p>The <code><a class="el" href="structsbgl__InternalContext.html" title="Internal state for the engine context.">sbgl_InternalContext</a></code> owns the context arena. <code>sbgl_Shutdown</code> releases backend resources and frees the arena blocks. Correct teardown still depends on GPU work having completed and on resource-specific cleanup paths succeeding.</p>
 <h1><a class="anchor" id="dynamic-resource-management-markrewind"></a>
 Dynamic Resource Management (Mark/Rewind)</h1>
-<p>While arenas are typically linear, SBgl implements a <b>Mark and Rewind</b> pattern to handle dynamic resources that must be recreated, such as the Vulkan Swapchain.</p>
-<ul>
-<li><b>The Mark</b>: A bookmark (<code><a class="el" href="structSblArenaMark.html" title="Bookmark for arena state.">SblArenaMark</a></code>) is taken before a set of dynamic allocations.</li>
-<li><b>The Rewind</b>: When the resources need to be updated (e.g., window resize), the arena is rewound to the bookmark.</li>
-<li><b>The Recycle</b>: New resources are pushed onto the exact same memory location, keeping the memory footprint constant regardless of how many times the window is resized.</li>
-</ul>
+<p><code><a class="el" href="structSblArenaMark.html" title="Bookmark for arena state.">SblArenaMark</a></code> stores a block pointer and offset, and <code>sbl_arena_rewind</code> restores that position. Rewind is safe only when every allocation after the mark is disposable. The swapchain currently stores its arrays in the shared context arena; later context allocations can follow those arrays. Rewinding the swapchain mark can therefore invalidate unrelated live objects. Swapchain storage needs separate ownership before this pattern can be described as safe for resize.</p>
 <hr  />
 <h1><a class="anchor" id="technical-summary-1"></a>
 Technical Summary</h1>
@@ -211,15 +199,15 @@ Technical Summary</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">Feature   </th><th class="markdownTableHeadLeft">Implementation   </th><th class="markdownTableHeadLeft">Benefit    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>Primary Allocator</b>   </td><td class="markdownTableBodyLeft">Linear Arena (<code><a class="el" href="structSblArena.html" title="Arena allocator.">SblArena</a></code>)   </td><td class="markdownTableBodyLeft">Zero fragmentation, O(1) allocation.    </td></tr>
+<td class="markdownTableBodyLeft"><b>Primary Allocator</b>   </td><td class="markdownTableBodyLeft">Chained arena (<code><a class="el" href="structSblArena.html" title="Arena allocator.">SblArena</a></code>)   </td><td class="markdownTableBodyLeft">Offset allocation with 16-byte alignment and block growth.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>GPU Memory</b>   </td><td class="markdownTableBodyLeft">Hybrid Manager   </td><td class="markdownTableBodyLeft">Sub-allocation from pre-allocated heaps (Static/Dynamic/Managed).    </td></tr>
+<td class="markdownTableBodyLeft"><b>GPU Memory</b>   </td><td class="markdownTableBodyLeft">Three mapped Vulkan heaps   </td><td class="markdownTableBodyLeft">Per-buffer objects bind to suballocated ranges.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>Safety Pattern</b>   </td><td class="markdownTableBodyLeft">Mark/Rewind   </td><td class="markdownTableBodyLeft">Constant memory footprint for dynamic arrays.    </td></tr>
+<td class="markdownTableBodyLeft"><b>Safety Pattern</b>   </td><td class="markdownTableBodyLeft">Mark/Rewind   </td><td class="markdownTableBodyLeft">Valid only when later allocations are all disposable.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Initialization</b>   </td><td class="markdownTableBodyLeft">Push-Struct-Zero   </td><td class="markdownTableBodyLeft">Deterministic starting state without <code>memset</code>.    </td></tr>
+<td class="markdownTableBodyLeft"><b>Initialization</b>   </td><td class="markdownTableBodyLeft">Zeroed arena allocation where requested   </td><td class="markdownTableBodyLeft">Allocated bytes are cleared by <code>sbl_arena_alloc_zero</code>.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>Cleanup</b>   </td><td class="markdownTableBodyLeft">Unified Arena Free   </td><td class="markdownTableBodyLeft">Single-call total resource reclamation.   </td></tr>
+<td class="markdownTableBodyLeft"><b>Cleanup</b>   </td><td class="markdownTableBodyLeft">Context arena and backend resource teardown   </td><td class="markdownTableBodyLeft">Resource owners must be destroyed in a valid order.   </td></tr>
 </table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

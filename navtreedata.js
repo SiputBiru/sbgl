@@ -39,7 +39,7 @@ var NAVTREE =
       ] ],
       [ "Features", "md_README.html#features", null ],
       [ "Limitations", "md_README.html#limitations", null ],
-      [ "Performance & Rendering Techniques", "md_README.html#performance--rendering-techniques", null ],
+      [ "Rendering Techniques", "md_README.html#rendering-techniques", null ],
       [ "Internal Development Notes", "md_README.html#internal-development-notes", null ],
       [ "License", "md_README.html#license", null ]
     ] ],
@@ -119,6 +119,7 @@ var NAVTREE =
         [ "System Dependencies", "md_docs_2getting__started_2installation.html#system-dependencies", null ],
         [ "Build Instructions", "md_docs_2getting__started_2installation.html#build-instructions", null ]
       ] ],
+      [ "Windows source status", "md_docs_2getting__started_2installation.html#windows-source-status", null ],
       [ "Installing on Windows (Native)", "md_docs_2getting__started_2installation.html#installing-on-windows-native", [
         [ "Option 1: Visual Studio 2019/2022 (MSVC)", "md_docs_2getting__started_2installation.html#option-1-visual-studio-20192022-msvc", [
           [ "Prerequisites", "md_docs_2getting__started_2installation.html#prerequisites-1", null ],
@@ -132,8 +133,12 @@ var NAVTREE =
           [ "Troubleshooting MinGW Builds", "md_docs_2getting__started_2installation.html#troubleshooting-mingw-builds", null ]
         ] ]
       ] ],
+      [ "macOS source status", "md_docs_2getting__started_2installation.html#macos-source-status", [
+        [ "Apple Vulkan implementations", "md_docs_2getting__started_2installation.html#apple-vulkan-implementations", null ]
+      ] ],
       [ "Vulkan SDK Installation", "md_docs_2getting__started_2installation.html#vulkan-sdk-installation", [
         [ "Windows", "md_docs_2getting__started_2installation.html#windows", null ],
+        [ "macOS", "md_docs_2getting__started_2installation.html#macos", null ],
         [ "Linux", "md_docs_2getting__started_2installation.html#linux", null ]
       ] ],
       [ "Troubleshooting", "md_docs_2getting__started_2installation.html#troubleshooting", [
@@ -174,9 +179,7 @@ var NAVTREE =
       ] ],
       [ "View Management", "md_docs_2manual_2camera__system.html#view-management", null ],
       [ "Far Plane Management", "md_docs_2manual_2camera__system.html#far-plane-management", null ],
-      [ "Batch Collision Math", "md_docs_2manual_2camera__system.html#batch-collision-math", [
-        [ "Intersection Testing", "md_docs_2manual_2camera__system.html#intersection-testing", null ]
-      ] ],
+      [ "Collision Math", "md_docs_2manual_2camera__system.html#collision-math", null ],
       [ "Examples", "md_docs_2manual_2camera__system.html#examples", [
         [ "Camera Example", "md_docs_2manual_2camera__system.html#camera-example", null ]
       ] ]
@@ -226,6 +229,7 @@ var NAVTREE =
         [ "Core Hierarchy and Ownership", "md_docs_2manual_2memory__management.html#core-hierarchy-and-ownership", null ],
         [ "Memory Block Layout", "md_docs_2manual_2memory__management.html#memory-block-layout", null ]
       ] ],
+      [ "Allocation Properties", "md_docs_2manual_2memory__management.html#allocation-properties", null ],
       [ "The Arena Allocator (SblArena)", "md_docs_2manual_2memory__management.html#the-arena-allocator-sblarena", [
         [ "Block Header Architecture", "md_docs_2manual_2memory__management.html#block-header-architecture", null ]
       ] ],
@@ -233,28 +237,21 @@ var NAVTREE =
         [ "The Transient Arena", "md_docs_2manual_2memory__management.html#the-transient-arena", null ],
         [ "Arena Hierarchy (ASCII)", "md_docs_2manual_2memory__management.html#arena-hierarchy-ascii", null ]
       ] ],
-      [ "Hybrid GPU Memory Management", "md_docs_2manual_2memory__management.html#hybrid-gpu-memory-management", [
+      [ "Vulkan Buffer Memory", "md_docs_2manual_2memory__management.html#vulkan-buffer-memory", [
         [ "The Three GPU Heaps", "md_docs_2manual_2memory__management.html#the-three-gpu-heaps", null ],
-        [ "Data-Oriented Design (DOD) Benefits", "md_docs_2manual_2memory__management.html#data-oriented-design-dod-benefits", null ],
+        [ "Memory Properties and Requirements", "md_docs_2manual_2memory__management.html#memory-properties-and-requirements", null ],
         [ "Allocation Strategies", "md_docs_2manual_2memory__management.html#allocation-strategies", null ],
         [ "Ownership Transfer", "md_docs_2manual_2memory__management.html#ownership-transfer", null ]
       ] ],
       [ "Dynamic Resource Management (Mark/Rewind)", "md_docs_2manual_2memory__management.html#dynamic-resource-management-markrewind", null ],
       [ "Technical Summary", "md_docs_2manual_2memory__management.html#technical-summary-1", null ]
     ] ],
-    [ "SBgl Platform Abstraction Layer (HAL)", "md_docs_2manual_2platform__abstraction.html", [
-      [ "The Interface (sbgl_platform.h)", "md_docs_2manual_2platform__abstraction.html#the-interface-sbgl_platformh", [
-        [ "Relationship with sbgl_Context", "md_docs_2manual_2platform__abstraction.html#relationship-with-sbgl_context", null ]
-      ] ],
-      [ "Core HAL Interface", "md_docs_2manual_2platform__abstraction.html#core-hal-interface", null ],
-      [ "Window Lifecycle and Closure", "md_docs_2manual_2platform__abstraction.html#window-lifecycle-and-closure", [
-        [ "Platform-Specific Triggers", "md_docs_2manual_2platform__abstraction.html#platform-specific-triggers", null ],
-        [ "User Responsibility", "md_docs_2manual_2platform__abstraction.html#user-responsibility", null ],
-        [ "Windows (Win32)", "md_docs_2manual_2platform__abstraction.html#windows-win32", null ],
-        [ "Linux (Wayland)", "md_docs_2manual_2platform__abstraction.html#linux-wayland", null ],
-        [ "Linux (X11)", "md_docs_2manual_2platform__abstraction.html#linux-x11", null ]
-      ] ],
-      [ "References & Further Reading", "md_docs_2manual_2platform__abstraction.html#references--further-reading", null ]
+    [ "Platform Abstraction Layer", "md_docs_2manual_2platform__abstraction.html", [
+      [ "Window-creation interface", "md_docs_2manual_2platform__abstraction.html#window-creation-interface", null ],
+      [ "Current platform source status", "md_docs_2manual_2platform__abstraction.html#current-platform-source-status", null ],
+      [ "Window lifecycle", "md_docs_2manual_2platform__abstraction.html#window-lifecycle", null ],
+      [ "Native surface integration", "md_docs_2manual_2platform__abstraction.html#native-surface-integration", null ],
+      [ "References", "md_docs_2manual_2platform__abstraction.html#references", null ]
     ] ],
     [ "SBgl Rendering Pipeline", "md_docs_2manual_2rendering__pipeline.html", [
       [ "Key Concepts", "md_docs_2manual_2rendering__pipeline.html#key-concepts", [
@@ -265,54 +262,39 @@ var NAVTREE =
       ] ],
       [ "Shader Loading Strategies", "md_docs_2manual_2rendering__pipeline.html#shader-loading-strategies", [
         [ "Dynamic File Loading", "md_docs_2manual_2rendering__pipeline.html#dynamic-file-loading", null ],
-        [ "Hardcoded (Static) Loading", "md_docs_2manual_2rendering__pipeline.html#hardcoded-static-loading", null ]
+        [ "Embedded Loading", "md_docs_2manual_2rendering__pipeline.html#embedded-loading", null ]
       ] ],
       [ "Vertex Layout Use Case", "md_docs_2manual_2rendering__pipeline.html#vertex-layout-use-case", null ],
       [ "Complete Drawing Example", "md_docs_2manual_2rendering__pipeline.html#complete-drawing-example", null ],
       [ "Depth Buffering & 3D Sorting", "md_docs_2manual_2rendering__pipeline.html#depth-buffering--3d-sorting", null ],
       [ "Synchronization & Frames in Flight", "md_docs_2manual_2rendering__pipeline.html#synchronization--frames-in-flight", null ],
-      [ "Automated Batching", "md_docs_2manual_2rendering__pipeline.html#automated-batching", [
+      [ "Render-Queue Batching", "md_docs_2manual_2rendering__pipeline.html#render-queue-batching", [
         [ "Render Queues", "md_docs_2manual_2rendering__pipeline.html#render-queues", null ],
         [ "Submitting Draws", "md_docs_2manual_2rendering__pipeline.html#submitting-draws", null ],
         [ "Executing the Queue", "md_docs_2manual_2rendering__pipeline.html#executing-the-queue", null ]
       ] ],
       [ "Optimized Batch Submission", "md_docs_2manual_2rendering__pipeline.html#optimized-batch-submission", [
         [ "Persistent Mapping", "md_docs_2manual_2rendering__pipeline.html#persistent-mapping", null ],
-        [ "Multi-Draw Indirect (MDI)", "md_docs_2manual_2rendering__pipeline.html#multi-draw-indirect-mdi", null ]
+        [ "Indexed Indirect Submission", "md_docs_2manual_2rendering__pipeline.html#indexed-indirect-submission", null ]
       ] ],
       [ "Batch Rendering & DOD Alignment", "md_docs_2manual_2rendering__pipeline.html#batch-rendering--dod-alignment", [
         [ "Dynamic Vertex Updates", "md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates", null ],
-        [ "Multi-Queue Submission", "md_docs_2manual_2rendering__pipeline.html#multi-queue-submission", null ]
+        [ "Multiple Render Queues", "md_docs_2manual_2rendering__pipeline.html#multiple-render-queues", null ]
       ] ],
       [ "Multithreading Considerations", "md_docs_2manual_2rendering__pipeline.html#multithreading-considerations", null ]
     ] ],
-    [ "Performance Telemetry System", "md_docs_2manual_2telemetry.html", [
-      [ "Architecture", "md_docs_2manual_2telemetry.html#architecture", [
-        [ "Timing Precision", "md_docs_2manual_2telemetry.html#timing-precision", null ]
-      ] ],
-      [ "The Telemetry Structure", "md_docs_2manual_2telemetry.html#the-telemetry-structure", null ],
-      [ "Usage Example", "md_docs_2manual_2telemetry.html#usage-example", null ],
-      [ "Bottleneck Identification", "md_docs_2manual_2telemetry.html#bottleneck-identification", null ],
-      [ "Future Considerations", "md_docs_2manual_2telemetry.html#future-considerations", null ]
+    [ "Performance Telemetry", "md_docs_2manual_2telemetry.html", [
+      [ "Available fields", "md_docs_2manual_2telemetry.html#available-fields", null ],
+      [ "Reading telemetry", "md_docs_2manual_2telemetry.html#reading-telemetry", null ],
+      [ "Interpretation limits", "md_docs_2manual_2telemetry.html#interpretation-limits", null ],
+      [ "Profiling beyond the public fields", "md_docs_2manual_2telemetry.html#profiling-beyond-the-public-fields", null ]
     ] ],
-    [ "Voxel Rendering Architecture", "md_docs_2manual_2voxel__rendering.html", [
-      [ "Comparison: Procedural vs. Traditional Meshing", "md_docs_2manual_2voxel__rendering.html#comparison-procedural-vs-traditional-meshing", null ],
-      [ "Procedural Geometry Synthesis", "md_docs_2manual_2voxel__rendering.html#procedural-geometry-synthesis", [
-        [ "Implementation Snippet", "md_docs_2manual_2voxel__rendering.html#implementation-snippet", null ]
+    [ "Voxel Rendering Examples", "md_docs_2manual_2voxel__rendering.html", [
+      [ "Heightmap example", "md_docs_2manual_2voxel__rendering.html#heightmap-example", null ],
+      [ "3D voxel example", "md_docs_2manual_2voxel__rendering.html#autotoc_md3d-voxel-example", [
+        [ "Current limits and correctness notes", "md_docs_2manual_2voxel__rendering.html#current-limits-and-correctness-notes", null ]
       ] ],
-      [ "Data-Oriented Metadata Passthrough", "md_docs_2manual_2voxel__rendering.html#data-oriented-metadata-passthrough", null ],
-      [ "Stateful 3D Cached Engine (Voxel3D)", "md_docs_2manual_2voxel__rendering.html#stateful-3d-cached-engine-voxel3d", [
-        [ "Architectural Differences", "md_docs_2manual_2voxel__rendering.html#architectural-differences", null ],
-        [ "GPU-Driven Pipeline", "md_docs_2manual_2voxel__rendering.html#gpu-driven-pipeline", null ],
-        [ "Memory & Synchronization Requirements", "md_docs_2manual_2voxel__rendering.html#memory--synchronization-requirements", null ]
-      ] ],
-      [ "Performance Characteristics", "md_docs_2manual_2voxel__rendering.html#performance-characteristics", null ],
-      [ "Procedural Shading", "md_docs_2manual_2voxel__rendering.html#procedural-shading", [
-        [ "Seamless Tiling & Periodicity", "md_docs_2manual_2voxel__rendering.html#seamless-tiling--periodicity", null ]
-      ] ],
-      [ "Render Distance Control", "md_docs_2manual_2voxel__rendering.html#render-distance-control", [
-        [ "Performance & Clipping Considerations", "md_docs_2manual_2voxel__rendering.html#performance--clipping-considerations", null ]
-      ] ]
+      [ "Profiling and improvement direction", "md_docs_2manual_2voxel__rendering.html#profiling-and-improvement-direction", null ]
     ] ],
     [ "SBgl Vulkan Backend Architecture", "md_docs_2manual_2vulkan__backend.html", [
       [ "Instance Initialization", "md_docs_2manual_2vulkan__backend.html#instance-initialization", null ],
@@ -344,7 +326,7 @@ var NAVTREE =
       [ "Indirect Drawing", "md_docs_2manual_2vulkan__backend.html#indirect-drawing", null ],
       [ "Function Loading (volk)", "md_docs_2manual_2vulkan__backend.html#function-loading-volk", null ],
       [ "Technical Summary", "md_docs_2manual_2vulkan__backend.html#technical-summary-2", null ],
-      [ "References & Further Reading", "md_docs_2manual_2vulkan__backend.html#references--further-reading-1", null ]
+      [ "References & Further Reading", "md_docs_2manual_2vulkan__backend.html#references--further-reading", null ]
     ] ],
     [ "Windows-Specific Features and Behaviors", "md_docs_2manual_2windows__specific.html", [
       [ "Table of Contents", "md_docs_2manual_2windows__specific.html#table-of-contents", null ],
@@ -417,7 +399,7 @@ var NAVTREE =
         [ "Synchronization Strategy", "md_docs_2ROADMAP.html#synchronization-strategy", null ]
       ] ],
       [ "High-Level rendering (Text/Sprites)", "md_docs_2ROADMAP.html#high-level-rendering-textsprites", null ],
-      [ "Future Considerations", "md_docs_2ROADMAP.html#future-considerations-1", null ]
+      [ "Future Considerations", "md_docs_2ROADMAP.html#future-considerations", null ]
     ] ],
     [ "Data Structures", "annotated.html", [
       [ "Data Structures", "annotated.html", "annotated_dup" ],
@@ -446,11 +428,11 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "input_8c.html#a527d7599e900f81e14fbf9f48d558c51",
-"md_docs_2manual_2rendering__pipeline.html#key-concepts",
-"sbgl__backend__vulkan_8c.html#a7401c1de18fa36eee1f02160d18fd5aa",
-"sbgl__types_8h.html#a3038e3bcf31e9d2bd153ad379c588568ae0f4edbb0e80aa49e926e8d8d06b1db9",
-"structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b",
-"win32__internal_8h.html#a0f9a1787d1a7f5132b43857f36a3b440"
+"md_docs_2manual_2rendering__pipeline.html#multiple-render-queues",
+"sbgl__backend__vulkan_8c.html#ab355d2927a93a7874d065487e4990040",
+"sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda6d8ee64768dc04fddd3e7d38bbbe918b",
+"structsbgl__GfxContext.html#aeca44381965753f5db4403ba1b57fd54",
+"window_8c.html#a785147a0a26609dfa77914c215b60a81"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

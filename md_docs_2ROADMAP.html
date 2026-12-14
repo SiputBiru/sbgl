@@ -133,12 +133,10 @@ HAL &amp; Context Foundation</h1>
 Native Wayland &amp; Vulkan Clear</h1>
 <ul class="check">
 <li class="checked">Implement native Linux Wayland platform layer using XDG-Shell protocols</li>
+<li class="unchecked">Reconcile and compile Linux X11 platform implementation against the current HAL</li>
 </ul>
 <ul class="check">
-<li class="checked">Implement Linux X11 platform layer for legacy display server support</li>
-</ul>
-<ul class="check">
-<li class="checked">Implement Win32 platform layer with full virtual key mapping</li>
+<li class="unchecked">Reconcile and compile Win32 platform implementation and scancode mapping against the current API</li>
 </ul>
 <ul class="check">
 <li class="checked">Implement Dynamic Vulkan Loading (no build-time link dependency)</li>
@@ -194,7 +192,11 @@ Context-Based Backend Refactor (Multi-Context Support)</h1>
 <li class="checked">Transition graphics backend to use context-local state pointers</li>
 </ul>
 <ul class="check">
-<li class="checked">Enable multi-window and multi-threaded execution environments</li>
+<li class="checked">Store graphics and platform state through context-local structures</li>
+<li class="unchecked">Verify multiple windows and contexts with runtime tests</li>
+</ul>
+<ul class="check">
+<li class="unchecked">Add multi-threaded command recording and synchronization</li>
 </ul>
 <h1><a class="anchor" id="api-standardization--error-handling"></a>
 API Standardization &amp; Error Handling</h1>
@@ -237,18 +239,21 @@ GPU Optimization &amp; Batching (MDI/Bit-packing)</h1>
 <li class="checked">Implement Shader Storage Buffer Objects (SSBOs) for per-instance data</li>
 </ul>
 <ul class="check">
-<li class="checked">Implement Multi-Draw Indirect (MDI) for single-call batching</li>
+<li class="checked">Implement indexed indirect submission for render-queue batches</li>
 </ul>
 <ul class="check">
-<li class="checked">Implement Persistent Transient GPU Buffers (eliminated per-frame allocations)</li>
+<li class="checked">Implement per-frame transient buffer slices</li>
 </ul>
 <ul class="check">
-<li class="checked">Optimize Radix Sort for 8-bit passes and hot-path zero-allocation</li>
-<li class="unchecked">Implement Greedy Meshing algorithms (Replaced by GPU Procedural Synthesis)</li>
+<li class="checked">Implement radix sort with arena-provided key and index scratch storage</li>
+<li class="unchecked">Implement exposed-face meshing and evaluate greedy merging for the 3D voxel example</li>
 </ul>
 <ul class="check">
-<li class="checked">Implement Infinite Voxel World (2.5D Chunked Instancing)</li>
-<li class="unchecked">Granular Profiling (per-queue timestamps)</li>
+<li class="checked">Implement periodic 2D heightmap voxel example with adjustable chunk-grid radius</li>
+</ul>
+<ul class="check">
+<li class="checked">Implement experimental 3D chunked occupancy, vertical-run instances, and slot culling example</li>
+<li class="unchecked">Add frame-attributed per-stage GPU timestamps and workload counters</li>
 </ul>
 <h1><a class="anchor" id="multi-threaded-architecture"></a>
 Multi-Threaded Architecture</h1>
@@ -336,11 +341,12 @@ High-Level rendering (Text/Sprites)</h1>
 <ul class="check">
 <li class="unchecked">Implement Post-processing pipeline</li>
 </ul>
-<h1><a class="anchor" id="future-considerations-1"></a>
+<h1><a class="anchor" id="future-considerations"></a>
 Future Considerations</h1>
 <ul>
-<li>Full 3D Voxel Grid rendering (Caves, Overhangs)</li>
-<li>macOS Platform Layer (Cocoa) and MoltenVK integration</li>
+<li>Exposed-face and optional greedy chunk meshes with cross-chunk boundary handling</li>
+<li>Budgeted generation and mesh scheduling for the 3D voxel example</li>
+<li>macOS Platform Layer (Cocoa) and an Apple Vulkan surface path based on <code>VK_EXT_metal_surface</code></li>
 <li>Android/NDK Platform support</li>
 <li>WebAssembly (Wasm) backend via WebGPU</li>
 <li>Audio HAL and Backend </li>

@@ -127,23 +127,15 @@ Far Plane Management</h1>
 <p>For large-scale environments, such as voxel-based worlds, a dynamic far plane is recommended. A common heuristic for calculating the far plane distance based on the render radius and chunk size is:</p>
 <p><code>(radius + 1) * chunk_size * 1.5</code></p>
 <p>When the far plane or other projection parameters are modified within the <code><a class="el" href="structsbgl__Camera.html" title="Stateful camera representation.">sbgl_Camera</a></code> structure, the projection matrix is updated during the subsequent call to <code>sbgl_CameraGetProjection</code>.</p>
-<h1><a class="anchor" id="batch-collision-math"></a>
-Batch Collision Math</h1>
-<p>To adhere to Data-Oriented Design principles, the collision system is designed to process multiple objects in a single call. This minimizes function call overhead and improves cache efficiency when testing a single ray against a collection of primitive shapes.</p>
-<h2><a class="anchor" id="intersection-testing"></a>
-Intersection Testing</h2>
-<p>Supported primitives for batch testing include:</p>
-<ul>
-<li><b>Spheres:</b> Defined by a center point and a radius.</li>
-<li><b>AABBs:</b> Axis-Aligned Bounding Boxes defined by their minimum and maximum extents.</li>
-</ul>
-<p>The intersection functions return a hit result containing the intersection point, the distance from the ray origin, and the surface normal at the point of impact.</p>
+<h1><a class="anchor" id="collision-math"></a>
+Collision Math</h1>
+<p>The current math header contains scalar vector and matrix operations. It does not expose the batch ray-versus-sphere or ray-versus-AABB intersection API described in earlier versions of this page. Batch collision remains a roadmap item unless implemented in a separate module outside the current public math header.</p>
 <h1><a class="anchor" id="examples"></a>
 Examples</h1>
-<p>The implementation is accompanied by example applications that demonstrate the initialization and utilization of the camera and collision systems.</p>
+<p>The implementation is accompanied by example applications that demonstrate camera initialization and matrix retrieval.</p>
 <h2><a class="anchor" id="camera-example"></a>
 Camera Example</h2>
-<p>The <code><a class="el" href="camera__main_8c.html">camera_main.c</a></code> application illustrates the configuration of a 3D perspective camera. It demonstrates the configuration of camera parameters such as field of view and aspect ratio, and the retrieval of the resulting view and projection matrices. Additionally, a batch ray-casting test is performed against a collection of axis-aligned bounding boxes to verify 3D intersection logic and normal calculation. </p>
+<p>The <code><a class="el" href="camera__main_8c.html">camera_main.c</a></code> application illustrates the configuration of a 3D perspective camera, camera parameters such as field of view and aspect ratio, and retrieval of view and projection matrices. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

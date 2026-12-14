@@ -112,8 +112,8 @@ $(function(){initNavTree('md_docs_2manual_2math__library.html',''); initResizabl
 <h1><a class="anchor" id="architecture-and-design"></a>
 Architecture and Design</h1>
 <ul>
-<li><b>SIMD-Ready Layouts</b>: Primary types (<code><a class="el" href="unionsbgl__Vec3.html" title="3D Vector, 16-byte aligned and padded for SIMD safety.">sbgl_Vec3</a></code>, <code><a class="el" href="unionsbgl__Vec4.html" title="4D Vector, 16-byte aligned.">sbgl_Vec4</a></code>, <code><a class="el" href="structsbgl__Mat4.html" title="4x4 Matrix, 16-byte aligned, column-major.">sbgl_Mat4</a></code>, <code><a class="el" href="unionsbgl__Quat.html" title="Quaternion, 16-byte aligned.">sbgl_Quat</a></code>) are 16-byte aligned. This allows the compiler to utilize SSE/AVX instructions when processing arrays of math types.</li>
-<li><b>Padded Vectors</b>: <code><a class="el" href="unionsbgl__Vec3.html" title="3D Vector, 16-byte aligned and padded for SIMD safety.">sbgl_Vec3</a></code> is explicitly padded to 16 bytes. While this increases memory footprint by 4 bytes per vector, it ensures that 3D data is 128-bit aligned. This is a deliberate trade-off to enable SIMD loads, ensure cache line alignment in arrays, and maintain direct compatibility with GPU buffer layouts (std140/std430).</li>
+<li><b>Aligned Layouts</b>: Primary types (<code><a class="el" href="unionsbgl__Vec3.html" title="3D Vector, 16-byte aligned and padded for SIMD safety.">sbgl_Vec3</a></code>, <code><a class="el" href="unionsbgl__Vec4.html" title="4D Vector, 16-byte aligned.">sbgl_Vec4</a></code>, <code><a class="el" href="structsbgl__Mat4.html" title="4x4 Matrix, 16-byte aligned, column-major.">sbgl_Mat4</a></code>, <code><a class="el" href="unionsbgl__Quat.html" title="Quaternion, 16-byte aligned.">sbgl_Quat</a></code>) use 16-byte alignment. This layout does not itself establish that the implementation uses SIMD instructions.</li>
+<li><b>Padded Vectors</b>: <code><a class="el" href="unionsbgl__Vec3.html" title="3D Vector, 16-byte aligned and padded for SIMD safety.">sbgl_Vec3</a></code> contains a fourth padding component and occupies 16 bytes. GPU layout compatibility still depends on the specific shader interface and buffer layout.</li>
 <li><b>Data Access</b>: Types are implemented as <code>unions</code>, providing access to individual components (<code>x, y, z, w</code>) or raw arrays (<code>v[4]</code>).</li>
 <li><b>Inverse Square Root</b>: The library includes an implementation of the Approximate Inverse Square Root algorithm.</li>
 </ul>
@@ -138,7 +138,7 @@ Library Capabilities</h1>
 <h2><a class="anchor" id="inverse-square-root"></a>
 Inverse Square Root</h2>
 <ul>
-<li><code><a class="el" href="sbgl__math_8h.html#a92bdafc277b14137356695f2c70a2ca7" title="Approximate Inverse Square Root algorithm.">sbgl_InvSqrt()</a></code>: Computes <code>1.0f / sqrtf(x)</code> using bit-level manipulation and two Newton-Raphson iterations. This implementation is inspired by the <a href="https://en.wikipedia.org/wiki/Fast_inverse_square_root">Approximate Inverse Square Root</a> algorithm historically used in Quake III Arena.</li>
+<li><code><a class="el" href="sbgl__math_8h.html#a92bdafc277b14137356695f2c70a2ca7" title="Approximate Inverse Square Root algorithm.">sbgl_InvSqrt()</a></code>: Computes an approximate inverse square root using bit-level manipulation and two Newton-Raphson iterations. It is approximate and does not define accurate behavior for every floating-point input. <code><a class="el" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1" title="Normalizes a Vec3.">sbgl_Vec3Normalize()</a></code> uses it for vectors whose squared length is above its small-length threshold.</li>
 </ul>
 <h2><a class="anchor" id="constructors"></a>
 Constructors</h2>

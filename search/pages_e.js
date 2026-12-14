@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['telemetry_20system_0',['Performance Telemetry System',['../md_docs_2manual_2telemetry.html',1,'']]],
-  ['triangle_20rendering_20guide_1',['Triangle Rendering Guide',['../md_docs_2getting__started_2first__triangle.html',1,'']]]
+  ['voxel_20rendering_20examples_0',['Voxel Rendering Examples',['../md_docs_2manual_2voxel__rendering.html',1,'']]],
+  ['vulkan_20backend_20architecture_1',['SBgl Vulkan Backend Architecture',['../md_docs_2manual_2vulkan__backend.html',1,'']]]
 ];

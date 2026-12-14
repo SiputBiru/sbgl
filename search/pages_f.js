@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['voxel_20rendering_20architecture_0',['Voxel Rendering Architecture',['../md_docs_2manual_2voxel__rendering.html',1,'']]],
-  ['vulkan_20backend_20architecture_1',['SBgl Vulkan Backend Architecture',['../md_docs_2manual_2vulkan__backend.html',1,'']]]
+  ['window_20setup_0',['Window Setup',['../md_docs_2getting__started_2window__setup.html',1,'']]],
+  ['windows_20specific_20features_20and_20behaviors_1',['Windows-Specific Features and Behaviors',['../md_docs_2manual_2windows__specific.html',1,'']]]
 ];

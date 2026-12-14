@@ -108,7 +108,8 @@ $(function(){initNavTree('md_docs_2manual_2windows__specific.html',''); initResi
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="windows-specific-features-and-behaviors"></a></p>
-<p>This document describes Windows-specific implementations, behaviors, and considerations when using SBgl on Win32 platforms. Understanding these details helps ensure optimal performance and correct behavior on Windows systems.</p>
+<p>This document describes Windows-specific implementation details in the current Win32 source.</p>
+<dl class="section warning"><dt>Warning</dt><dd>The Win32 window-creation definition does not currently match the platform HAL signature, and the input mapper references <code>SBGL_SCANCODE_SCROLLLOCK</code>, which is absent from the public scancode enumeration. The Windows configuration must be corrected and compiled before these behaviors are treated as available. Descriptions below reflect source intent, not verified runtime behavior.</dd></dl>
 <hr  />
 <h1><a class="anchor" id="table-of-contents"></a>
 Table of Contents</h1>

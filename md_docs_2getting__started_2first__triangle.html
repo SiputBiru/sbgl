@@ -154,9 +154,9 @@ Pipeline Creation</h1>
 Vertex Buffer</h1>
 <p>Vertices are initialized using the <code><a class="el" href="structsbgl__Vertex.html" title="Standard vertex structure for basic geometry rendering. Optimized for cache density (16 bytes).">sbgl_Vertex</a></code> structure. Positions are quantized to the 16-bit range (<code>-32767</code> to <code>32767</code>), representing <code>-1.0</code> to <code>1.0</code>.</p>
 <div class="fragment"><div class="line"><a class="code hl_struct" href="structsbgl__Vertex.html">sbgl_Vertex</a> vertices[] = {</div>
-<div class="line">    { .position = { 0, 16383, 0, 0 },    .color = 0xFF0000FF }, <span class="comment">// Top (Red)</span></div>
-<div class="line">    { .position = { 16383, -16383, 0, 0 }, .color = 0xFF00FF00 }, <span class="comment">// Bottom Right (Green)</span></div>
-<div class="line">    { .position = { -16383, -16383, 0, 0 }, .color = 0xFFFF0000 }  <span class="comment">// Bottom Left (Blue)</span></div>
+<div class="line">    { .position = { 0, 16383, 0, 32767 },    .color = 0xFF0000FF }, <span class="comment">// Top (Red)</span></div>
+<div class="line">    { .position = { 16383, -16383, 0, 32767 }, .color = 0xFF00FF00 }, <span class="comment">// Bottom Right (Green)</span></div>
+<div class="line">    { .position = { -16383, -16383, 0, 32767 }, .color = 0xFFFF0000 }  <span class="comment">// Bottom Left (Blue)</span></div>
 <div class="line">};</div>
 <div class="line"> </div>
 <div class="line"><a class="code hl_typedef" href="sbgl__types_8h.html#aa16e95fe0eb5fd1f7c1068e20a29a888">sbgl_Buffer</a> vbo = <a class="code hl_function" href="sbgl_8h.html#af40bb1ff6d81816a137876aa33f977c6">sbgl_CreateBuffer</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cddaa660f973c6645080032e9a11d47fc10f">SBGL_BUFFER_USAGE_VERTEX</a>, <span class="keyword">sizeof</span>(vertices), vertices);</div>

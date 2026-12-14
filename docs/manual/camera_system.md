@@ -28,23 +28,14 @@ For large-scale environments, such as voxel-based worlds, a dynamic far plane is
 
 When the far plane or other projection parameters are modified within the `sbgl_Camera` structure, the projection matrix is updated during the subsequent call to `sbgl_CameraGetProjection`.
 
-## Batch Collision Math
+## Collision Math
 
-To adhere to Data-Oriented Design principles, the collision system is designed to process multiple objects in a single call. This minimizes function call overhead and improves cache efficiency when testing a single ray against a collection of primitive shapes.
-
-### Intersection Testing
-
-Supported primitives for batch testing include:
-
-* **Spheres:** Defined by a center point and a radius.
-* **AABBs:** Axis-Aligned Bounding Boxes defined by their minimum and maximum extents.
-
-The intersection functions return a hit result containing the intersection point, the distance from the ray origin, and the surface normal at the point of impact.
+The current math header contains scalar vector and matrix operations. It does not expose the batch ray-versus-sphere or ray-versus-AABB intersection API described in earlier versions of this page. Batch collision remains a roadmap item unless implemented in a separate module outside the current public math header.
 
 ## Examples
 
-The implementation is accompanied by example applications that demonstrate the initialization and utilization of the camera and collision systems.
+The implementation is accompanied by example applications that demonstrate camera initialization and matrix retrieval.
 
 ### Camera Example
 
-The `camera_main.c` application illustrates the configuration of a 3D perspective camera. It demonstrates the configuration of camera parameters such as field of view and aspect ratio, and the retrieval of the resulting view and projection matrices. Additionally, a batch ray-casting test is performed against a collection of axis-aligned bounding boxes to verify 3D intersection logic and normal calculation.
+The `camera_main.c` application illustrates the configuration of a 3D perspective camera, camera parameters such as field of view and aspect ratio, and retrieval of view and projection matrices.

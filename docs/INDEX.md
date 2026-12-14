@@ -6,7 +6,7 @@ Welcome to the SBgl Documentation.
  This guide is organized by the development lifecycle to help progress from foundation to advanced optimization.
 
 > [!NOTE]
-> **AI-Assisted Documentation**: Parts of this project's documentation, including technical manuals and implementation plans, have been generated or refined using AI assistants. While technical accuracy is prioritized, users are encouraged to verify critical implementation details against the source code.
+> **Implementation status**: Documentation is maintained alongside the source. Platform and performance statements are limited to source inspection unless build or runtime verification is explicitly reported.
 
 ## Chapter 1: Foundations
 

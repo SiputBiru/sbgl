@@ -45,7 +45,7 @@ sbgl_Context* ctx = res.ctx;
 
 ### Using Default Configuration
 
-The `sbgl_DefaultInitConfig` macro provides sensible defaults that can be selectively overridden:
+The `sbgl_DefaultInitConfig` macro provides default values that can be selectively overridden:
 
 ```c
 // Start with defaults, override only what is needed

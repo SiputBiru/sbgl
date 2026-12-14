@@ -14,8 +14,8 @@ SBgl is a bare-metal graphics framework in C99. This roadmap outlines the develo
 ## Native Wayland & Vulkan Clear
 
 - [x] Implement native Linux Wayland platform layer using XDG-Shell protocols
-- [x] Implement Linux X11 platform layer for legacy display server support
-- [x] Implement Win32 platform layer with full virtual key mapping
+- [ ] Reconcile and compile Linux X11 platform implementation against the current HAL
+- [ ] Reconcile and compile Win32 platform implementation and scancode mapping against the current API
 - [x] Implement Dynamic Vulkan Loading (no build-time link dependency)
 - [x] Initialize Vulkan 1.3 with Dynamic Rendering enabled (no RenderPass boilerplate)
 - [x] Implement automatic Swapchain recreation and window resizing support
@@ -43,7 +43,9 @@ SBgl is a bare-metal graphics framework in C99. This roadmap outlines the develo
 ## Context-Based Backend Refactor (Multi-Context Support)
 
 - [x] Transition graphics backend to use context-local state pointers
-- [x] Enable multi-window and multi-threaded execution environments
+- [x] Store graphics and platform state through context-local structures
+- [ ] Verify multiple windows and contexts with runtime tests
+- [ ] Add multi-threaded command recording and synchronization
 
 ## API Standardization & Error Handling
 
@@ -62,13 +64,14 @@ SBgl is a bare-metal graphics framework in C99. This roadmap outlines the develo
 - [x] Implement 16-byte Command Packet Header (Mesh/Material/Flag packing)
 - [x] Implement Procedural Vertex Generation using `gl_VertexIndex`
 - [x] Implement Shader Storage Buffer Objects (SSBOs) for per-instance data
-- [x] Implement Multi-Draw Indirect (MDI) for single-call batching
-- [x] Implement Persistent Transient GPU Buffers (eliminated per-frame allocations)
-- [x] Optimize Radix Sort for 8-bit passes and hot-path zero-allocation
-- [ ] Implement Greedy Meshing algorithms (Replaced by GPU Procedural Synthesis)
-- [x] Implement Infinite Voxel World (2.5D Chunked Instancing)
+- [x] Implement indexed indirect submission for render-queue batches
+- [x] Implement per-frame transient buffer slices
+- [x] Implement radix sort with arena-provided key and index scratch storage
+- [ ] Implement exposed-face meshing and evaluate greedy merging for the 3D voxel example
+- [x] Implement periodic 2D heightmap voxel example with adjustable chunk-grid radius
+- [x] Implement experimental 3D chunked occupancy, vertical-run instances, and slot culling example
 
-- [ ] Granular Profiling (per-queue timestamps)
+- [ ] Add frame-attributed per-stage GPU timestamps and workload counters
 
 ## Multi-Threaded Architecture
 
@@ -116,8 +119,9 @@ SBgl is a bare-metal graphics framework in C99. This roadmap outlines the develo
 
 ## Future Considerations
 
-- Full 3D Voxel Grid rendering (Caves, Overhangs)
-- macOS Platform Layer (Cocoa) and MoltenVK integration
+- Exposed-face and optional greedy chunk meshes with cross-chunk boundary handling
+- Budgeted generation and mesh scheduling for the 3D voxel example
+- macOS Platform Layer (Cocoa) and an Apple Vulkan surface path based on `VK_EXT_metal_surface`
 - Android/NDK Platform support
 - WebAssembly (Wasm) backend via WebGPU
 - Audio HAL and Backend

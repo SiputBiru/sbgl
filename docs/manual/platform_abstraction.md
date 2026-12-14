@@ -1,190 +1,53 @@
-# SBgl Platform Abstraction Layer (HAL)
+# Platform Abstraction Layer
 
-SBgl utilizes a strict Platform Abstraction Layer (HAL) to ensure that the core engine and user code remain completely isolated from OS-specific dependencies. This prevents heavy, namespace-polluting headers like `<windows.h>` or `<X11/Xlib.h>` from leaking into the user's application.
+SBgl separates the core API from operating-system window and input code through internal interfaces in `src/core/sbgl_platform.h` and `src/core/sbgl_input.h`. The platform layer owns native window handles, event polling, input translation, cursor behavior, and timing functions.
 
----
+## Window-creation interface
 
-## The Interface (`sbgl_platform.h`)
-
-The core interacts with the operating system through a set of explicitly defined functions in `src/core/sbgl_platform.h`. The interface mandates that all OS-specific state be kept opaque from the rest of the engine.
-
-### Relationship with `sbgl_Context`
-
-The public `sbgl_Context` structure serves as a thin shell. Its `inner` member points to a private `sbgl_InternalContext`, which encapsulates the platform layer state:
-
-*   **Context Shell:** The application maintains a `sbgl_Context*`.
-*   **Internal State:** This contains the `sbgl_InternalContext`, which manages engine-wide state (Arena, clear colors, etc.).
-*   **Platform Handle:** The `sbgl_InternalContext` holds a pointer to an opaque `sbgl_Window`, which is defined only within the specific platform's source files (e.g., `window_wayland.c`).
-
-This hierarchy allows the engine to pass a generic `sbgl_Context` to the public API while the platform layer internally retrieves the specific handles it needs to communicate with the OS.
-
----
-
-## Core HAL Interface
-
-The most critical functions in the HAL manage the lifecycle and event loop of the native window:
+The current internal interface reports a result and writes the window handle through an output pointer:
 
 ```c
-// Creates a native OS window and allocates its state from the provided arena
-sbgl_Window* sbgl_os_CreateWindow(
-    struct SblArena* arena, 
-    sbgl_InputState* input, 
-    int width, 
-    int height, 
-    const char* title
+sbgl_platform_Result sbgl_os_CreateWindow(
+  struct SblArena* arena,
+  sbgl_InputState* input,
+  int width,
+  int height,
+  const char* title,
+  sbgl_Window** outWindow
 );
-
-// Dispatches OS events (e.g., messages, signals, protocol requests)
-void sbgl_os_PollEvents(sbgl_Window* window);
 ```
 
----
+`sbgl_os_PollEvents` dispatches operating-system events and updates the input state associated with the window. The public API exposes platform-independent operations through `sbgl_Context`.
 
-## Window Lifecycle and Closure
+## Current platform source status
 
-The `sbgl_WindowShouldClose` function provides a mechanism for the engine to report that the operating system or the user has requested the window to be closed. It does **not** automatically terminate the application; instead, it sets a flag that the application should poll in its main loop.
+| Platform path | Source present | Current status from source inspection |
+| :--- | :--- | :--- |
+| Linux Wayland | Yes | Window creation uses the current result-plus-output interface. Build and runtime behavior still depend on local Wayland and Vulkan dependencies. |
+| Linux X11 | Yes | Window creation retains an older signature that conflicts with the current HAL declaration. Not a verified build target until reconciled and compiled. |
+| Windows Win32 | Yes | Window creation retains an older signature that conflicts with the current HAL declaration. The input mapper also references `SBGL_SCANCODE_SCROLLLOCK`, which is absent from the public scancode enum. Not a verified build target until corrected and compiled. |
+| macOS | No | No Cocoa window implementation or Apple Vulkan surface integration is present in the current CMake and backend paths. A macOS build requires a Cocoa platform layer and a Vulkan surface path based on `VK_EXT_metal_surface`. |
 
-### Platform-Specific Triggers
+These entries describe source inspection, not results from building or running each operating system. CMake selects Wayland by default on non-Apple Unix systems and selects X11 when `SBGL_USE_WAYLAND=OFF`; the presence of a selection option does not establish that the selected source compiles.
 
-The internal `shouldClose` flag is set by the platform layer in response to specific OS events:
+## Window lifecycle
 
-*   **Win32:** Triggered when the `WindowProc` intercepts a `WM_CLOSE` message. This typically occurs when the "X" button is clicked or `Alt+F4` is pressed.
-*   **Wayland:** Triggered by the `xdg_toplevel_listener`'s `close` event. This is sent by the compositor when it requests the surface to be destroyed.
-*   **X11:** Triggered when an `XEvent` of type `ClientMessage` is received containing the `WM_DELETE_WINDOW` atom.
+Applications poll `sbgl_WindowShouldClose(ctx)` in their main loop and call `sbgl_Shutdown(ctx)` after leaving it. Event polling is initiated by the frame lifecycle when `sbgl_BeginDrawing` or `sbgl_BeginCompute` starts a frame.
 
-### User Responsibility
+The platform implementation translates native key and pointer events into `sbgl_InputState`. Pressed-key state is cleared by `sbgl_EndDrawing`; applications using compute-started frames should account for the same frame lifecycle and inspect the actual event behavior of their platform backend.
 
-Once `sbgl_WindowShouldClose` returns `true`, it is the application's responsibility to:
-*   Exit the main execution loop.
-*   Call `sbgl_Shutdown(ctx)` to perform a graceful cleanup of all native handles and memory arenas.
+## Native surface integration
 
----
+The Vulkan backend currently creates surfaces for Wayland, Xlib, or Win32 according to compile-time platform selection. No Apple surface branch is defined. macOS support therefore needs both a native window implementation and corresponding Vulkan instance-extension and surface-creation handling.
 
-Each platform backend implements its own concrete version of `struct sbgl_Window` to bridge the gap between SBgl's Data-Oriented arena allocator and the OS's native requirements.
+On Apple platforms the visible surface is created from a `CAMetalLayer` through the `VK_EXT_metal_surface` extension. The platform layer returns the layer as the native window handle, the backend requests that instance extension at instance creation, and surface creation passes the layer to `vkCreateMetalSurfaceEXT`. The `VK_MVK_macos_surface` extension is marked obsolete and is not used.
 
-### Windows (Win32)
+Two Vulkan implementations are available for that surface path. MoltenVK provides portability support across Apple Silicon, macOS, and iOS. KosmicKrisp provides a conformant Vulkan 1.4 implementation built on Metal for Apple Silicon running macOS 26 or later, and is included in the Vulkan SDK for macOS. The two expose different instance extension sets, so extension availability is queried at runtime rather than assumed, and unsupported devices are rejected during selection.
 
-The Win32 implementation registers a `WNDCLASSW` and creates an `HWND`. It utilizes `GWLP_USERDATA` to associate the `sbgl_Window` state with the native window procedure.
+## References
 
-```c
-struct sbgl_Window {
-    HWND hwnd;
-    bool shouldClose;
-    bool resized;
-    int width, height;
-    sbgl_InputState* input;
-};
-
-sbgl_Window* sbgl_os_CreateWindow(struct SblArena* arena, sbgl_InputState* input, int width, int height, const char* title) {
-    // Register Window Class
-    WNDCLASSW wc = {0};
-    wc.lpfnWndProc   = WindowProc; // Handles WM_SIZE, WM_CLOSE, etc.
-    wc.hInstance     = GetModuleHandle(NULL);
-    wc.lpszClassName = L"SBglWindowClass";
-    RegisterClassW(&wc);
-
-    // Create Native Window
-    HWND hwnd = CreateWindowExW(
-        0, wc.lpszClassName, (LPCWSTR)title,
-        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
-        NULL, NULL, wc.hInstance, NULL
-    );
-
-    // Allocate Opaque State via Arena
-    sbgl_Window* window = SBL_ARENA_PUSH_STRUCT_ZERO(arena, sbgl_Window);
-    window->hwnd = hwnd;
-    window->input = input;
-    
-    // Link State to HWND for the WindowProc to retrieve
-    SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)window);
-    ShowWindow(hwnd, SW_SHOW);
-
-    return window;
-}
-```
-
-### Linux (Wayland)
-
-The Wayland implementation is asynchronous and uses the XDG-Shell protocol. It manages the connection to the `wl_display` and handles surface state transitions via listeners.
-
-```c
-struct sbgl_Window {
-    struct wl_surface* surface;     
-    struct xdg_surface* xdg_surface; 
-    struct xdg_toplevel* xdg_toplevel;
-    sbgl_InputState* input;
-    bool shouldClose;
-};
-
-sbgl_Window* sbgl_os_CreateWindow(struct SblArena* arena, sbgl_InputState* input, int width, int height, const char* title) {
-    // Connect and initialize globals (Registry/Compositor)
-    g_display = wl_display_connect(NULL);
-    
-    // Allocate Opaque State via Arena
-    sbgl_Window* window = SBL_ARENA_PUSH_STRUCT_ZERO(arena, sbgl_Window);
-    window->input = input;
-
-    // Create Wayland protocol objects
-    window->surface = wl_compositor_create_surface(g_compositor);
-    window->xdg_surface = xdg_wm_base_get_xdg_surface(g_wm_base, window->surface);
-    window->xdg_toplevel = xdg_surface_get_toplevel(window->xdg_surface);
-    
-    xdg_toplevel_set_title(window->xdg_toplevel, title);
-
-    // Commit to notify the compositor
-    wl_surface_commit(window->surface);
-    wl_display_roundtrip(g_display);
-    
-    return window;
-}
-```
-
-### Linux (X11)
-
-The X11 implementation uses `XCreateSimpleWindow` and interacts with the Window Manager via Atoms to handle graceful termination.
-
-```c
-struct sbgl_Window {
-    Window window;
-    Atom wmDeleteMessage;
-    sbgl_InputState* input;
-    bool shouldClose;
-};
-
-sbgl_Window* sbgl_os_CreateWindow(struct SblArena* arena, sbgl_InputState* input, int width, int height, const char* title) {
-    // Open connection to X Server
-    g_x11_display = XOpenDisplay(NULL);
-    int screen = DefaultScreen(g_x11_display);
-    
-    // Create Native Window
-    Window win = XCreateSimpleWindow(
-        g_x11_display, RootWindow(g_x11_display, screen),
-        0, 0, width, height, 0,
-        BlackPixel(g_x11_display, screen), WhitePixel(g_x11_display, screen)
-    );
-
-    // Set Window Manager protocols (e.g., close button support)
-    Atom wmDeleteMessage = XInternAtom(g_x11_display, "WM_DELETE_WINDOW", False);
-    XSetWMProtocols(g_x11_display, win, &wmDeleteMessage, 1);
-    XMapWindow(g_x11_display, win);
-
-    // Allocate Opaque State via Arena
-    sbgl_Window* window = SBL_ARENA_PUSH_STRUCT_ZERO(arena, sbgl_Window);
-    window->window = win;
-    window->wmDeleteMessage = wmDeleteMessage;
-    window->input = input;
-
-    return window;
-}
-```
-
----
-
-## References & Further Reading
-
-For detailed technical specifications of the underlying platform protocols and APIs, refer to the following official documentation:
-
-- **Win32 API:** [Windows Desktop App Development (MSDN)](https://learn.microsoft.com/en-us/windows/win32/desktop-programming)
-- **Wayland Protocol:** [Wayland Explorer & Documentation](https://wayland.freedesktop.org/docs/html/)
-- **X11 (Xlib):** [X.org Foundation Documentation](https://www.x.org/wiki/Development/)
-- **Vulkan Surface Integration:** [Vulkan Spec - Window System Integration (WSI)](https://registry.khronos.org/vulkan/specs/1.3-extensions/html/vkspec.html#wsi)
+- [Win32 API documentation](https://learn.microsoft.com/en-us/windows/win32/desktop-programming)
+- [Wayland documentation](https://wayland.freedesktop.org/docs/html/)
+- [X.Org documentation](https://www.x.org/wiki/Development/)
+- [Vulkan window-system integration](https://docs.vulkan.org/spec/latest/chapters/VK_KHR_surface/wsi.html)
+- [Metal surface extension](https://registry.khronos.org/vulkan/specs/latest/man/html/VkMetalSurfaceCreateInfoEXT.html)

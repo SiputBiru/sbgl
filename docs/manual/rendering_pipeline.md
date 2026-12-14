@@ -1,12 +1,12 @@
 # SBgl Rendering Pipeline
 
-The SBgl Rendering Pipeline is built on Vulkan 1.3's Dynamic Rendering, eliminating the need for complex RenderPass and Framebuffer boilerplate. It follows Data-Oriented Design (DOD) principles by using lightweight integer handles for resource management.
+SBgl records graphics work with Vulkan dynamic rendering, using integer handles for buffers, shaders, and pipelines. This page describes the public rendering path and its current constraints.
 
 ## Key Concepts
 
 ### Handle-Based Resource Management
 
-Resources like Buffers, Shaders, and Pipelines are referenced via `sbgl_Buffer`, `sbgl_Shader`, and `sbgl_Pipeline` handles (32-bit unsigned integers). Internally, these handles map to contiguous arrays in the Vulkan backend, ensuring cache-efficient access.
+Buffers, shaders, and pipelines are referenced through 32-bit integer handles. Handles map to entries in backend arrays; lookups validate the index before use. Handles contain no generation field, so a handle retained after its resource slot is reused can refer to a different resource.
 
 ### Configurable Resource Limits
 
@@ -14,7 +14,7 @@ The maximum number of resources (buffers, shaders, pipelines) is configurable at
 
 ### Explicit Pipeline State Objects (PSO)
 
-SBgl requires explicit creation of graphics pipelines. A pipeline encapsulates the vertex/fragment shaders and the vertex input layout. This design ensures predictable performance by moving pipeline compilation to initialization time.
+SBgl requires explicit creation of graphics pipelines. A pipeline records the vertex and fragment shader stages, the vertex input layout, and fixed-function state used by the backend.
 
 ### Vertex Input Layout
 
@@ -38,11 +38,11 @@ sbgl_Shader shader = sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_VERTEX, bytecode, si
 // ... handle cleanup of bytecode if necessary ...
 ```
 
-### Hardcoded (Static) Loading
+### Embedded Loading
 
-Recommended for production releases to ensure the application is self-contained and prevents tampering with core assets.
+An embedded byte array keeps shader data in the executable and avoids runtime file-path lookup.
 
-The `xxd` tool facilitates converting a compiled `.spv` file into a C header:
+The `xxd` tool converts a compiled `.spv` file into a C header:
 `xxd -i examples/shaders/example_shader.vert.spv > example_shader_vert.h`
 
 ```c
@@ -60,7 +60,7 @@ Defining a standard vertex with Position and Color attributes using the library-
 ```c
 // sbgl_Vertex is defined as:
 // typedef struct {
-//     int16_t position[4];  // SNORM position [x,y,z] + 1 padding (8 bytes)
+//     int16_t position[4];  // SNORM homogeneous position [x,y,z,w] (8 bytes)
 //     uint32_t color;       // Packed RGBA8 color (4 bytes)
 //     uint32_t _padding;    // 16-byte alignment (4 bytes)
 // } sbgl_Vertex;
@@ -80,21 +80,22 @@ sbgl_VertexLayout layout = {
 ## Complete Drawing Example
 
 ```c
+// The clear colour applies to the frame started by the next BeginDrawing.
+sbgl_SetClearColor(ctx, 0.0f, 0.0f, 0.0f, 1.0f);
+
 sbgl_BeginDrawing(ctx);
-sbgl_SetClearColor(ctx, 0.0f, 0.0f, 0.0f, 1.0f);  // Sets clear color for next frame
 
 sbgl_BindPipeline(ctx, example_pipeline);
 sbgl_BindBuffer(ctx, example_vbo, SBGL_BUFFER_USAGE_VERTEX);
 
-// Update interactive data via Push Constants
 float time = get_current_time();
 sbgl_PushConstants(ctx, sizeof(float), &time);
 
-sbgl_Draw(ctx, 3, 0, 1);  // 3 vertices, starting at 0, 1 instance
+sbgl_Draw(ctx, 3, 0, 1);  // 3 vertices, first vertex 0, one instance
 
 sbgl_EndDrawing(ctx);
 
-// Teardown: Wait for GPU to finish before destroying resources
+// Teardown occurs after all in-flight work has completed.
 sbgl_DeviceWaitIdle(ctx);
 sbgl_DestroyPipeline(ctx, example_pipeline);
 sbgl_DestroyBuffer(ctx, example_vbo);
@@ -102,31 +103,31 @@ sbgl_DestroyBuffer(ctx, example_vbo);
 
 ## Depth Buffering & 3D Sorting
 
-SBgl utilizes a dedicated depth attachment to ensure correct geometry sorting in 3D space. 
+A depth attachment is created with the swapchain and resized with it.
 
-*   **Automatic Management:** The engine automatically creates a depth buffer matching the window resolution.
-*   **Pipeline Integration:** All pipelines created via `sbgl_CreatePipeline` have depth testing and depth writing enabled by default.
-*   **Clearing:** Every frame, the depth buffer is automatically cleared to `1.0` during the `sbgl_BeginDrawing` phase. The clear color is set via `sbgl_SetClearColor` (formerly `sbgl_Clear`).
+*   **Creation:** The backend allocates a depth image and image view matching the swapchain extent.
+*   **Pipelines:** Pipelines created through `sbgl_CreatePipeline` enable depth testing and depth writes.
+*   **Clearing:** The depth attachment is cleared to `1.0` at the start of the rendering pass. The colour clear value is set with `sbgl_SetClearColor` (also aliased as `sbgl_Clear`) and applies to the next frame started by `sbgl_BeginDrawing`.
 
 ## Synchronization & Frames in Flight
 
-To maximize efficiency and prevent CPU/GPU bottlenecks, SBgl implements a **Frames in Flight** model.
+SBgl uses a two-frame-slot model for command buffers and synchronization.
 
 *   **Double Buffering:** The engine uses 2 sets of command buffers and synchronization primitives (semaphores, fences).
 *   **Overlapping Execution:** This allows the CPU to begin recording the *next* frame while the GPU is still processing the *previous* one.
-*   **Safe Teardown:** Before destroying resources (e.g., exiting an application), `sbgl_DeviceWaitIdle(ctx)` MUST be called to ensure all in-flight GPU work is complete.
+*   **Safe Teardown:** Before destroying resources that can still be referenced by in-flight work, call `sbgl_DeviceWaitIdle(ctx)` and wait for completion. This is a device-wide stall and is intended for teardown or major state changes.
 
-## Automated Batching
+## Render-Queue Batching
 
-SBgl provides an automated batching system to minimize CPU-to-GPU communication overhead. This system collects multiple draw requests into a single submission, leveraging GPU-side features like Indirect Drawing.
+The render queue collects draw requests, sorts packet keys, and generates indexed indirect commands for one submission. The current mesh identifier field selects ranges in an index buffer supplied by the application, and the packed material and flag fields group packets but do not bind separate pipeline state.
 
 ### Render Queues
 
-A `sbgl_RenderQueue` acts as a collector for draw commands. It is initialized using an `SblArena` to ensure efficient, contiguous memory allocation for the queued data.
+A `sbgl_RenderQueue` is initialized with an `SblArena`, which provides the packet array storage. The arena must remain valid for the queue lifetime.
 
 ```c
 SblArena arena;
-sbl_arena_init(&arena, 16 * 1024 * 1024); // 16MB for high-frequency batching
+sbl_arena_init(&arena, 16 * 1024 * 1024); // Packet storage arena
 sbgl_RenderQueue* queue = sbgl_CreateRenderQueue(ctx, &arena);
 ```
 
@@ -148,7 +149,7 @@ for (int i = 0; i < 10000; i++) {
 
 ### Executing the Queue
 
-The `sbgl_RenderQueues` function processes one or more queues. It performs internal sorting (e.g., via Radix Sort in the backend) and "bakes" the draws into a single Vulkan Indirect Draw command.
+`sbgl_RenderQueues` processes one or more queues. It sorts packet keys, merges compatible packets, and bakes the result into an indexed indirect command buffer submitted with one draw call.
 
 ```c
 sbgl_BeginDrawing(ctx);
@@ -164,44 +165,32 @@ sbgl_EndDrawing(ctx);
 
 ## Optimized Batch Submission
 
-To resolve CPU bottlenecks during high-frequency geometry submission (e.g., voxels, particle systems), SBgl utilizes an internal **Transient Allocation** system.
+The batcher uses an internal **Transient Allocation** system for per-frame data.
 
 ### Persistent Mapping
-Dynamic data required for each frame—such as per-instance transformation matrices and indirect draw commands—is written directly into a set of persistently mapped GPU buffers.
-- **Zero Allocation Overhead:** Unlike standard buffer creation, transient allocation simply increments a pointer in a pre-allocated pool.
-- **Cache Efficiency:** Data is written sequentially by the CPU and read sequentially by the GPU, maximizing throughput.
+Dynamic data required for each frame, such as per-instance transformation matrices and indirect draw commands, is written into persistently mapped transient buffers.
+- Transient allocation advances an offset within a preallocated frame slice.
+- Sequential writes provide a contiguous layout for the GPU to read.
+- Exhausting the frame slice reports overflow to stderr and returns an empty allocation; callers must not assume success.
 
-### Multi-Draw Indirect (MDI)
-The system "bakes" sorted draw packets into `sbgl_IndirectCommand` structures. These are submitted using `vkCmdDrawIndexedIndirect`, allowing the GPU to process massive numbers of draw calls with a single command dispatch from the CPU.
+### Indexed Indirect Submission
+The batcher writes sorted draw packets into `sbgl_IndirectCommand` structures and submits them with `vkCmdDrawIndexedIndirect` using the configured command count.
 
 ## Batch Rendering & DOD Alignment
 
-The handle system is designed for batching. By iterating through arrays of transformation data (SoA) and binding buffers once, geometry submission is achieved. The automated batcher utilizes Multi-Draw Indirect (MDI) to reduce CPU overhead by submitting geometry with a single Vulkan command.
+The handle system supports array-oriented submission. A bound index and vertex buffer are shared by the queued draws, while the batcher supplies per-instance metadata and indirect command parameters.
 
 ### Dynamic Vertex Updates
 
-For CPU-driven effects (e.g., particle systems), vertex buffers can be recreated or updated every frame. The system handles the underlying synchronization to ensure the GPU has finished using the old buffer before it is destroyed.
+Vertex and index buffers are allocated from the static heap, which is linear and does not reclaim ranges when a buffer is destroyed. Creating a new vertex buffer every frame therefore consumes permanent heap space until initialization fails or the context is shut down. A device-wide wait before each destruction also prevents CPU/GPU overlap.
 
-```c
-// Updating a vertex array every frame
-sbgl_Vertex particles[100];
-simulate_particles(particles, 100);
+Prefer stable buffers for static geometry and express per-frame variation through instance data submitted to a render queue. The batcher writes per-frame instance and indirect data into transient GPU storage that is recycled with the frame slots.
 
-// Create a new buffer for this frame
-sbgl_Buffer vbo = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_VERTEX, sizeof(particles), particles);
+If an application must create or destroy buffers dynamically, use larger reusable geometry where possible, call `sbgl_DeviceWaitIdle(ctx)` only at safe teardown or major state changes, and treat repeated per-frame creation as unsupported by the current static-heap policy.
 
-// Bind and draw (100 vertices, starting at vertex 0, 1 instance)
-sbgl_BindBuffer(ctx, vbo, SBGL_BUFFER_USAGE_VERTEX);
-sbgl_Draw(ctx, 100, 0, 1);
+### Multiple Render Queues
 
-// Destroy the buffer after ensuring the GPU has finished using it
-sbgl_DeviceWaitIdle(ctx);
-sbgl_DestroyBuffer(ctx, vbo);
-```
-
-### Multi-Queue Submission
-
-Managing separate render queues allows for logical separation of draw calls (e.g., Opaque, Transparent, UI). These queues can be merged and processed in a single backend call to optimize pipeline state changes.
+Separate render queues allow logical separation of draw requests (for example opaque, transparent, or UI work). `sbgl_RenderQueues` processes several queues; the backend still uses the currently bound pipeline, so queue grouping does not by itself change pipeline state.
 
 ```c
 sbgl_RenderQueue* opaque_queue;

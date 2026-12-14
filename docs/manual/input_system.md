@@ -14,11 +14,12 @@ typedef struct sbgl_Context {
 } sbgl_Context;
 ```
 
-This design ensures that:
-- Input state is thread-safe relative to the context.
-- The state is always available internally without making system calls.
-- Multiple windows can have independent input states.
-- The public API remains strictly controlled.
+This design provides per-context input storage. It does not make concurrent access to a context thread-safe.
+
+The context model provides:
+- Input state is stored for retrieval between event-polling calls.
+- Separate contexts have separate input storage.
+- The public API exposes input through a read-only state pointer.
 
 ## The Key Map Pattern
 Internally, the `sbgl_InputState` structure contains fixed-size boolean arrays for every possible physical key and mouse button.
@@ -127,7 +128,7 @@ entity->transform = sbgl_Mat4Mul(
 ## Technical Summary
 | Feature | Implementation | Benefit |
 | :--- | :--- | :--- |
-| **State Storage** | Embedded in `sbgl_InternalContext` | Strict encapsulation and thread-safety. |
+| **State Storage** | Embedded in `sbgl_InternalContext` | Per-context input state; concurrent access requires external synchronization. |
 | **Polling** | Event-driven (Async) | Zero OS overhead during frame logic. |
 | **Data Layout** | Tightly packed fixed arrays | Cache efficiency and batch-processing support. |
-| **Memory** | O(1) Allocation (Arena) | No dynamic allocation during input events. |
+| **Memory** | Fixed arrays in the context | Input events update existing storage; they do not allocate per event. |

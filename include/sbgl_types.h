@@ -26,7 +26,7 @@ typedef struct {
  * Optimized for cache density (16 bytes).
  */
 typedef struct {
-  int16_t position[4]; /**< SNORM position [3] + 1 padding. (8 bytes) */
+  int16_t position[4]; /**< SNORM homogeneous position [x, y, z, w]. (8 bytes) */
   uint32_t color;     /**< Packed RGBA8 color. (4 bytes) */
   uint32_t _padding;   /**< Alignment padding. (4 bytes) */
 } sbgl_Vertex;
@@ -175,7 +175,7 @@ typedef struct {
 typedef struct {
   float cpu_frame_time;    /**< Total frame duration (ms). */
   float cpu_sort_time;     /**< Time spent in sort/bake (ms). */
-  float gpu_render_time;   /**< Actual GPU execution time (ms). */
+  float gpu_render_time;   /**< Delayed timestamp interval around rendering (ms); not complete GPU frame time. */
   uint32_t draw_calls;     /**< Total indirect batches submitted. */
   uint32_t instance_count; /**< Total instances rendered. */
 } sbgl_Telemetry;

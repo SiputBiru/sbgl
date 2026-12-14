@@ -1,128 +1,41 @@
-# Voxel Rendering Architecture
+# Voxel Rendering Examples
 
-The system utilizes a "Pure Procedural" GPU-driven pipeline to render massive voxel environments with minimal CPU overhead. By leveraging Vulkan 1.3 features such as Multi-Draw Indirect (MDI) and Buffer Device Address (BDA), the engine can synthesize geometry mathematically on the GPU rather than streaming it from host memory.
+SBgl contains two voxel examples with different data and rendering paths. Neither should be treated as a measured performance comparison with another engine. The descriptions below reflect the current source implementation.
 
-## Comparison: Procedural vs. Traditional Meshing
+## Heightmap example
 
-Most voxel engines (like Minecraft) use **CPU-side Meshing**. The procedural approach used in SBgl prioritizes memory bandwidth and CPU cycles over per-face culling.
+`examples/voxels/voxel_main.c` builds a periodic height field on the CPU, uploads it as a storage buffer, and synthesizes cube geometry in the vertex shader. The height field contains `2048 × 2048` floating-point values. Its CPU construction evaluates six octaves of `stb_perlin_noise3` for each sample.
 
-| Feature | CPU-Side Meshing (Traditional) | SBgl Procedural Pipeline |
-| :--- | :--- | :--- |
-| **Data Flow** | CPU generates mesh -> GPU uploads VBO | GPU synthesizes mesh from metadata |
-| **Memory Usage** | High (stores vertices for every chunk) | **Near-Zero** (only stores height/metadata) |
-| **CPU Load** | High (Greedy meshing, face culling) | **Zero** (CPU only submits a draw count) |
-| **GPU Load** | Low (pre-culled geometry) | Moderate (renders all cube faces) |
-| **Responsibility** | CPU manages geometry | **GPU manages geometry** |
+The example divides the height field into a 2D grid of 32-unit chunks. The default radius is 5, so each frame submits `(2 × 5 + 1)² = 121` instances to a render queue. The vertex shader uses `gl_VertexIndex` to select local cube coordinates and reads heights from the uploaded buffer. The world lookup wraps at 2048 samples, so the terrain is periodic rather than unbounded.
 
-While the procedural method renders more triangles (as internal faces are not culled by the CPU), modern GPUs are highly efficient at processing vertices. The trade-off is a massive reduction in memory bandwidth and CPU stalls during chunk loading.
+The application can change the radius with the `+` and `-` keys. The radius is clamped to 1 through 50, and the camera far plane is adjusted with it. This changes the submitted grid size quadratically. The example does not perform chunk-level frustum culling or exposed-face meshing.
 
-## Procedural Geometry Synthesis
+## 3D voxel example
 
-Traditional rendering requires the CPU to upload vertex and index data for every mesh. The voxel system eliminates this bandwidth bottleneck by synthesizing the cube topology directly in the Vertex Shader using the `gl_VertexIndex` built-in variable.
+`examples/voxels/voxel3D_main.c` uses a separate GPU compute pipeline. The default configuration is 256 chunk slots and radius 3. For the current camera position, the update requests a horizontal `7 × 7` area and four vertical layers, for 196 chunk coordinates.
 
-### Implementation Snippet
+Each chunk represents a `64³` occupancy grid. `voxel_gen.comp` evaluates three-octave noise and sets bits for solid cells. `voxel_mesh.comp` scans vertical columns and packs maximal solid runs into two-word instance descriptors. Each run is later drawn as a stretched cube with all six faces. The mesher's exposure check does not remove enclosed maximal runs because the bottom of each run is adjacent to an empty voxel or the chunk boundary.
 
-The following logic (simplified from `voxel.vert`) demonstrates how a single index can be decoded into a 3D cube vertex:
+The renderer maintains chunk coordinates and use timestamps in a CPU-side slot pool. Instance descriptors, occupancy masks, shell counts, AABBs, and indirect commands use GPU buffers. Culling tests chunk bounding spheres against the view frustum and a distance limit, then writes one indirect command per slot. The draw call submits the full slot capacity, including disabled commands.
 
-```C
-// Cube topology defined as a local lookup table
-const vec3 CUBE_VERTS[8] = vec3[](
-    vec3(-0.5, -0.5, -0.5), vec3( 0.5, -0.5, -0.5), ...
-);
+Generation and shell extraction are recorded when the camera crosses a chunk boundary. The work is issued on the graphics queue in the current command stream; there is no per-frame generation budget. Culling runs for the configured pool capacity each frame. The implementation has no cached exposed-face mesh, greedy meshing, or per-face occlusion pass.
 
-const int CUBE_INDICES[36] = int[](
-    0,3,2, 2,1,0, // Back face
-    ...
-);
+### Current limits and correctness notes
 
-void main() {
-    // Decode the vertex ID into a specific cube and its local vertex
-    int cubeId = gl_VertexIndex / 36;
-    int vertId = gl_VertexIndex % 36;
+- `voxel_cull.comp` uses a fixed upper bound of 512 instead of the configured slot capacity. Capacities above 512 are not fully processed; capacities below 512 that are not multiples of 64 can cause out-of-bounds accesses in the final workgroup. The default capacity of 256 avoids these specific bounds cases.
+- `voxel_mesh.comp` caps output at 65,536 runs per slot. The atomic count can exceed this cap; output is truncated at the buffer boundary, so high-density chunks need an explicit overflow policy before changing occupancy or capacity assumptions.
+- Indirect commands use nonzero `firstInstance` values. The Vulkan backend currently enables `multiDrawIndirect`, but does not enable the `drawIndirectFirstInstance` feature. Feature support and enablement must be corrected before treating this path as portable.
+- The current indirect-command telemetry maps a frame slot after its prior fence has completed but before the newly recorded culling commands execute. It therefore reads older slot contents; the counters are not current-frame results unless explicitly attributed to the producing frame.
+- The GPU timestamp interval surrounds the render section and does not provide separate generation, meshing, or culling durations. Its boundaries do not guarantee isolated graphics execution because earlier compute work and pipeline dependencies can overlap.
 
-    // Map the cubeId to its 2D position within a chunk
-    int localX = cubeId % 32;
-    int localZ = cubeId / 32;
+These limitations are documented to describe the source, not to imply that every configuration has been runtime-tested.
 
-    // Fetch the height and synthesize the world position
-    float worldY = get_height(worldX, worldZ);
-    vec3 localPos = CUBE_VERTS[CUBE_INDICES[vertId]];
+## Profiling and improvement direction
 
-    gl_Position = pc.viewProj * vec4(localPos.x + worldX, 
-                                     localPos.y + worldY, 
-                                     localPos.z + worldZ, 1.0);
-}
-```
+Performance bottlenecks have not been established with a GPU capture or controlled benchmark. Useful initial measurements should separate height-field construction, initial 3D population, stationary rendering, and chunk-boundary movement.
 
-## Data-Oriented Metadata Passthrough
+For the 3D path, likely experiments include bounding per-frame generation work, emitting only faces adjacent to empty cells using neighboring chunk data, and caching completed chunk geometry. Exposed unit faces can increase geometry compared with long vertical runs, so compare emitted triangles and total stage time. Greedy merging can be evaluated after face visibility and boundary correctness are established.
 
-To maintain performance, the system avoids frequent descriptor set updates. Instead, it utilizes the Instance Storage Buffer as a metadata channel.
+On unified-memory hardware, memory-access costs still depend on resource placement, access patterns, and synchronization. Discrete-GPU staging recommendations should not be assumed to apply to Apple Silicon without measurement.
 
-- **Chunk Offsets**: The current camera chunk coordinates $(X, Z)$ are embedded within the `transform` field of the first instance entry.
-- **Voxel Retrieval**: The shader uses a 64-bit GPU virtual address (passed via Push Constants) to read the compact instance indices generated by the Shell Extraction pass. These indices are then decoded into 3D grid coordinates to position the procedural cubes.
-
-## Stateful 3D Cached Engine (Voxel3D)
-
-While the procedural heightmap engine is ideal for vast landscapes, SBgl also includes a **Stateful 3D Voxel Engine** (`voxel3D_main`) designed for complex, vertically-dense environments (caves, floating islands, buildings).
-
-### Architectural Differences
-
-Unlike the heightmap engine which is stateless, the 3D engine utilizes a **Chunk Pool** system:
-
-- **Persistent Caching**: Chunks are generated once and stored in a fixed-capacity GPU slot pool (e.g., 256 slots).
-- **LRU Recycling**: The system uses a Least Recently Used (LRU) policy to recycle GPU memory as the camera moves through the world.
-- **Binary Meshing (Shell Extraction)**: Instead of rendering every voxel, a compute shader (`voxel_mesh.comp`) merges contiguous vertical runs of voxels into single elongated instances. This reduces draw overhead by up to 90% in dense structures.
-
-### GPU-Driven Pipeline
-
-The 3D engine employs a three-stage GPU pipeline:
-
-1.  **Generation Phase**: A compute shader samples 3D noise (FBM) and populates a high-density bitmask representing voxel occupancy.
-2.  **Meshing (Shell) Phase**: A second compute pass scans the bitmask and extracts "shells" (visible vertical strips), packing them into instance data buffers.
-3.  **Culling Phase**: A final culling shader performs frustum and distance culling on the entire slot pool, generating an Indirect Draw Buffer for single-call submission.
-
-### Memory & Synchronization Requirements
-
-Because the 3D engine is stateful and high-bandwidth, it requires specific configuration:
-
-- **Managed Heap Size**: Large 3D environments require significant GPU memory. The `SBGL_MANAGED_HEAP_SIZE` is configured to 512MB to accommodate the instance and mask buffers for high-radius rendering.
-- **Pipeline Barriers**: Correct operation depends on strict synchronization between stages.
-    - `SBGL_BARRIER_COMPUTE_TO_COMPUTE`: Used to ensure chunk deactivation (clearing masks) is visible before culling.
-    - `SBGL_BARRIER_HOST_TO_GRAPHICS`: Used to ensure that chunk AABBs updated by the CPU are visible to the vertex shader.
-
-## Performance Characteristics
-
-| Component | Traditional Method | SBgl Voxel Method |
-| :--- | :--- | :--- |
-| **CPU Submission** | ~100,000 Draw Calls | **Exactly 1 MDI Call** |
-| **Geometry Bandwidth** | ~4.0 MB / frame | **Zero (Shader-Synthesized)** |
-| **Memory Allocation** | Per-Chunk Buffers | **Zero (Persistent Unit Cube)** |
-
-## Procedural Shading
-
-Surface normals are approximated in the shader by analyzing the local vertex position relative to the cube center. This allows for dynamic coloring (e.g., Grass tops vs. Dirt sides) without storing normal attributes in memory.
-
-### Seamless Tiling & Periodicity
-
-To ensure the procedurally generated world tiles seamlessly across the 2048x2048 heightmap boundaries, the system synchronizes the Perlin noise frequencies with the internal wrapping parameters of the generator.
-
-- **Power-of-Two Frequencies**: The base frequency is calculated as $16.0 / WORLD\_SIZE$. Utilizing a power-of-two numerator ensures that the period in the noise function's coordinate space is exactly 16. This alignment is critical because the underlying noise implementation (STB Perlin) requires power-of-two wrap periods for mathematical continuity at the edges.
-- **Octave-Specific Wrapping**: Each octave in the Fractional Brownian Motion (FBM) sum doubles the frequency, which effectively halves the period. To maintain seamlessness, the `wrap` parameter is dynamically adjusted for each octave (e.g., 16, 32, 64, 128, 256). These wrap values are capped at 256 to remain within the implementation's internal limits while preserving global periodicity.
-- **Coordinate Mapping Optimization**: The world $(X, Z)$ coordinates are mapped to the noise function's $(X, Y)$ slots, leaving the $(Z)$ slot constant. This mapping utilizes the most precise coordinate paths in the noise generator, eliminating sub-pixel precision drifts that can occur at high-coordinate wrap boundaries.
-
-## Render Distance Control
-
-Render distance is managed by a synchronized "Grid Radius" system between the application and the vertex shader.
-
-- **Grid Radius ($R$):** Defines the number of chunks rendered in every direction from the camera chunk.
-- **Instance Count:** The total number of chunks submitted is calculated as $(R \times 2 + 1)^2$.
-- **Shader Synchronization:** To ensure data integrity across engine updates, the $R$ value is embedded within the `sbgl_InstanceData` transform matrix (`m[0][2]`) rather than push constants.
-- **Interactive Control**: The render distance can be adjusted in real-time using the `SBGL_KEY_EQUAL` (+) and `SBGL_KEY_MINUS` (-) keys.
-
-### Performance & Clipping Considerations
-
-Increasing the render distance has a quadratic impact on performance. For example, a radius of 5 renders 121 chunks (~4.4 million triangles), while a radius of 100 renders 40,401 chunks (~1.5 billion triangles). 
-
-Additionally, the camera's **Far Clipping Plane** must be adjusted to accommodate the expanded radius. If the grid extends 3200 units ($100 \times 32$) but the far plane is 2000 units, a large portion of the world will be clipped, resulting in empty space or the background clear color being visible.
-
-By aligning the data structures and mathematical parameters in this manner, the engine eliminates the "cliff" artifacts typically found at procedural world boundaries, resulting in a continuous, infinite-feeling terrain.
+Detailed hypotheses, algorithms, implementation options, and benchmark criteria are maintained in the local review artifacts under `.tmp/.reviews/` and are not part of the published documentation set.

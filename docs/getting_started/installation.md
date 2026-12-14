@@ -8,6 +8,8 @@ This guide covers setting up the development environment and building SBgl for d
 * **Build System**: CMake 3.15+.
 * **Graphics**: Vulkan SDK (Headers and `glslc` compiler required). Static linking to `vulkan-1` or `libvulkan` is **not** required as SBgl uses the `volk` meta-loader.
 
+The current CMake platform branches cover Windows and non-Apple Unix. No macOS Cocoa or Vulkan surface path is present. X11 and Win32 source implementations also retain window-creation signatures that do not match the current platform HAL, so those configurations are not verified by the source tree alone. The Wayland configuration is the platform path aligned with the current window-creation interface; a successful build still depends on the local compiler, Vulkan SDK, shader tools, and Wayland packages.
+
 ---
 
 ## Configuration Flags
@@ -18,7 +20,7 @@ SBgl provides several CMake options to customize the build:
 | :--- | :--- | :--- |
 | `SBGL_BUILD_EXAMPLES` | Compiles the example applications in `examples/`. | `OFF` |
 | `SBGL_BUILD_TESTS` | Compiles the unit tests in `tests/`. | `OFF` |
-| `SBGL_USE_WAYLAND` | (Linux Only) Uses native Wayland. If `OFF`, X11 is used. | `ON` |
+| `SBGL_USE_WAYLAND` | (Linux Only) Selects Wayland. If `OFF`, selects the currently incomplete X11 source path. | `ON` |
 | `CMAKE_BUILD_TYPE` | Set to `Debug` for development or `Release` for performance. | `Release` |
 
 ---
@@ -40,7 +42,7 @@ SBgl utilizes a hybrid dependency model to minimize manual setup:
 Install the required development libraries for the preferred display protocol:
 
 * **Wayland**: `libwayland-dev`, `wayland-protocols`.
-* **X11**: `libx11-dev`.
+* **X11**: `libx11-dev` (source path requires HAL-signature correction before it can be considered buildable).
 * **Vulkan**: Vulkan SDK headers and `glslc`.
 
 ### Build Instructions
@@ -50,12 +52,16 @@ Install the required development libraries for the preferred display protocol:
 cmake -B build -DSBGL_BUILD_EXAMPLES=ON
 cmake --build build
 
-# X11 build
+# X11 configuration (source path currently requires correction)
 cmake -B build-x11 -DSBGL_USE_WAYLAND=OFF -DSBGL_BUILD_EXAMPLES=ON
-cmake --build build-x11
+# cmake --build build-x11
 ```
 
 ---
+
+## Windows source status
+
+The current Win32 implementation does not match the platform HAL window-creation signature and references a scancode that is not declared by the public input API. The following Visual Studio and MinGW procedures are setup notes only; a successful SBgl build is not established until those source mismatches are fixed and the Windows configuration is compiled.
 
 ## Installing on Windows (Native)
 
@@ -140,6 +146,21 @@ cmake --build build
 
 ---
 
+## macOS source status
+
+No macOS platform layer exists in the source tree. A macOS build requires a Cocoa platform implementation and an Apple Vulkan surface path, and neither is present in the current CMake configuration. The dependency lists below describe what such a build would use; they are not verified build instructions for the current source tree.
+
+### Apple Vulkan implementations
+
+| Implementation | Scope | Notes |
+| :--- | :--- | :--- |
+| KosmicKrisp | Apple Silicon, macOS 26 or later | Vulkan 1.4 conformant, built on Metal, included in the Vulkan SDK for macOS. |
+| MoltenVK | Apple Silicon and Intel, macOS and iOS | Portability subset driver, retained for Intel and iOS targets. |
+
+Both expose the `VK_EXT_metal_surface` extension, which creates the visible surface from a `CAMetalLayer`.
+
+---
+
 ## Vulkan SDK Installation
 
 ### Windows
@@ -166,6 +187,26 @@ If not set, add it manually:
 where glslc
 # Should output: C:\VulkanSDK\1.3.XXX.X\Bin\glslc.exe
 ```
+
+### macOS
+
+The macOS Vulkan SDK provides the loader, validation layers, `glslc`, and the KosmicKrisp driver.
+
+1. **Download**: Get the macOS installer from [https://vulkan.lunarg.com/sdk/home](https://vulkan.lunarg.com/sdk/home)
+2. **Install**: Run the installer and follow the prompts
+3. **Verify**: Confirm that the driver is enumerated:
+
+   ```bash
+   vulkaninfo --summary
+   ```
+
+   To select the KosmicKrisp driver explicitly:
+
+   ```bash
+   export VK_DRIVER_FILES="$VULKAN_SDK/share/vulkan/icd.d/libkosmickrisp_icd.json"
+   ```
+
+---
 
 ### Linux
 
@@ -300,3 +341,5 @@ FetchContent_MakeAvailable(sbgl)
 
 target_link_libraries(target_application PRIVATE sbgl)
 ```
+
+`GIT_TAG main` follows a moving branch. For reproducible builds, pin a specific commit or release tag after selecting a tested revision.

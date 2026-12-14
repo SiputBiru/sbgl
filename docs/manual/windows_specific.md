@@ -1,6 +1,9 @@
 # Windows-Specific Features and Behaviors
 
-This document describes Windows-specific implementations, behaviors, and considerations when using SBgl on Win32 platforms. Understanding these details helps ensure optimal performance and correct behavior on Windows systems.
+This document describes Windows-specific implementation details in the current Win32 source.
+
+> [!WARNING]
+> The Win32 window-creation definition does not currently match the platform HAL signature, and the input mapper references `SBGL_SCANCODE_SCROLLLOCK`, which is absent from the public scancode enumeration. The Windows configuration must be corrected and compiled before these behaviors are treated as available. Descriptions below reflect source intent, not verified runtime behavior.
 
 ---
 

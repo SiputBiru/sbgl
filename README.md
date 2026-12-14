@@ -3,12 +3,12 @@
 <p align="left">
   <a href="https://en.wikipedia.org/wiki/C99"><img src="https://img.shields.io/badge/C-99-blue.svg" alt="C99"></a>
   <a href="https://www.vulkan.org/"><img src="https://img.shields.io/badge/Vulkan-1.3-red.svg" alt="Vulkan 1.3"></a>
-  <img src="https://img.shields.io/badge/Platform-Wayland%20%7C%20X11%20%7C%20Win32-green.svg" alt="Platform">
+  <img src="https://img.shields.io/badge/Platform-Wayland%20(source%20path)-green.svg" alt="Platform status">
   <a href="https://github.com/SiputBiru/sbgl/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-zlib-lightgrey.svg" alt="License"></a>
-  <a href="https://github.com/SiputBiru/sbgl"><img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build Status"></a>
+  <img src="https://img.shields.io/badge/build-not%20verified-lightgrey.svg" alt="Build status not verified">
 </p>
 
-A graphics framework engineered for target hardware. Built on C99 and Vulkan 1.3, prioritize in Data-Oriented Design to maximize cache efficiency. By employing an explicit, context-based API and handle-based resource management, SBgl eliminates hidden state and enables control over the rendering pipeline, memory allocation, and multi-threaded command recording.
+SBgl is an experimental C99 graphics library using Vulkan 1.3, an explicit context API, integer resource handles, and CPU-side render-queue batching. The current Linux Wayland path is the primary implementation. X11 and Win32 source files are present but do not currently match the platform HAL interface; macOS support is not implemented. Command recording uses one primary command stream per context.
 
 > [!WARNING]
 > **API Instability Notice**: SBgl is currently in an experimental phase of development. The API is considered unstable and is subject to significant changes or complete removal at any given moment without prior notice. Use in production environments is not recommended.
@@ -19,7 +19,7 @@ A graphics framework engineered for target hardware. Built on C99 and Vulkan 1.3
 | :--- | :--- | :--- | :--- |
 | **[volk](https://github.com/zeux/volk)** | 1.4.350 | Vulkan Meta-loader for device-specific function dispatching. | CMake FetchContent (Automatic) |
 | **Wayland** | Native | Primary windowing system for Linux development. | System Package (External) |
-| **X11** | Native | Legacy windowing support for Linux platforms. | System Package (External) |
+| **X11** | Native | Window system used by the X11 source path; this path currently requires HAL-signature correction. | System Package (External) |
 | **stb_perlin** | 0.5 | Single-file noise generator for procedural voxel terrain. | Source-embedded (Internal) |
 | **glslc** | SDK | SPIR-V shader compiler (Khronos/Google). | Vulkan SDK (External) |
 | **xxd** | OS | Utility for embedding binary assets into C source code. | System Package (External) |
@@ -40,8 +40,10 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(sbgl)
 
 # Link target against SBgl
-target_link_libraries(your_application PRIVATE sbgl)
+target_link_libraries(application PRIVATE sbgl)
 ```
+
+`GIT_TAG main` follows a moving branch. Pin a tested commit or release tag for reproducible builds.
 
 ### Basic example
 
@@ -61,11 +63,11 @@ int main() {
 
     // Main Execution Loop
     while (!sbgl_WindowShouldClose(ctx)) {
+        // The clear colour applies to the frame started by BeginDrawing (RGBA).
+        sbgl_SetClearColor(ctx, 0.1f, 0.1f, 0.1f, 1.0f);
+
         // Prepare for drawing
         sbgl_BeginDrawing(ctx);
-        
-        // Set clear color for the next frame (RGBA)
-        sbgl_SetClearColor(ctx, 0.1f, 0.1f, 0.1f, 1.0f);
 
         // --- Custom Drawing Logic Goes Here ---
 
@@ -143,34 +145,34 @@ Comprehensive documentation organized by the development lifecycle is available 
 ## Features
 
 * Bare-metal C99 architecture.
-* Explicit Context-based API (no global state).
+* Explicit Context-based API for graphics and platform state.
 * Vulkan 1.3 backend.
-* General-purpose Compute Shaders & GPU-Driven Culling.
-* Data-Oriented Design (DOD) for cache efficiency.
-* Arena-based memory management.
-* SIMD-ready math library.
-* Native Platform HAL (Wayland, X11, Win32).
+* General-purpose compute shader dispatch and GPU-side chunk culling in the voxel example.
+* Contiguous packet and instance arrays for batched submission.
+* Arena-based CPU allocation and preallocated Vulkan memory heaps.
+* Aligned vector and matrix types; instruction selection remains compiler-dependent.
+* Platform source is present for Wayland, X11, and Win32; the platform configurations are not all build-verified.
 
 ## Limitations
 
 As a "bare-metal" framework in active development, SBgl has several known technical constraints:
 
-* **Single Command Stream**: While the API supports multiple contexts, command recording is currently serialized into a single primary command buffer per frame. Asynchronous, multi-threaded command recording is on the roadmap but not yet available.
-* **Linux-First Maturity**: Although Win32 is supported, the Linux (Wayland/X11) platform layers are the primary development targets and currently offer the highest stability and feature parity.
-* **Resource Limits**: While resource limits (buffers, shaders, pipelines) are configurable at initialization via `sbgl_InitWithConfig()`, they remain fixed for the lifetime of the context to ensure O(1) handle lookups and avoid heap fragmentation.
+* **Single Command Stream**: Command recording uses one primary command buffer per context. Secondary command buffers and worker scheduling are not implemented.
+* **Platform status**: The Wayland window-creation implementation matches the current HAL. X11 and Win32 have known source-interface mismatches and require correction and compilation before they can be claimed as supported. No macOS Cocoa platform layer or Apple Vulkan surface path exists.
+* **Resource Limits**: Buffer, shader, and pipeline capacities are configurable at initialization and remain fixed for the context lifetime. Creating a resource scans the active-handle array for a free slot.
 
-## Performance & Rendering Techniques
+## Rendering Techniques
 
-The system utilizes several rendering techniques to ensure execution efficiency and reduced CPU-GPU overhead.
+The implementation uses Vulkan buffer addressing, indexed indirect commands, and compute dispatch. Performance effects depend on workload and hardware and have not been established by the source descriptions alone.
 
-| Technique | Implementation Detail | Performance Benefit |
+| Technique | Implementation Detail | Effect |
 | :--- | :--- | :--- |
-| **GPU-Driven Culling** | Visibility testing and indirect command generation performed via Compute Shaders. | Eliminates CPU-side culling bottlenecks and minimizes PCIe bandwidth by keeping draw data on the GPU. |
-| **Multi-Draw Indirect (MDI)** | Draw commands are baked into a GPU-visible buffer and submitted via `vkCmdDrawIndexedIndirect`. | Reduces CPU submission overhead and eliminates per-draw call driver validation. |
-| **Buffer Device Address (BDA)** | Uses `GL_EXT_buffer_reference` to access instance data via 64-bit pointers in push constants. | Eliminates descriptor set updates and provides direct memory access within shaders. |
-| **Data-Oriented Design (DOD)** | Contiguous memory layouts for render queues and instance data. | Maximizes L1/L2 cache utilization during packet submission and sorting phases. |
-| **Stable Radix Sort** | Sorting of draw packets by mesh and material identifiers. | Minimizes pipeline state changes and increases the effectiveness of indirect command merging. |
-| **Memory Arenas** | Allocation of render-loop resources through `SblArena`. | Eliminates per-frame heap fragmentation and allocation latency in the hot path. |
+| **GPU-Driven Culling** | The voxel example tests chunk bounds and writes one indirect command per configured slot. | Avoids CPU visibility readback; the current path does not compact visible commands. |
+| **Indexed Indirect Drawing** | Render-queue commands are submitted through `vkCmdDrawIndexedIndirect`. | Batches command execution; does not reduce geometry generation or hidden surfaces. |
+| **Buffer Device Address (BDA)** | Voxel and example shaders use `GL_EXT_buffer_reference` with 64-bit addresses in push constants. | Provides pointer-style buffer access and requires device feature and allocation support. |
+| **Data-Oriented Layouts** | Render packets and instance data use contiguous arrays and packed fields. | Describes data layout; cache or throughput effects require measurement. |
+| **Radix Sort** | The batcher sorts packet keys before generating indexed indirect commands. | Groups packet keys; packed material fields do not themselves bind distinct pipeline state. |
+| **Memory Arenas** | `SblArena` backs context and transient CPU allocations; Vulkan heaps are separately suballocated. | Reuses frame-local storage. Arena growth and Vulkan resource operations can still allocate or fail. |
 
 ## Internal Development Notes
 

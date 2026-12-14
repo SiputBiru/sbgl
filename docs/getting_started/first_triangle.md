@@ -48,9 +48,9 @@ Vertices are initialized using the `sbgl_Vertex` structure. Positions are quanti
 
 ```c
 sbgl_Vertex vertices[] = {
-    { .position = { 0, 16383, 0, 0 },    .color = 0xFF0000FF }, // Top (Red)
-    { .position = { 16383, -16383, 0, 0 }, .color = 0xFF00FF00 }, // Bottom Right (Green)
-    { .position = { -16383, -16383, 0, 0 }, .color = 0xFFFF0000 }  // Bottom Left (Blue)
+    { .position = { 0, 16383, 0, 32767 },    .color = 0xFF0000FF }, // Top (Red)
+    { .position = { 16383, -16383, 0, 32767 }, .color = 0xFF00FF00 }, // Bottom Right (Green)
+    { .position = { -16383, -16383, 0, 32767 }, .color = 0xFFFF0000 }  // Bottom Left (Blue)
 };
 
 sbgl_Buffer vbo = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_VERTEX, sizeof(vertices), vertices);

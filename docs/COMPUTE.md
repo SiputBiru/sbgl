@@ -12,7 +12,7 @@ The graphics pipeline is a fixed-function sequence (with programmable stages lik
 
 ## Using the Compute API
 
-SBgl provides a streamlined API for creating and executing compute pipelines.
+SBgl exposes compute-pipeline creation, dispatch, and explicit memory-barrier calls.
 
 ### Creating a Compute Pipeline
 
@@ -27,11 +27,22 @@ sbgl_ComputePipeline pipeline = sbgl_CreateComputePipeline(ctx, computeShader);
 
 Execution is triggered using `sbgl_DispatchCompute`. The parameters specify the number of workgroups to launch.
 
+Compute commands must be recorded inside an active frame command stream. Start the frame before binding pipelines, and finish it through the graphics lifecycle so the command buffer is submitted and presented:
+
 ```c
+sbgl_BeginCompute(ctx);
+
 sbgl_BindComputePipeline(ctx, pipeline);
-// Dispatch 64x64 workgroups (Z=1 for 2D tasks)
 sbgl_DispatchCompute(ctx, 64, 64, 1);
+
+sbgl_EndCompute(ctx);
+
+sbgl_BeginDrawing(ctx);
+/* Graphics work, if any. */
+sbgl_EndDrawing(ctx);
 ```
+
+`sbgl_BeginCompute` starts the frame when one is not already active; `sbgl_EndCompute` does not submit the command buffer. `sbgl_EndDrawing` performs submission and presentation. A compute-only application must still record a drawing phase so the swapchain image receives the presentation layout transition; presenting after compute without that phase is invalid in the current backend.
 
 ### Memory Synchronization
 
@@ -47,21 +58,19 @@ sbgl_MemoryBarrier(ctx, SBGL_BARRIER_GRAPHICS_TO_COMPUTE);
 
 ## GPU-Driven Frustum Culling
 
-One of the most powerful applications of compute shaders in SBgl is GPU-driven culling. In traditional engines, the CPU iterates over every object to determine visibility. For scenes with millions of voxels or instances, this becomes a major bottleneck.
-
-SBgl shifts this responsibility to the GPU:
+The voxel example performs chunk visibility testing on the GPU. The CPU iterates over required chunk coordinates, while a compute shader tests stored bounds and writes indirect draw commands.
 
 * **Visibility Testing:** A compute shader tests each chunk or object against the camera's view frustum.
-* **Indirect Draw Generation:** The compute shader populates a buffer with `VkDrawIndexedIndirectCommand` structures. Only visible objects are added to this buffer.
-* **Single Draw Call:** The CPU issues one `vkCmdDrawIndexedIndirect` call. The GPU then renders exactly the number of visible instances determined by the compute shader.
+* **Indirect Draw Generation:** The compute shader writes one `VkDrawIndexedIndirectCommand` entry per configured slot. Invisible or empty entries have zero draw counts.
+* **Fixed-Count Submission:** The CPU issues one `vkCmdDrawIndexedIndirect` call with the configured slot capacity. The current path does not compact visible entries or submit an indirect GPU-generated draw count.
 
-This approach minimizes CPU overhead and eliminates the need to transfer visibility results back from the GPU.
+This approach avoids CPU-side visibility readback, but indirect-command processing still scales with slot capacity. The `voxel3D` culling shader currently uses a hardcoded bound of 512; capacities above that are truncated and some smaller nonmultiples of the 64-invocation workgroup size can access beyond allocated arrays. Treat other capacities as unsupported until the bound is derived from the actual allocation and the final workgroup is guarded.
 
 ## Other Applications
 
-The compute API supports various other advanced techniques:
+Compute dispatch can also be used for other GPU data-parallel work, provided the required buffer access and synchronization barriers are recorded:
 
-* **Particle Systems:** Simulating millions of particles with complex physics (gravity, collisions) entirely on the GPU.
-* **Post-Processing:** Implementing sophisticated image filters like Bloom, Depth of Field, or Temporal Anti-Aliasing (TAA) through compute-based image manipulation.
-* **Terrain Generation:** Procedurally generating heightmaps or voxel data on the fly based on player proximity.
-* **Physics Integration:** Resolving collisions and constraints for large-scale simulations directly within the graphics memory space.
+* Particle integration and collision queries.
+* Image filters and post-processing, once image storage and layout transitions are available in the application path.
+* Procedural terrain or voxel occupancy generation, as demonstrated by the 3D voxel example.
+* Physics or constraint iterations that operate on storage buffers.

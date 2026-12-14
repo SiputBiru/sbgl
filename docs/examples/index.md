@@ -8,13 +8,11 @@ The `examples/` directory contains several applications demonstrating various fe
 
 ### Building the Examples
 
-Examples are integrated into the main CMake build system. From the project root:
+Examples are integrated into the main CMake build system but are disabled by default. From the project root:
 
 ```bash
-mkdir build
-cd build
-cmake ..
-make
+cmake -B build -DSBGL_BUILD_EXAMPLES=ON
+cmake --build build
 ```
 
 ### Running an Example
@@ -40,8 +38,9 @@ After building, binaries are located in the `build/examples/` directory. For exa
 
 ## Batching & GPU Optimization
 
-* **`batching/batch_main.c`**: Demonstrates high-performance batching by rendering 10,000 instances using Multi-Draw Indirect (MDI) and Buffer Device Address (BDA).
-* **`voxels/voxel_main.c`**: Showcases "Pure Procedural" rendering. Generates an infinite 2.5D voxel world entirely on the GPU using `gl_VertexIndex`, achieving zero-bandwidth geometry submission.
+* **`batching/batch_main.c`**: Demonstrates render-queue batching for 10,000 instances using indexed indirect drawing and Buffer Device Address (BDA).
+* **`voxels/voxel_main.c`**: Builds a periodic 2048 × 2048 height field on the CPU, uploads it, and synthesizes a radius-limited chunk grid in the vertex shader using `gl_VertexIndex`.
+* **`voxels/voxel3D_main.c`**: Demonstrates experimental 64³ occupancy chunks, GPU generation, vertical-run instance extraction, chunk-slot culling, and indirect drawing.
 
 ---
 
@@ -65,11 +64,11 @@ int main() {
 
     // Main Execution Loop
     while (!sbgl_WindowShouldClose(ctx)) {
+        // The clear colour applies to the frame started by the next BeginDrawing (RGBA).
+        sbgl_SetClearColor(ctx, 0.1f, 0.1f, 0.1f, 1.0f);
+
         // Prepare for drawing
         sbgl_BeginDrawing(ctx);
-        
-        // Clear screen with a color (RGBA)
-        sbgl_SetClearColor(ctx, 0.1f, 0.1f, 0.1f, 1.0f);  // Sets color for next frame
 
         // --- Custom Drawing Logic Goes Here ---
 

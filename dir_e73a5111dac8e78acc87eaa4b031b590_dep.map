@@ -1,8 +1,8 @@
 <map id="examples/batching" name="examples/batching">
 <area shape="rect" id="node1" href="dir_e73a5111dac8e78acc87eaa4b031b590.html" title="batching" alt="" coords="27,52,98,78"/>
 <area shape="rect" id="node2" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html" title="src" alt="" coords="5,126,45,152"/>
-<area shape="poly" id="edge1" href="dir_000001_000013.html" alt="" coords="59,79,41,113,36,111,54,77"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000001_000013.html" title="1" alt="" coords="44,106,51,121"/>
+<area shape="poly" id="edge1" href="dir_000001_000014.html" alt="" coords="59,79,41,113,36,111,54,77"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000001_000014.html" title="1" alt="" coords="44,106,51,121"/>
 <area shape="rect" id="node3" href="dir_d44c64559bbebec7f509842c48db8b23.html" title="include" alt="" coords="68,126,131,152"/>
 <area shape="poly" id="edge2" href="dir_000001_000008.html" alt="" coords="71,77,89,111,84,113,66,79"/>
 <area shape="rect" id="edge2-headlabel" href="dir_000001_000008.html" title="3" alt="" coords="89,98,96,113"/>

@@ -28,5 +28,7 @@ var searchData=
   ['currentframe_25',['currentFrame',['../structsbgl__GfxContext.html#a52c92df5996389238f1f57e401d098c5',1,'sbgl_GfxContext::currentFrame'],['../structsbgl__InternalContext.html#a60f163d18b655b5db05ae50cbb4896eb',1,'sbgl_InternalContext::currentFrame']]],
   ['currentimageindex_26',['currentImageIndex',['../structsbgl__GfxContext.html#ac892e9048d9828d2fe5c9d0bde8d2686',1,'sbgl_GfxContext']]],
   ['cursorlocked_27',['cursorLocked',['../structsbgl__Window.html#af4d845e5e21f5c5b9c23f663b1fa8962',1,'sbgl_Window']]],
-  ['cursorvisible_28',['cursorVisible',['../structsbgl__Window.html#aa69f0f941de75fe5c4c0b6ff829b5926',1,'sbgl_Window']]]
+  ['cursorlockedrequested_28',['cursorLockedRequested',['../structsbgl__Window.html#a271a8fba3208bc7cda29f6514207962b',1,'sbgl_Window']]],
+  ['cursorvisible_29',['cursorVisible',['../structsbgl__Window.html#aa69f0f941de75fe5c4c0b6ff829b5926',1,'sbgl_Window']]],
+  ['cursorvisiblerequested_30',['cursorVisibleRequested',['../structsbgl__Window.html#a3bd03b318538cfaaff8be69ec427c889',1,'sbgl_Window']]]
 ];

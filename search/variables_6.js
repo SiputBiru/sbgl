@@ -13,5 +13,8 @@ var searchData=
   ['fragmentshader_10',['fragmentShader',['../structsbgl__PipelineConfig.html#a0003f91c82de21fcdcbe642bf150ea43',1,'sbgl_PipelineConfig']]],
   ['frame_5fidx_11',['frame_idx',['../structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1',1,'sbgl_VoxelSystem']]],
   ['framecount_12',['frameCount',['../structsbgl__InternalContext.html#aeb86033659b6bd19f962a9d8cd1375db',1,'sbgl_InternalContext']]],
-  ['framestartticks_13',['frameStartTicks',['../structsbgl__InternalContext.html#a1f9462d4951ac82410e6d45b2d54e905',1,'sbgl_InternalContext']]]
+  ['framefatal_13',['frameFatal',['../structsbgl__GfxContext.html#a89ac5f29aa75d151272e976cad95975f',1,'sbgl_GfxContext']]],
+  ['framerendered_14',['frameRendered',['../structsbgl__GfxContext.html#a1ca50cfe5e0ec1b032459eb76f3f07fb',1,'sbgl_GfxContext']]],
+  ['framestartticks_15',['frameStartTicks',['../structsbgl__InternalContext.html#a1f9462d4951ac82410e6d45b2d54e905',1,'sbgl_InternalContext']]],
+  ['frameunavailable_16',['frameUnavailable',['../structsbgl__InternalContext.html#a39683082d1d3f4662e915e41f95cfc82',1,'sbgl_InternalContext']]]
 ];

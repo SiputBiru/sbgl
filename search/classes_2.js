@@ -46,7 +46,8 @@ var searchData=
   ['sbgl_5fvulkanpipeline_43',['SBGL_VulkanPipeline',['../structSBGL__VulkanPipeline.html',1,'']]],
   ['sbgl_5fvulkanshader_44',['SBGL_VulkanShader',['../structSBGL__VulkanShader.html',1,'']]],
   ['sbgl_5fwindow_45',['sbgl_Window',['../structsbgl__Window.html',1,'']]],
-  ['sblarena_46',['SblArena',['../structSblArena.html',1,'']]],
-  ['sblarenablock_47',['SblArenaBlock',['../structSblArenaBlock.html',1,'']]],
-  ['sblarenamark_48',['SblArenaMark',['../structSblArenaMark.html',1,'']]]
+  ['sbglmetalview_46',['SBGLMetalView',['../interfaceSBGLMetalView.html',1,'']]],
+  ['sblarena_47',['SblArena',['../structSblArena.html',1,'']]],
+  ['sblarenablock_48',['SblArenaBlock',['../structSblArenaBlock.html',1,'']]],
+  ['sblarenamark_49',['SblArenaMark',['../structSblArenaMark.html',1,'']]]
 ];

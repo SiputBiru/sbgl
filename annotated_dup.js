@@ -48,6 +48,7 @@ var annotated_dup =
     [ "SBGL_VulkanPipeline", "structSBGL__VulkanPipeline.html", "structSBGL__VulkanPipeline" ],
     [ "SBGL_VulkanShader", "structSBGL__VulkanShader.html", "structSBGL__VulkanShader" ],
     [ "sbgl_Window", "structsbgl__Window.html", "structsbgl__Window" ],
+    [ "SBGLMetalView", "interfaceSBGLMetalView.html", null ],
     [ "SblArena", "structSblArena.html", "structSblArena" ],
     [ "SblArenaBlock", "structSblArenaBlock.html", "structSblArenaBlock" ],
     [ "SblArenaMark", "structSblArenaMark.html", "structSblArenaMark" ],

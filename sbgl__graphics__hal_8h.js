@@ -2,8 +2,13 @@ var sbgl__graphics__hal_8h =
 [
     [ "sbgl_GfxTransientAllocation", "structsbgl__GfxTransientAllocation.html", "structsbgl__GfxTransientAllocation" ],
     [ "sbgl_GfxContext", "sbgl__graphics__hal_8h.html#a9e08526838f420e7a0ad819bb9f4b031", null ],
+    [ "sbgl_GfxFrameResult", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8a", [
+      [ "SBGL_GFX_FRAME_READY", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aa5932e70727148e217f570509a0f39a84", null ],
+      [ "SBGL_GFX_FRAME_SKIPPED", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aa94671c494bf899359510a6c5d3c4be84", null ],
+      [ "SBGL_GFX_FRAME_ERROR", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aab8a7da9caa27a5c540c41d10fdb9679d", null ]
+    ] ],
     [ "sbgl_gfx_AllocateTransient", "sbgl__graphics__hal_8h.html#aa45aff1bf8922d822d70af3a4fbc5f37", null ],
-    [ "sbgl_gfx_BeginFrame", "sbgl__graphics__hal_8h.html#a3d990dc5f5bc30b03da281c37338dcb8", null ],
+    [ "sbgl_gfx_BeginFrame", "sbgl__graphics__hal_8h.html#a703e4dc3892706834a8955a9d1c0e043", null ],
     [ "sbgl_gfx_BeginRenderPass", "sbgl__graphics__hal_8h.html#afc2ff8930642b026f58acc58ddafafd4", null ],
     [ "sbgl_gfx_BindBuffer", "sbgl__graphics__hal_8h.html#a3abda7f9a574273cd31e3693860b53ef", null ],
     [ "sbgl_gfx_BindComputePipeline", "sbgl__graphics__hal_8h.html#af7a026c6627220d6804b4688776a46f5", null ],
@@ -21,7 +26,7 @@ var sbgl__graphics__hal_8h =
     [ "sbgl_gfx_Draw", "sbgl__graphics__hal_8h.html#a0aafa50c33ec0ff6375fc9a4570179cf", null ],
     [ "sbgl_gfx_DrawIndexed", "sbgl__graphics__hal_8h.html#a6d2a355d192532bc4a8df577e2c394a1", null ],
     [ "sbgl_gfx_DrawIndirect", "sbgl__graphics__hal_8h.html#a997f271596d5e8055626a10437ac7ffe", null ],
-    [ "sbgl_gfx_EndFrame", "sbgl__graphics__hal_8h.html#af1cf1e299fc9aa56e255fbc9c7678b21", null ],
+    [ "sbgl_gfx_EndFrame", "sbgl__graphics__hal_8h.html#aecbe7276215fcb2a4c04b7f7255f6f02", null ],
     [ "sbgl_gfx_EndRenderPass", "sbgl__graphics__hal_8h.html#a15e36db57357211e16ece2ecaae9f241", null ],
     [ "sbgl_gfx_FillBuffer", "sbgl__graphics__hal_8h.html#aa1a9c08799dd55ab6fa049547180a99a", null ],
     [ "sbgl_gfx_GetBufferDeviceAddress", "sbgl__graphics__hal_8h.html#a2c3894cec1e8deefb8a9a19ca1627594", null ],

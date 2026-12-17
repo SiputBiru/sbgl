@@ -125,7 +125,7 @@ Current limits and correctness notes</h2>
 <ul>
 <li><code>voxel_cull.comp</code> uses a fixed upper bound of 512 instead of the configured slot capacity. Capacities above 512 are not fully processed; capacities below 512 that are not multiples of 64 can cause out-of-bounds accesses in the final workgroup. The default capacity of 256 avoids these specific bounds cases.</li>
 <li><code>voxel_mesh.comp</code> caps output at 65,536 runs per slot. The atomic count can exceed this cap; output is truncated at the buffer boundary, so high-density chunks need an explicit overflow policy before changing occupancy or capacity assumptions.</li>
-<li>Indirect commands use nonzero <code>firstInstance</code> values. The Vulkan backend currently enables <code>multiDrawIndirect</code>, but does not enable the <code>drawIndirectFirstInstance</code> feature. Feature support and enablement must be corrected before treating this path as portable.</li>
+<li>Indirect commands use nonzero <code>firstInstance</code> values. This path requires <code>drawIndirectFirstInstance</code>, which the Vulkan backend enables on devices that expose it.</li>
 <li>The current indirect-command telemetry maps a frame slot after its prior fence has completed but before the newly recorded culling commands execute. It therefore reads older slot contents; the counters are not current-frame results unless explicitly attributed to the producing frame.</li>
 <li>The GPU timestamp interval surrounds the render section and does not provide separate generation, meshing, or culling durations. Its boundaries do not guarantee isolated graphics execution because earlier compute work and pipeline dependencies can overlap.</li>
 </ul>

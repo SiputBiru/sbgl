@@ -22,5 +22,5 @@ var searchData=
   ['swapchain_19',['swapchain',['../structsbgl__GfxContext.html#a7639e961a67701bd8a5a96cf9d73c0f9',1,'sbgl_GfxContext']]],
   ['swapchainextent_20',['swapchainExtent',['../structsbgl__GfxContext.html#ae5e73e66d54778fe7c0e93a8612d40c0',1,'sbgl_GfxContext']]],
   ['swapchainformat_21',['swapchainFormat',['../structsbgl__GfxContext.html#a618c12d94ab16f5dd1cdfb49f315880d',1,'sbgl_GfxContext']]],
-  ['swapchainmark_22',['swapchainMark',['../structsbgl__GfxContext.html#a173e064db230394cf437c8d224f8c540',1,'sbgl_GfxContext']]]
+  ['swapchainneedsrecreation_22',['swapchainNeedsRecreation',['../structsbgl__GfxContext.html#a5f7f6412d697f1e87b7afd35a806c7ba',1,'sbgl_GfxContext']]]
 ];

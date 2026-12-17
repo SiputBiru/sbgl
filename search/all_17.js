@@ -13,7 +13,7 @@ var searchData=
   ['recommendation_10',['Recommendation',['../md_docs_2manual_2windows__specific.html#recommendation',1,'']]],
   ['recommended_11',['Using MSYS2 (Recommended)',['../md_docs_2getting__started_2installation.html#using-msys2-recommended',1,'']]],
   ['recording_12',['Parallel Command Recording',['../md_docs_2ROADMAP.html#parallel-command-recording',1,'']]],
-  ['recreate_5fswapchain_13',['recreate_swapchain',['../sbgl__backend__vulkan_8c.html#a51a35fd284d60e3d4c453766ebdd640a',1,'sbgl_backend_vulkan.c']]],
+  ['recreate_5fswapchain_13',['recreate_swapchain',['../sbgl__backend__vulkan_8c.html#a612d0a22cfd6df1c75a712b41e0b8447',1,'sbgl_backend_vulkan.c']]],
   ['recreation_20mark_20rewind_14',['Dynamic Swapchain Recreation (Mark/Rewind)',['../md_docs_2manual_2vulkan__backend.html#dynamic-swapchain-recreation-markrewind',1,'']]],
   ['refactor_20multi_20context_20support_15',['Context-Based Backend Refactor (Multi-Context Support)',['../md_docs_2ROADMAP.html#context-based-backend-refactor-multi-context-support',1,'']]],
   ['references_16',['References',['../md_docs_2manual_2platform__abstraction.html#references',1,'']]],

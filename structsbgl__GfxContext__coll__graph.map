@@ -1,33 +1,34 @@
 <map id="sbgl_GfxContext" name="sbgl_GfxContext">
-<area shape="rect" id="Node000001" title=" " alt="" coords="608,263,724,289"/>
-<area shape="rect" id="Node000002" href="$structsbgl__Window.html" title="Native X11 window state." alt="" coords="304,13,402,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="417,16,458,16,503,21,547,34,586,57,608,80,626,106,651,165,663,222,667,263,662,263,657,223,645,167,622,109,604,83,582,61,544,39,502,26,458,21,417,21"/>
-<area shape="rect" id="Node000003" href="$structsbgl__InputState.html" title="Represents the real&#45;time state of physical inputs." alt="" coords="27,9,139,34"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="155,20,303,22,303,27,155,25"/>
-<area shape="rect" id="Node000004" href="$structSblArena.html" title="Arena allocator." alt="" coords="316,66,390,92"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="405,71,447,72,494,77,542,90,586,113,604,129,619,148,643,190,657,231,665,263,660,264,652,233,638,192,615,151,600,133,582,117,540,95,494,82,447,77,405,77"/>
-<area shape="rect" id="Node000005" href="$structSblArenaBlock.html" title="A single block of memory in the arena." alt="" coords="29,106,137,132"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="152,106,315,82,315,87,152,111"/>
-<area shape="poly" id="edge5_Node000005_Node000005" title=" " alt="" coords="59,89,68,82,83,79,97,82,106,88,109,97,105,107,100,105,103,97,102,91,95,87,83,85,70,87,63,93"/>
-<area shape="rect" id="Node000006" href="$structSblArenaMark.html" title="Bookmark for arena state." alt="" coords="301,115,404,141"/>
-<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="152,123,185,125,301,126,301,132,185,130,152,128"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="420,125,502,137,545,149,585,169,612,190,633,215,661,262,656,264,629,218,608,194,583,173,543,154,501,142,420,131"/>
-<area shape="rect" id="Node000007" href="$structsbgl__GfxStaticHeap.html" title=" " alt="" coords="284,165,422,190"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="437,182,510,195,585,218,622,238,652,261,648,265,619,243,583,223,509,200,436,187"/>
-<area shape="rect" id="Node000008" href="$structsbgl__GfxDynamicHeap.html" title=" " alt="" coords="276,214,430,240"/>
-<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="446,233,584,254,615,260,614,265,584,259,445,239"/>
-<area shape="rect" id="Node000009" href="$structsbgl__GfxManagedHeap.html" title=" " alt="" coords="275,263,431,289"/>
-<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="446,274,608,274,608,279,446,279"/>
-<area shape="rect" id="Node000010" href="$structsbgl__GfxMemoryRange.html" title=" " alt="" coords="5,263,161,289"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="177,274,274,274,274,279,177,279"/>
-<area shape="rect" id="Node000011" href="$structsbgl__ResourceLimits.html" title="Resource limits for engine initialization." alt="" coords="281,313,424,338"/>
-<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="439,315,584,294,615,287,616,292,584,299,440,320"/>
-<area shape="rect" id="Node000012" href="$structSBGL__VulkanBuffer.html" title=" " alt="" coords="284,362,422,388"/>
-<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="437,366,509,353,583,330,619,310,648,287,652,292,622,314,585,335,510,358,437,371"/>
-<area shape="rect" id="Node000013" href="$structSBGL__VulkanShader.html" title=" " alt="" coords="280,411,426,437"/>
-<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="440,420,513,408,549,396,583,380,608,359,629,334,656,288,661,291,633,337,612,363,585,384,551,401,514,413,441,426"/>
-<area shape="rect" id="Node000014" href="$structSBGL__VulkanPipeline.html" title=" " alt="" coords="278,461,428,486"/>
-<area shape="poly" id="edge15_Node000001_Node000014" title=" " alt="" coords="444,476,479,473,515,466,551,454,582,436,600,420,615,402,638,360,652,320,660,289,665,290,657,321,643,362,619,405,604,424,586,440,553,459,517,471,480,478,444,481"/>
-<area shape="rect" id="Node000015" href="$structSBGL__VulkanComputePipeline.html" title=" " alt="" coords="252,510,454,536"/>
-<area shape="poly" id="edge16_Node000001_Node000015" title=" " alt="" coords="469,530,529,520,557,509,582,493,605,471,622,445,636,416,646,386,658,330,662,289,667,289,663,331,651,388,641,418,627,447,609,474,586,497,559,514,530,525,470,535"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="727,297,843,323"/>
+<area shape="rect" id="Node000002" href="$structsbgl__Window.html" title="Native X11 window state." alt="" coords="422,55,521,80"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="536,64,577,68,622,77,665,93,704,117,724,138,741,161,765,212,778,261,785,297,779,298,773,262,760,214,736,164,720,141,701,122,663,98,620,82,576,73,536,69"/>
+<area shape="rect" id="Node000003" href="$structsbgl__InputState.html" title="Represents the real&#45;time state of physical inputs." alt="" coords="146,5,258,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="274,28,423,56,422,61,273,34"/>
+<area shape="rect" id="Node000004" href="$interfaceSBGLMetalView.html" title=" " alt="" coords="142,55,261,80"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="276,65,422,65,422,70,276,70"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,55,75,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="90,65,142,65,142,70,90,70"/>
+<area shape="rect" id="Node000006" href="$structSblArena.html" title="Arena allocator." alt="" coords="434,124,509,150"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="525,132,566,134,613,140,660,154,704,176,734,204,756,237,782,296,777,298,752,240,730,207,701,180,658,159,612,145,566,139,524,137"/>
+<area shape="rect" id="Node000007" href="$structSblArenaBlock.html" title="A single block of memory in the arena." alt="" coords="148,144,255,170"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="270,149,434,137,434,142,271,154"/>
+<area shape="poly" id="edge7_Node000007_Node000007" title=" " alt="" coords="182,127,188,120,202,117,214,120,221,126,223,135,220,145,215,143,218,135,217,129,212,124,202,123,191,125,185,131"/>
+<area shape="rect" id="Node000008" href="$structsbgl__GfxStaticHeap.html" title=" " alt="" coords="403,173,540,199"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="556,188,630,202,668,213,704,229,727,244,747,262,776,295,772,299,743,266,723,248,701,234,666,218,629,207,555,194"/>
+<area shape="rect" id="Node000009" href="$structsbgl__GfxDynamicHeap.html" title=" " alt="" coords="395,223,548,248"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="564,244,633,256,703,273,758,294,756,299,702,278,631,261,563,249"/>
+<area shape="rect" id="Node000010" href="$structsbgl__GfxManagedHeap.html" title=" " alt="" coords="393,272,550,298"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="565,290,726,303,726,308,565,295"/>
+<area shape="rect" id="Node000011" href="$structsbgl__GfxMemoryRange.html" title=" " alt="" coords="124,272,279,298"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="295,282,393,282,393,288,295,288"/>
+<area shape="rect" id="Node000012" href="$structsbgl__ResourceLimits.html" title="Resource limits for engine initialization." alt="" coords="400,321,543,347"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="558,335,629,334,702,328,737,321,738,326,703,333,629,339,558,340"/>
+<area shape="rect" id="Node000013" href="$structSBGL__VulkanBuffer.html" title=" " alt="" coords="402,371,541,396"/>
+<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="556,380,628,372,702,355,736,339,764,321,767,326,738,344,704,360,629,377,557,385"/>
+<area shape="rect" id="Node000014" href="$structSBGL__VulkanShader.html" title=" " alt="" coords="399,420,544,446"/>
+<area shape="poly" id="edge14_Node000001_Node000014" title=" " alt="" coords="559,431,631,421,667,411,701,396,725,380,745,360,773,322,778,325,749,364,728,384,704,401,669,416,632,426,560,436"/>
+<area shape="rect" id="Node000015" href="$structSBGL__VulkanPipeline.html" title=" " alt="" coords="396,469,547,495"/>
+<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="562,484,597,482,633,475,669,464,701,447,731,419,753,384,768,350,777,323,783,324,773,352,758,387,735,422,704,451,671,469,635,480,598,487,562,490"/>
+<area shape="rect" id="Node000016" href="$structSBGL__VulkanComputePipeline.html" title=" " alt="" coords="370,519,573,544"/>
+<area shape="poly" id="edge16_Node000001_Node000016" title=" " alt="" coords="587,538,647,529,675,518,701,503,721,484,738,461,762,410,774,360,780,323,785,324,780,361,767,411,743,464,725,487,704,507,678,523,649,534,588,544"/>
 </map>

@@ -116,7 +116,7 @@ Prerequisites</h1>
 <li><b>Build System</b>: CMake 3.15+.</li>
 <li><b>Graphics</b>: Vulkan SDK (Headers and <code>glslc</code> compiler required). Static linking to <code>vulkan-1</code> or <code>libvulkan</code> is <b>not</b> required as SBgl uses the <code>volk</code> meta-loader.</li>
 </ul>
-<p>The current CMake platform branches cover Windows and non-Apple Unix. No macOS Cocoa or Vulkan surface path is present. X11 and Win32 source implementations also retain window-creation signatures that do not match the current platform HAL, so those configurations are not verified by the source tree alone. The Wayland configuration is the platform path aligned with the current window-creation interface; a successful build still depends on the local compiler, Vulkan SDK, shader tools, and Wayland packages.</p>
+<p>The current CMake platform branches cover Windows, macOS, and non-Apple Unix. The Cocoa and Metal surface paths have been built and exercised on an Apple M1 Pro with KosmicKrisp. X11 and Win32 source implementations retain window-creation signatures that do not match the current platform HAL, so those configurations are not verified by the source tree alone. A successful build depends on the local compiler, Vulkan SDK, shader tools, and platform dependencies.</p>
 <hr  />
 <h1><a class="anchor" id="configuration-flags"></a>
 Configuration Flags</h1>
@@ -131,6 +131,8 @@ Configuration Flags</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft"><code>SBGL_USE_WAYLAND</code>   </td><td class="markdownTableBodyLeft">(Linux Only) Selects Wayland. If <code>OFF</code>, selects the currently incomplete X11 source path.   </td><td class="markdownTableBodyLeft"><code>ON</code>    </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>SBGL_BUILD_MACOS_VULKAN_PROBE</code>   </td><td class="markdownTableBodyLeft">(macOS only) Builds the Vulkan capability probe.   </td><td class="markdownTableBodyLeft"><code>ON</code>    </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft"><code>CMAKE_BUILD_TYPE</code>   </td><td class="markdownTableBodyLeft">Set to <code>Debug</code> for development or <code>Release</code> for performance.   </td><td class="markdownTableBodyLeft"><code>Release</code>   </td></tr>
 </table>
 <hr  />
@@ -240,21 +242,34 @@ Troubleshooting MinGW Builds</h3>
 <li><b>Error: "Cannot find VULKAN_SDK"</b>: See <a class="el" href="#vulkan-sdk-installation">Vulkan SDK Installation</a> section below.</li>
 </ul>
 <hr  />
-<h1><a class="anchor" id="macos-source-status"></a>
-macOS source status</h1>
-<p>No macOS platform layer exists in the source tree. A macOS build requires a Cocoa platform implementation and an Apple Vulkan surface path, and neither is present in the current CMake configuration. The dependency lists below describe what such a build would use; they are not verified build instructions for the current source tree.</p>
-<h2><a class="anchor" id="apple-vulkan-implementations"></a>
-Apple Vulkan implementations</h2>
-<table class="markdownTable">
-<tr class="markdownTableHead">
-<th class="markdownTableHeadLeft">Implementation   </th><th class="markdownTableHeadLeft">Scope   </th><th class="markdownTableHeadLeft">Notes    </th></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft">KosmicKrisp   </td><td class="markdownTableBodyLeft">Apple Silicon, macOS 26 or later   </td><td class="markdownTableBodyLeft">Vulkan 1.4 conformant, built on Metal, included in the Vulkan SDK for macOS.    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft">MoltenVK   </td><td class="markdownTableBodyLeft">Apple Silicon and Intel, macOS and iOS   </td><td class="markdownTableBodyLeft">Portability subset driver, retained for Intel and iOS targets.   </td></tr>
-</table>
-<p>Both expose the <code>VK_EXT_metal_surface</code> extension, which creates the visible surface from a <code>CAMetalLayer</code>.</p>
-<hr  />
+<h1><a class="anchor" id="installing-on-macos"></a>
+Installing on macOS</h1>
+<p>Initial validation was performed on an Apple M1 Pro with macOS 27.3, Vulkan SDK 1.4.370.0, and the KosmicKrisp driver. The Cocoa platform layer creates an <code>NSWindow</code> and a <code>CAMetalLayer</code>; the Vulkan backend uses <code>VK_EXT_metal_surface</code>. Other Apple hardware and SDK versions have not been verified. MoltenVK and Intel Macs are not currently supported by the tested path: the renderer does not implement MoltenVK portability enumeration and device-extension setup.</p>
+<p>Install Xcode, CMake, Ninja, and the <a href="https://vulkan.lunarg.com/sdk/home">macOS Vulkan SDK</a>. The SDK provides the headers, loader, validation layers, shader tools, and KosmicKrisp driver. The build also needs <code>xxd</code> and network access to fetch the pinned volk dependency.</p>
+<p>Source the SDK's <code>setup-env.sh</code> from its installation directory in the terminal used to configure and run SBgl. Replace <code>&lt;version&gt;</code> with the installed SDK version:</p>
+<div class="fragment"><div class="line">source &quot;$HOME/VulkanSDK/&lt;version&gt;/setup-env.sh&quot;</div>
+<div class="line">export VK_DRIVER_FILES=&quot;$VULKAN_SDK/share/vulkan/icd.d/libkosmickrisp_icd.json&quot;</div>
+<div class="line">vulkaninfo --summary</div>
+</div><!-- fragment --><p>The selected device should identify <code>KosmicKrisp</code> as its driver. <code>VK_DRIVER_FILES</code> restricts Vulkan driver discovery to the specified manifest for the current shell.</p>
+<p>From the SBgl repository, configure a Debug build with examples and tests:</p>
+<div class="fragment"><div class="line">cmake -S . -B build -G Ninja \</div>
+<div class="line">  -DCMAKE_BUILD_TYPE=Debug \</div>
+<div class="line">  -DSBGL_BUILD_EXAMPLES=ON \</div>
+<div class="line">  -DSBGL_BUILD_TESTS=ON \</div>
+<div class="line">  -DVULKAN_HEADERS_INSTALL_DIR=&quot;$VULKAN_SDK&quot;</div>
+<div class="line">cmake --build build</div>
+<div class="line">./build/sbgl_macos_vulkan_probe</div>
+<div class="line">./build/examples/hello_window</div>
+<div class="line">./build/examples/triangle_main</div>
+</div><!-- fragment --><p>The probe reports device features used by the renderer; it does not execute the application shaders or test presentation. The window examples require a logged-in graphical session. <code>sbgl_Init</code> enables Vulkan validation by default.</p>
+<p>The macOS tests require a graphical session. The window smoke and swapchain lifecycle tests additionally require an available Vulkan driver. Run them separately from tests that do not open a window:</p>
+<div class="fragment"><div class="line">ctest --test-dir build -L macos --output-on-failure</div>
+<div class="line">ctest --test-dir build -LE gui --output-on-failure</div>
+</div><!-- fragment --><p>The <code>gpu</code> label selects the existing GPU tests as well as the macOS window smoke and swapchain lifecycle tests. The macOS-specific tests are currently added only when <code>SBGL_BUILD_STANDALONE</code> is disabled.</p>
+<p>CTest runs the macOS GUI tests with Cocoa's Accessory activation policy, which allows windows without adding app icons to the Dock. For direct test runs, set <code>SBGL_COCOA_ACCESSORY=1</code> in the command environment.</p>
+<p>GPU tests fail when their output contains <code>Validation Error</code>, even if the test process returns success. A verbose run can be used to inspect the diagnostics:</p>
+<div class="fragment"><div class="line">ctest --test-dir build -L gpu --verbose</div>
+</div><!-- fragment --><hr  />
 <h1><a class="anchor" id="vulkan-sdk-installation"></a>
 Vulkan SDK Installation</h1>
 <h2><a class="anchor" id="windows"></a>
@@ -284,11 +299,7 @@ macOS</h2>
 <ol type="1">
 <li><b>Download</b>: Get the macOS installer from <a href="https://vulkan.lunarg.com/sdk/home">https://vulkan.lunarg.com/sdk/home</a></li>
 <li><b>Install</b>: Run the installer and follow the prompts</li>
-<li><p class="startli"><b>Verify</b>: Confirm that the driver is enumerated:</p>
-<div class="fragment"><div class="line">vulkaninfo --summary</div>
-</div><!-- fragment --><p class="startli">To select the KosmicKrisp driver explicitly:</p>
-<div class="fragment"><div class="line">export VK_DRIVER_FILES=&quot;$VULKAN_SDK/share/vulkan/icd.d/libkosmickrisp_icd.json&quot;</div>
-</div><!-- fragment --></li>
+<li><b>Configure and verify</b>: Follow the <a class="el" href="#installing-on-macos">macOS build instructions</a>.</li>
 </ol>
 <hr  />
 <h2><a class="anchor" id="linux"></a>

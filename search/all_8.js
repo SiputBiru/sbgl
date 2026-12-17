@@ -118,6 +118,8 @@ var searchData=
   ['cursor_20locking_20and_20raw_20input_115',['Cursor Locking and Raw Input',['../md_docs_2manual_2windows__specific.html#cursor-locking-and-raw-input',1,'']]],
   ['cursor_20modes_116',['Cursor Modes',['../md_docs_2manual_2windows__specific.html#cursor-modes',1,'']]],
   ['cursorlocked_117',['cursorLocked',['../structsbgl__Window.html#af4d845e5e21f5c5b9c23f663b1fa8962',1,'sbgl_Window']]],
-  ['cursorvisible_118',['cursorVisible',['../structsbgl__Window.html#aa69f0f941de75fe5c4c0b6ff829b5926',1,'sbgl_Window']]],
-  ['custom_20resource_20limits_119',['Custom Resource Limits',['../md_README.html#custom-resource-limits',1,'']]]
+  ['cursorlockedrequested_118',['cursorLockedRequested',['../structsbgl__Window.html#a271a8fba3208bc7cda29f6514207962b',1,'sbgl_Window']]],
+  ['cursorvisible_119',['cursorVisible',['../structsbgl__Window.html#aa69f0f941de75fe5c4c0b6ff829b5926',1,'sbgl_Window']]],
+  ['cursorvisiblerequested_120',['cursorVisibleRequested',['../structsbgl__Window.html#a3bd03b318538cfaaff8be69ec427c889',1,'sbgl_Window']]],
+  ['custom_20resource_20limits_121',['Custom Resource Limits',['../md_README.html#custom-resource-limits',1,'']]]
 ];

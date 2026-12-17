@@ -2,8 +2,8 @@ var searchData=
 [
   ['imageavailablesemaphores_0',['imageAvailableSemaphores',['../structsbgl__GfxContext.html#a2b1355202a685ef4195e623b4655e133',1,'sbgl_GfxContext']]],
   ['imagecount_1',['imageCount',['../structsbgl__GfxContext.html#a2ce3bf6ca4f04a2b04c127ae50a0cef8',1,'sbgl_GfxContext']]],
-  ['images_2',['images',['../structsbgl__GfxContext.html#a1b2013bc76c08d1fd86533e5e9b53e53',1,'sbgl_GfxContext']]],
-  ['imageviews_3',['imageViews',['../structsbgl__GfxContext.html#aa524efd1127ed4faeafec38b90d436e0',1,'sbgl_GfxContext']]],
+  ['images_2',['images',['../structsbgl__GfxContext.html#af8ac22cbe14723fc75a303b3e1d98df8',1,'sbgl_GfxContext']]],
+  ['imageviews_3',['imageViews',['../structsbgl__GfxContext.html#a1b7279e08e9670d15da10c46c00ab892',1,'sbgl_GfxContext']]],
   ['indexcount_4',['indexCount',['../structsbgl__IndirectCommand.html#a7210a814090264632bb89374724cea3d',1,'sbgl_IndirectCommand']]],
   ['indirectcmdbuf_5',['indirectCmdBuf',['../structsbgl__VoxelSystem.html#a6e003597196148980535941fadfb5bae',1,'sbgl_VoxelSystem']]],
   ['inflightfences_6',['inFlightFences',['../structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b',1,'sbgl_GfxContext']]],

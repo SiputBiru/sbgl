@@ -119,9 +119,13 @@ Collaboration diagram for sbgl_Window:</div>
 <div class="dyncontent">
 <div class="center"><img src="structsbgl__Window__coll__graph.png" border="0" usemap="#asbgl__Window_coll__map" alt="Collaboration graph"/></div>
 <map name="asbgl__Window_coll__map" id="asbgl__Window_coll__map">
-<area shape="rect" title="Native X11 window state." alt="" coords="12,94,111,120"/>
-<area shape="rect" href="structsbgl__InputState.html" title="Represents the real&#45;time state of physical inputs." alt="" coords="5,5,118,31"/>
-<area shape="poly" title=" " alt="" coords="64,47,64,94,59,94,59,47"/>
+<area shape="rect" title="Native X11 window state." alt="" coords="43,169,141,195"/>
+<area shape="rect" href="structsbgl__InputState.html" title="Represents the real&#45;time state of physical inputs." alt="" coords="5,80,118,106"/>
+<area shape="poly" title=" " alt="" coords="73,120,90,168,85,170,68,122"/>
+<area shape="rect" href="interfaceSBGLMetalView.html" title=" " alt="" coords="142,80,261,106"/>
+<area shape="poly" title=" " alt="" coords="176,118,109,170,106,166,173,114"/>
+<area shape="rect" title=" " alt="" coords="167,5,236,31"/>
+<area shape="poly" title=" " alt="" coords="204,46,204,80,199,80,199,46"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -145,14 +149,28 @@ Data Fields</h2></td></tr>
 <tr class="separator:a8b6aaac6d80e059a3dedceb895e5fec5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a45199e5dcb4b687a579314de9d227bec" id="r_a45199e5dcb4b687a579314de9d227bec"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45199e5dcb4b687a579314de9d227bec">height</a></td></tr>
 <tr class="separator:a45199e5dcb4b687a579314de9d227bec"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea7bd2cab889bb13a97506a56ab3b278" id="r_aea7bd2cab889bb13a97506a56ab3b278"><td class="memItemLeft" align="right" valign="top">HINSTANCE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea7bd2cab889bb13a97506a56ab3b278">hinstance</a></td></tr>
-<tr class="separator:aea7bd2cab889bb13a97506a56ab3b278"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6e2409273f2ef5f51e0c8ae658dd19a5" id="r_a6e2409273f2ef5f51e0c8ae658dd19a5"><td class="memItemLeft" align="right" valign="top">HWND&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e2409273f2ef5f51e0c8ae658dd19a5">hwnd</a></td></tr>
-<tr class="separator:a6e2409273f2ef5f51e0c8ae658dd19a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a286785ebb1ee8288caee02cddc3afa48" id="r_a286785ebb1ee8288caee02cddc3afa48"><td class="memItemLeft" align="right" valign="top">__unsafe_unretained NSWindow *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a286785ebb1ee8288caee02cddc3afa48">nativeWindow</a></td></tr>
+<tr class="separator:a286785ebb1ee8288caee02cddc3afa48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:add0166def54230bc2531e49c352fd35b" id="r_add0166def54230bc2531e49c352fd35b"><td class="memItemLeft" align="right" valign="top">__unsafe_unretained <a class="el" href="interfaceSBGLMetalView.html">SBGLMetalView</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add0166def54230bc2531e49c352fd35b">view</a></td></tr>
+<tr class="separator:add0166def54230bc2531e49c352fd35b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ffbd7af2461b230591e84f69078d21c" id="r_a3ffbd7af2461b230591e84f69078d21c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ffbd7af2461b230591e84f69078d21c">minimized</a></td></tr>
+<tr class="separator:a3ffbd7af2461b230591e84f69078d21c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa69f0f941de75fe5c4c0b6ff829b5926" id="r_aa69f0f941de75fe5c4c0b6ff829b5926"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa69f0f941de75fe5c4c0b6ff829b5926">cursorVisible</a></td></tr>
 <tr class="separator:aa69f0f941de75fe5c4c0b6ff829b5926"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af4d845e5e21f5c5b9c23f663b1fa8962" id="r_af4d845e5e21f5c5b9c23f663b1fa8962"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4d845e5e21f5c5b9c23f663b1fa8962">cursorLocked</a></td></tr>
 <tr class="separator:af4d845e5e21f5c5b9c23f663b1fa8962"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3bd03b318538cfaaff8be69ec427c889" id="r_a3bd03b318538cfaaff8be69ec427c889"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bd03b318538cfaaff8be69ec427c889">cursorVisibleRequested</a></td></tr>
+<tr class="separator:a3bd03b318538cfaaff8be69ec427c889"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a271a8fba3208bc7cda29f6514207962b" id="r_a271a8fba3208bc7cda29f6514207962b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a271a8fba3208bc7cda29f6514207962b">cursorLockedRequested</a></td></tr>
+<tr class="separator:a271a8fba3208bc7cda29f6514207962b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a080e7758c3ec7eaba1f575f9b537ab77" id="r_a080e7758c3ec7eaba1f575f9b537ab77"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a080e7758c3ec7eaba1f575f9b537ab77">mouseRemainderX</a></td></tr>
+<tr class="separator:a080e7758c3ec7eaba1f575f9b537ab77"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4af98904a0b6e06bc5446ce549348487" id="r_a4af98904a0b6e06bc5446ce549348487"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4af98904a0b6e06bc5446ce549348487">mouseRemainderY</a></td></tr>
+<tr class="separator:a4af98904a0b6e06bc5446ce549348487"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aea7bd2cab889bb13a97506a56ab3b278" id="r_aea7bd2cab889bb13a97506a56ab3b278"><td class="memItemLeft" align="right" valign="top">HINSTANCE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea7bd2cab889bb13a97506a56ab3b278">hinstance</a></td></tr>
+<tr class="separator:aea7bd2cab889bb13a97506a56ab3b278"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e2409273f2ef5f51e0c8ae658dd19a5" id="r_a6e2409273f2ef5f51e0c8ae658dd19a5"><td class="memItemLeft" align="right" valign="top">HWND&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e2409273f2ef5f51e0c8ae658dd19a5">hwnd</a></td></tr>
+<tr class="separator:a6e2409273f2ef5f51e0c8ae658dd19a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad76046c38b30e66bd1bdb8d60119b85a" id="r_ad76046c38b30e66bd1bdb8d60119b85a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad76046c38b30e66bd1bdb8d60119b85a">accumulatedDeltaX</a></td></tr>
 <tr class="separator:ad76046c38b30e66bd1bdb8d60119b85a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75c96fdc18411c1c728375c1be7cb7a3" id="r_a75c96fdc18411c1c728375c1be7cb7a3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75c96fdc18411c1c728375c1be7cb7a3">accumulatedDeltaY</a></td></tr>
@@ -226,7 +244,23 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__internal_8h_source.html#l00022">22</a> of file <a class="el" href="win32__internal_8h_source.html">win32_internal.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00020">20</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="a271a8fba3208bc7cda29f6514207962b" name="a271a8fba3208bc7cda29f6514207962b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a271a8fba3208bc7cda29f6514207962b">&#9670;&#160;</a></span>cursorLockedRequested</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_Window::cursorLockedRequested</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00022">22</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
 
 </div>
 </div>
@@ -242,7 +276,23 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__internal_8h_source.html#l00021">21</a> of file <a class="el" href="win32__internal_8h_source.html">win32_internal.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00019">19</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="a3bd03b318538cfaaff8be69ec427c889" name="a3bd03b318538cfaaff8be69ec427c889"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bd03b318538cfaaff8be69ec427c889">&#9670;&#160;</a></span>cursorVisibleRequested</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_Window::cursorVisibleRequested</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00021">21</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
 
 </div>
 </div>
@@ -342,6 +392,70 @@ Data Fields</h2></td></tr>
 
 </div>
 </div>
+<a id="a3ffbd7af2461b230591e84f69078d21c" name="a3ffbd7af2461b230591e84f69078d21c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ffbd7af2461b230591e84f69078d21c">&#9670;&#160;</a></span>minimized</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_Window::minimized</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00017">17</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="a080e7758c3ec7eaba1f575f9b537ab77" name="a080e7758c3ec7eaba1f575f9b537ab77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a080e7758c3ec7eaba1f575f9b537ab77">&#9670;&#160;</a></span>mouseRemainderX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double sbgl_Window::mouseRemainderX</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00025">25</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="a4af98904a0b6e06bc5446ce549348487" name="a4af98904a0b6e06bc5446ce549348487"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4af98904a0b6e06bc5446ce549348487">&#9670;&#160;</a></span>mouseRemainderY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double sbgl_Window::mouseRemainderY</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00026">26</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="a286785ebb1ee8288caee02cddc3afa48" name="a286785ebb1ee8288caee02cddc3afa48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a286785ebb1ee8288caee02cddc3afa48">&#9670;&#160;</a></span>nativeWindow</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__unsafe_unretained NSWindow* sbgl_Window::nativeWindow</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00012">12</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
+
+</div>
+</div>
 <a id="a8b710d1cfbc87eec5e9c7aaf822313d6" name="a8b710d1cfbc87eec5e9c7aaf822313d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8b710d1cfbc87eec5e9c7aaf822313d6">&#9670;&#160;</a></span>resized</h2>
 
@@ -371,6 +485,22 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="linux__internal_8h_source.html#l00055">55</a> of file <a class="el" href="linux__internal_8h_source.html">linux_internal.h</a>.</p>
+
+</div>
+</div>
+<a id="add0166def54230bc2531e49c352fd35b" name="add0166def54230bc2531e49c352fd35b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add0166def54230bc2531e49c352fd35b">&#9670;&#160;</a></span>view</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">__unsafe_unretained <a class="el" href="interfaceSBGLMetalView.html">SBGLMetalView</a>* sbgl_Window::view</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="macos__internal_8h_source.html#l00013">13</a> of file <a class="el" href="macos__internal_8h_source.html">macos_internal.h</a>.</p>
 
 </div>
 </div>
@@ -424,6 +554,7 @@ Data Fields</h2></td></tr>
 </div>
 <hr/>The documentation for this struct was generated from the following files:<ul>
 <li>src/platform/linux/<a class="el" href="linux__internal_8h_source.html">linux_internal.h</a></li>
+<li>src/platform/macos/<a class="el" href="macos__internal_8h_source.html">macos_internal.h</a></li>
 <li>src/platform/win32/<a class="el" href="win32__internal_8h_source.html">win32_internal.h</a></li>
 </ul>
 </div><!-- contents -->

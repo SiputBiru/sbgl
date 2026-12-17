@@ -133,9 +133,7 @@ var NAVTREE =
           [ "Troubleshooting MinGW Builds", "md_docs_2getting__started_2installation.html#troubleshooting-mingw-builds", null ]
         ] ]
       ] ],
-      [ "macOS source status", "md_docs_2getting__started_2installation.html#macos-source-status", [
-        [ "Apple Vulkan implementations", "md_docs_2getting__started_2installation.html#apple-vulkan-implementations", null ]
-      ] ],
+      [ "Installing on macOS", "md_docs_2getting__started_2installation.html#installing-on-macos", null ],
       [ "Vulkan SDK Installation", "md_docs_2getting__started_2installation.html#vulkan-sdk-installation", [
         [ "Windows", "md_docs_2getting__started_2installation.html#windows", null ],
         [ "macOS", "md_docs_2getting__started_2installation.html#macos", null ],
@@ -404,6 +402,7 @@ var NAVTREE =
     [ "Data Structures", "annotated.html", [
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
+      [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Data Fields", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Variables", "functions_vars.html", "functions_vars" ]
@@ -427,12 +426,12 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"input_8c.html#a527d7599e900f81e14fbf9f48d558c51",
-"md_docs_2manual_2rendering__pipeline.html#multiple-render-queues",
-"sbgl__backend__vulkan_8c.html#ab355d2927a93a7874d065487e4990040",
-"sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda6d8ee64768dc04fddd3e7d38bbbe918b",
-"structsbgl__GfxContext.html#aeca44381965753f5db4403ba1b57fd54",
-"window_8c.html#a785147a0a26609dfa77914c215b60a81"
+"input_8c.html",
+"md_docs_2manual_2rendering__pipeline.html#embedded-loading",
+"sbgl__backend__vulkan_8c.html#a8ea1afdbe1cb6728a68673b85fcc1338",
+"sbgl__types_8h.html#a30a0f4dacc82b73e5f9693dfe716f95a",
+"structsbgl__GfxContext.html#ac5c545ca8bac769895ae56691bb3d031",
+"voxel__main_8c.html#a337fcbf862cb95d02e717c47a74cd869"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

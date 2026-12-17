@@ -130,7 +130,7 @@ Window-creation interface</h1>
 Current platform source status</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadLeft">Platform path   </th><th class="markdownTableHeadLeft">Source present   </th><th class="markdownTableHeadLeft">Current status from source inspection    </th></tr>
+<th class="markdownTableHeadLeft">Platform path   </th><th class="markdownTableHeadLeft">Source present   </th><th class="markdownTableHeadLeft">Current status    </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft">Linux Wayland   </td><td class="markdownTableBodyLeft">Yes   </td><td class="markdownTableBodyLeft">Window creation uses the current result-plus-output interface. Build and runtime behavior still depend on local Wayland and Vulkan dependencies.    </td></tr>
 <tr class="markdownTableRowEven">
@@ -138,18 +138,19 @@ Current platform source status</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft">Windows Win32   </td><td class="markdownTableBodyLeft">Yes   </td><td class="markdownTableBodyLeft">Window creation retains an older signature that conflicts with the current HAL declaration. The input mapper also references <code>SBGL_SCANCODE_SCROLLLOCK</code>, which is absent from the public scancode enum. Not a verified build target until corrected and compiled.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft">macOS   </td><td class="markdownTableBodyLeft">No   </td><td class="markdownTableBodyLeft">No Cocoa window implementation or Apple Vulkan surface integration is present in the current CMake and backend paths. A macOS build requires a Cocoa platform layer and a Vulkan surface path based on <code>VK_EXT_metal_surface</code>.   </td></tr>
+<td class="markdownTableBodyLeft">macOS   </td><td class="markdownTableBodyLeft">Yes   </td><td class="markdownTableBodyLeft">Cocoa and <code>VK_EXT_metal_surface</code> paths are present. Window, triangle, input examples, and GPU tests have been exercised on an Apple M1 Pro with KosmicKrisp. Other configurations remain unverified.   </td></tr>
 </table>
-<p>These entries describe source inspection, not results from building or running each operating system. CMake selects Wayland by default on non-Apple Unix systems and selects X11 when <code>SBGL_USE_WAYLAND=OFF</code>; the presence of a selection option does not establish that the selected source compiles.</p>
+<p>The Linux and Windows entries describe source inspection rather than runtime verification. CMake selects Wayland by default on non-Apple Unix systems and selects X11 when <code>SBGL_USE_WAYLAND=OFF</code>; the presence of a selection option does not establish that the selected source compiles.</p>
 <h1><a class="anchor" id="window-lifecycle"></a>
 Window lifecycle</h1>
 <p>Applications poll <code>sbgl_WindowShouldClose(ctx)</code> in their main loop and call <code>sbgl_Shutdown(ctx)</code> after leaving it. Event polling is initiated by the frame lifecycle when <code>sbgl_BeginDrawing</code> or <code>sbgl_BeginCompute</code> starts a frame.</p>
 <p>The platform implementation translates native key and pointer events into <code><a class="el" href="structsbgl__InputState.html" title="Represents the real-time state of physical inputs.">sbgl_InputState</a></code>. Pressed-key state is cleared by <code>sbgl_EndDrawing</code>; applications using compute-started frames should account for the same frame lifecycle and inspect the actual event behavior of their platform backend.</p>
 <h1><a class="anchor" id="native-surface-integration"></a>
 Native surface integration</h1>
-<p>The Vulkan backend currently creates surfaces for Wayland, Xlib, or Win32 according to compile-time platform selection. No Apple surface branch is defined. macOS support therefore needs both a native window implementation and corresponding Vulkan instance-extension and surface-creation handling.</p>
+<p>The Vulkan backend creates surfaces for Wayland, Xlib, Win32, or macOS according to compile-time platform selection.</p>
 <p>On Apple platforms the visible surface is created from a <code>CAMetalLayer</code> through the <code>VK_EXT_metal_surface</code> extension. The platform layer returns the layer as the native window handle, the backend requests that instance extension at instance creation, and surface creation passes the layer to <code>vkCreateMetalSurfaceEXT</code>. The <code>VK_MVK_macos_surface</code> extension is marked obsolete and is not used.</p>
-<p>Two Vulkan implementations are available for that surface path. MoltenVK provides portability support across Apple Silicon, macOS, and iOS. KosmicKrisp provides a conformant Vulkan 1.4 implementation built on Metal for Apple Silicon running macOS 26 or later, and is included in the Vulkan SDK for macOS. The two expose different instance extension sets, so extension availability is queried at runtime rather than assumed, and unsupported devices are rejected during selection.</p>
+<p>KosmicKrisp provides a conformant Vulkan 1.4 implementation built on Metal for Apple Silicon running macOS 26 or later, and is included in the Vulkan SDK for macOS. The backend currently requests a fixed set of Vulkan features and does not select devices based on a complete capability check. MoltenVK is not verified; its portability-enumeration and device-extension requirements are not implemented by the renderer.</p>
+<p>The Cocoa layer reports drawable dimensions in pixels and returns zero dimensions while minimized. Swapchain recreation is deferred until a drawable is available. Application loops must still call <code>sbgl_EndDrawing</code> after a skipped or failed frame. Cocoa window operations must run on the main thread.</p>
 <h1><a class="anchor" id="references"></a>
 References</h1>
 <ul>

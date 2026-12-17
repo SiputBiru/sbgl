@@ -8,7 +8,7 @@ This guide covers setting up the development environment and building SBgl for d
 * **Build System**: CMake 3.15+.
 * **Graphics**: Vulkan SDK (Headers and `glslc` compiler required). Static linking to `vulkan-1` or `libvulkan` is **not** required as SBgl uses the `volk` meta-loader.
 
-The current CMake platform branches cover Windows and non-Apple Unix. No macOS Cocoa or Vulkan surface path is present. X11 and Win32 source implementations also retain window-creation signatures that do not match the current platform HAL, so those configurations are not verified by the source tree alone. The Wayland configuration is the platform path aligned with the current window-creation interface; a successful build still depends on the local compiler, Vulkan SDK, shader tools, and Wayland packages.
+The current CMake platform branches cover Windows, macOS, and non-Apple Unix. The Cocoa and Metal surface paths have been built and exercised on an Apple M1 Pro with KosmicKrisp. X11 and Win32 source implementations retain window-creation signatures that do not match the current platform HAL, so those configurations are not verified by the source tree alone. A successful build depends on the local compiler, Vulkan SDK, shader tools, and platform dependencies.
 
 ---
 
@@ -21,6 +21,7 @@ SBgl provides several CMake options to customize the build:
 | `SBGL_BUILD_EXAMPLES` | Compiles the example applications in `examples/`. | `OFF` |
 | `SBGL_BUILD_TESTS` | Compiles the unit tests in `tests/`. | `OFF` |
 | `SBGL_USE_WAYLAND` | (Linux Only) Selects Wayland. If `OFF`, selects the currently incomplete X11 source path. | `ON` |
+| `SBGL_BUILD_MACOS_VULKAN_PROBE` | (macOS only) Builds the Vulkan capability probe. | `ON` |
 | `CMAKE_BUILD_TYPE` | Set to `Debug` for development or `Release` for performance. | `Release` |
 
 ---
@@ -146,18 +147,54 @@ cmake --build build
 
 ---
 
-## macOS source status
+## Installing on macOS
 
-No macOS platform layer exists in the source tree. A macOS build requires a Cocoa platform implementation and an Apple Vulkan surface path, and neither is present in the current CMake configuration. The dependency lists below describe what such a build would use; they are not verified build instructions for the current source tree.
+Initial validation was performed on an Apple M1 Pro with macOS 27.3, Vulkan SDK 1.4.370.0, and the KosmicKrisp driver. The Cocoa platform layer creates an `NSWindow` and a `CAMetalLayer`; the Vulkan backend uses `VK_EXT_metal_surface`. Other Apple hardware and SDK versions have not been verified. MoltenVK and Intel Macs are not currently supported by the tested path: the renderer does not implement MoltenVK portability enumeration and device-extension setup.
 
-### Apple Vulkan implementations
+Install Xcode, CMake, Ninja, and the [macOS Vulkan SDK](https://vulkan.lunarg.com/sdk/home). The SDK provides the headers, loader, validation layers, shader tools, and KosmicKrisp driver. The build also needs `xxd` and network access to fetch the pinned volk dependency.
 
-| Implementation | Scope | Notes |
-| :--- | :--- | :--- |
-| KosmicKrisp | Apple Silicon, macOS 26 or later | Vulkan 1.4 conformant, built on Metal, included in the Vulkan SDK for macOS. |
-| MoltenVK | Apple Silicon and Intel, macOS and iOS | Portability subset driver, retained for Intel and iOS targets. |
+Source the SDK's `setup-env.sh` from its installation directory in the terminal used to configure and run SBgl. Replace `<version>` with the installed SDK version:
 
-Both expose the `VK_EXT_metal_surface` extension, which creates the visible surface from a `CAMetalLayer`.
+```bash
+source "$HOME/VulkanSDK/<version>/setup-env.sh"
+export VK_DRIVER_FILES="$VULKAN_SDK/share/vulkan/icd.d/libkosmickrisp_icd.json"
+vulkaninfo --summary
+```
+
+The selected device should identify `KosmicKrisp` as its driver. `VK_DRIVER_FILES` restricts Vulkan driver discovery to the specified manifest for the current shell.
+
+From the SBgl repository, configure a Debug build with examples and tests:
+
+```bash
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DSBGL_BUILD_EXAMPLES=ON \
+  -DSBGL_BUILD_TESTS=ON \
+  -DVULKAN_HEADERS_INSTALL_DIR="$VULKAN_SDK"
+cmake --build build
+./build/sbgl_macos_vulkan_probe
+./build/examples/hello_window
+./build/examples/triangle_main
+```
+
+The probe reports device features used by the renderer; it does not execute the application shaders or test presentation. The window examples require a logged-in graphical session. `sbgl_Init` enables Vulkan validation by default.
+
+The macOS tests require a graphical session. The window smoke and swapchain lifecycle tests additionally require an available Vulkan driver. Run them separately from tests that do not open a window:
+
+```bash
+ctest --test-dir build -L macos --output-on-failure
+ctest --test-dir build -LE gui --output-on-failure
+```
+
+The `gpu` label selects the existing GPU tests as well as the macOS window smoke and swapchain lifecycle tests. The macOS-specific tests are currently added only when `SBGL_BUILD_STANDALONE` is disabled.
+
+CTest runs the macOS GUI tests with Cocoa's Accessory activation policy, which allows windows without adding app icons to the Dock. For direct test runs, set `SBGL_COCOA_ACCESSORY=1` in the command environment.
+
+GPU tests fail when their output contains `Validation Error`, even if the test process returns success. A verbose run can be used to inspect the diagnostics:
+
+```bash
+ctest --test-dir build -L gpu --verbose
+```
 
 ---
 
@@ -194,17 +231,7 @@ The macOS Vulkan SDK provides the loader, validation layers, `glslc`, and the Ko
 
 1. **Download**: Get the macOS installer from [https://vulkan.lunarg.com/sdk/home](https://vulkan.lunarg.com/sdk/home)
 2. **Install**: Run the installer and follow the prompts
-3. **Verify**: Confirm that the driver is enumerated:
-
-   ```bash
-   vulkaninfo --summary
-   ```
-
-   To select the KosmicKrisp driver explicitly:
-
-   ```bash
-   export VK_DRIVER_FILES="$VULKAN_SDK/share/vulkan/icd.d/libkosmickrisp_icd.json"
-   ```
+3. **Configure and verify**: Follow the [macOS build instructions](#installing-on-macos).
 
 ---
 

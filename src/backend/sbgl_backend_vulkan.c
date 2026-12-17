@@ -114,9 +114,11 @@ struct sbgl_GfxContext {
   VkFormat swapchainFormat;
   VkExtent2D swapchainExtent;
   uint32_t imageCount;
-  VkImage* images;
-  VkImageView* imageViews;
-  SblArenaMark swapchainMark;
+  VkImage images[SBGL_MAX_SWAPCHAIN_IMAGES];
+  VkImageView imageViews[SBGL_MAX_SWAPCHAIN_IMAGES];
+  bool swapchainNeedsRecreation;
+  bool frameFatal;
+  bool frameRendered;
 
   VkImage depthImage;
   VkDeviceMemory depthMemory;
@@ -173,25 +175,31 @@ static void cleanup_swapchain(sbgl_GfxContext* ctx) {
 
   for (uint32_t i = 0; i < ctx->imageCount; i++) {
     ctx->vk.vkDestroyImageView(ctx->device, ctx->imageViews[i], NULL);
+    ctx->imageViews[i] = VK_NULL_HANDLE;
   }
   ctx->vk.vkDestroySwapchainKHR(ctx->device, ctx->swapchain, NULL);
-  sbl_arena_rewind(ctx->arena, ctx->swapchainMark);
+  ctx->swapchain = VK_NULL_HANDLE;
+  ctx->imageCount = 0;
+  ctx->depthImageView = VK_NULL_HANDLE;
+  ctx->depthImage = VK_NULL_HANDLE;
+  ctx->depthMemory = VK_NULL_HANDLE;
 }
 
 static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window);
 
-static void recreate_swapchain(sbgl_GfxContext* ctx) {
-  int w = 0, h = 0;
-  sbgl_os_GetWindowSize(ctx->window, &w, &h);
-  while (w == 0 || h == 0) {
-    sbgl_os_GetWindowSize(ctx->window, &w, &h);
-    sbgl_os_PollEvents(ctx->window);
+static bool recreate_swapchain(sbgl_GfxContext* ctx) {
+  VkResult result = ctx->vk.vkDeviceWaitIdle(ctx->device);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    return false;
   }
-
-  ctx->vk.vkDeviceWaitIdle(ctx->device);
-
   cleanup_swapchain(ctx);
-  create_swapchain(ctx, ctx->window);
+  if (!create_swapchain(ctx, ctx->window)) {
+    cleanup_swapchain(ctx);
+    return false;
+  }
+  ctx->swapchainNeedsRecreation = false;
+  return true;
 }
 
 #define SBGL_VK_PUSH_CONSTANT_SIZE 128
@@ -478,6 +486,8 @@ static bool create_instance(sbgl_GfxContext* ctx, bool enableValidation) {
     VK_KHR_XLIB_SURFACE_EXTENSION_NAME,
 #elif defined(_WIN32)
     VK_KHR_WIN32_SURFACE_EXTENSION_NAME,
+#elif defined(SBGL_PLATFORM_MACOS)
+    VK_EXT_METAL_SURFACE_EXTENSION_NAME,
 #endif
   };
 
@@ -540,6 +550,15 @@ static bool create_surface(sbgl_GfxContext* ctx, sbgl_Window* window) {
   };
   if (vkCreateWin32SurfaceKHR(ctx->instance, &createInfo, NULL, &ctx->surface) != VK_SUCCESS) {
     fprintf(stderr, "[Vulkan] Failed to create Win32 surface\n");
+    return false;
+  }
+#elif defined(SBGL_PLATFORM_MACOS)
+  VkMetalSurfaceCreateInfoEXT createInfo = {
+    .sType = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
+    .pLayer = sbgl_os_GetNativeWindowHandle(window),
+  };
+  if (vkCreateMetalSurfaceEXT(ctx->instance, &createInfo, NULL, &ctx->surface) != VK_SUCCESS) {
+    fprintf(stderr, "[Vulkan] Failed to create Metal surface\n");
     return false;
   }
 #endif
@@ -623,6 +642,9 @@ static bool create_logical_device(sbgl_GfxContext* ctx) {
     .multiDrawIndirect = VK_TRUE,
     .shaderInt64 = VK_TRUE,
   };
+  VkPhysicalDeviceFeatures supportedFeatures;
+  vkGetPhysicalDeviceFeatures(ctx->physicalDevice, &supportedFeatures);
+  deviceFeatures.drawIndirectFirstInstance = supportedFeatures.drawIndirectFirstInstance;
 
   const char* deviceExtensions[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME,
                      VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
@@ -746,7 +768,11 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
   sbgl_os_GetWindowSize(window, &w, &h);
 
   VkSurfaceCapabilitiesKHR capabilities;
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(ctx->physicalDevice, ctx->surface, &capabilities);
+  VkResult surfaceResult = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(ctx->physicalDevice, ctx->surface, &capabilities);
+  if (surfaceResult != VK_SUCCESS) {
+    ctx->backendResult = surfaceResult;
+    return false;
+  }
 
   VkExtent2D extent = { (uint32_t)w, (uint32_t)h };
   if (capabilities.currentExtent.width != 0xFFFFFFFF) {
@@ -837,8 +863,9 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
     .clipped = VK_TRUE,
   };
 
-  if (ctx->vk.vkCreateSwapchainKHR(ctx->device, &createInfo, NULL, &ctx->swapchain) !=
-    VK_SUCCESS) {
+  VkResult swapchainResult = ctx->vk.vkCreateSwapchainKHR(ctx->device, &createInfo, NULL, &ctx->swapchain);
+  if (swapchainResult != VK_SUCCESS) {
+    ctx->backendResult = swapchainResult;
     fprintf(stderr, "[Vulkan] Failed to create swapchain\n");
     return false;
   }
@@ -846,16 +873,13 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
   ctx->swapchainExtent = createInfo.imageExtent;
   ctx->swapchainFormat = createInfo.imageFormat;
 
-  ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, NULL);
-
-  ctx->swapchainMark = sbl_arena_mark(ctx->arena);
-  ctx->images = SBL_ARENA_PUSH_ARRAY(ctx->arena, VkImage, ctx->imageCount);
-  if (!ctx->images)
+  if (ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, NULL) != VK_SUCCESS ||
+      ctx->imageCount == 0 || ctx->imageCount > SBGL_MAX_SWAPCHAIN_IMAGES) {
+    fprintf(stderr, "[Vulkan] Unsupported swapchain image count: %u\n", ctx->imageCount);
+    ctx->imageCount = 0;
     return false;
-  ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, ctx->images);
-
-  ctx->imageViews = SBL_ARENA_PUSH_ARRAY(ctx->arena, VkImageView, ctx->imageCount);
-  if (!ctx->imageViews)
+  }
+  if (ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, ctx->images) != VK_SUCCESS)
     return false;
   for (uint32_t i = 0; i < ctx->imageCount; i++) {
     VkImageViewCreateInfo viewInfo = {
@@ -867,7 +891,8 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
                   .levelCount = 1,
                   .layerCount = 1 },
     };
-    ctx->vk.vkCreateImageView(ctx->device, &viewInfo, NULL, &ctx->imageViews[i]);
+    if (ctx->vk.vkCreateImageView(ctx->device, &viewInfo, NULL, &ctx->imageViews[i]) != VK_SUCCESS)
+      return false;
   }
 
   printf(
@@ -1103,14 +1128,37 @@ void sbgl_gfx_Shutdown(sbgl_GfxContext* ctx) {
   }
 }
 
-bool sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
-  ctx->vk.vkWaitForFences(
+sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
+  if (ctx->frameFatal) return SBGL_GFX_FRAME_ERROR;
+  if (sbgl_os_WasWindowResized(ctx->window)) {
+    ctx->swapchainNeedsRecreation = true;
+  }
+
+  int width = 0, height = 0;
+  sbgl_os_GetWindowSize(ctx->window, &width, &height);
+  if (width <= 0 || height <= 0) {
+    ctx->swapchainNeedsRecreation = true;
+    return SBGL_GFX_FRAME_SKIPPED;
+  }
+
+  if ((ctx->swapchainNeedsRecreation || ctx->swapchain == VK_NULL_HANDLE) &&
+      !recreate_swapchain(ctx)) {
+    ctx->swapchainNeedsRecreation = true;
+    return SBGL_GFX_FRAME_ERROR;
+  }
+
+  VkResult waitResult = ctx->vk.vkWaitForFences(
     ctx->device,
     1,
     &ctx->inFlightFences[ctx->currentFrame],
     VK_TRUE,
     UINT64_MAX
   );
+  if (waitResult != VK_SUCCESS) {
+    ctx->backendResult = waitResult;
+    ctx->frameFatal = true;
+    return SBGL_GFX_FRAME_ERROR;
+  }
 
   /* The system processes the deferred destruction queue for the current frame slot,
      releasing GPU resources that are no longer in flight. */
@@ -1125,10 +1173,6 @@ bool sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
   ctx->transientOffsets[ctx->currentFrame] = 0;
   ctx->dynamicHeap.offset[ctx->currentFrame] = 0;
 
-  if (sbgl_os_WasWindowResized(ctx->window)) {
-    recreate_swapchain(ctx);
-  }
-
   VkResult result = ctx->vk.vkAcquireNextImageKHR(
     ctx->device,
     ctx->swapchain,
@@ -1141,16 +1185,25 @@ bool sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
   ctx->backendResult = result;
 
   if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-    recreate_swapchain(ctx);
-    return false;
+    ctx->swapchainNeedsRecreation = true;
+    return SBGL_GFX_FRAME_SKIPPED;
   } else if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
-    return false;
+    return SBGL_GFX_FRAME_ERROR;
+  } else if (result == VK_SUBOPTIMAL_KHR) {
+    ctx->swapchainNeedsRecreation = true;
   }
 
-  ctx->vk.vkResetFences(ctx->device, 1, &ctx->inFlightFences[ctx->currentFrame]);
-  ctx->vk.vkResetCommandBuffer(ctx->commandBuffers[ctx->currentFrame], 0);
+  result = ctx->vk.vkResetFences(ctx->device, 1, &ctx->inFlightFences[ctx->currentFrame]);
+  if (result == VK_SUCCESS)
+    result = ctx->vk.vkResetCommandBuffer(ctx->commandBuffers[ctx->currentFrame], 0);
   VkCommandBufferBeginInfo beginInfo = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
-  ctx->vk.vkBeginCommandBuffer(ctx->commandBuffers[ctx->currentFrame], &beginInfo);
+  if (result == VK_SUCCESS)
+    result = ctx->vk.vkBeginCommandBuffer(ctx->commandBuffers[ctx->currentFrame], &beginInfo);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    ctx->frameFatal = true;
+    return SBGL_GFX_FRAME_ERROR;
+  }
 
   /* The system resets the query pool for the current frame to prepare for new
      timestamp recordings. */
@@ -1161,7 +1214,8 @@ bool sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
     2
   );
 
-  return true;
+  ctx->frameRendered = false;
+  return SBGL_GFX_FRAME_READY;
 }
 
 void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, float a) {
@@ -1248,17 +1302,22 @@ void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
   );
 
   ctx->vk.vkCmdEndRendering(ctx->commandBuffers[ctx->currentFrame]);
+  ctx->frameRendered = true;
+}
 
+bool sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
+  // Compute-only frames still acquire an image, but leave its contents undefined.
   VkImageMemoryBarrier barrier = {
     .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
-    .oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+    .oldLayout = ctx->frameRendered ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED,
     .newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
     .image = ctx->images[ctx->currentImageIndex],
     .subresourceRange = { .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
                 .levelCount = 1,
                 .layerCount = 1 },
-    .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-    .dstAccessMask = 0,
+    .srcAccessMask = ctx->frameRendered ? VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT : 0,
   };
   ctx->vk.vkCmdPipelineBarrier(
     ctx->commandBuffers[ctx->currentFrame],
@@ -1272,10 +1331,12 @@ void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
     1,
     &barrier
   );
-}
-
-void sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
-  ctx->vk.vkEndCommandBuffer(ctx->commandBuffers[ctx->currentFrame]);
+  VkResult result = ctx->vk.vkEndCommandBuffer(ctx->commandBuffers[ctx->currentFrame]);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    ctx->frameFatal = true;
+    return false;
+  }
 
   VkPipelineStageFlags waitStages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
   
@@ -1293,8 +1354,12 @@ void sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
     .signalSemaphoreCount = 1,
     .pSignalSemaphores = &signalSemaphore,
   };
-  ctx->vk
-    .vkQueueSubmit(ctx->graphicsQueue, 1, &submitInfo, ctx->inFlightFences[ctx->currentFrame]);
+  result = ctx->vk.vkQueueSubmit(ctx->graphicsQueue, 1, &submitInfo, ctx->inFlightFences[ctx->currentFrame]);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    ctx->frameFatal = true;
+    return false;
+  }
 
   VkPresentInfoKHR presentInfo = {
     .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -1304,14 +1369,19 @@ void sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
     .pSwapchains = &ctx->swapchain,
     .pImageIndices = &ctx->currentImageIndex,
   };
-  VkResult result = ctx->vk.vkQueuePresentKHR(ctx->graphicsQueue, &presentInfo);
+  result = ctx->vk.vkQueuePresentKHR(ctx->graphicsQueue, &presentInfo);
+  ctx->backendResult = result;
 
   if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
-    recreate_swapchain(ctx);
+    ctx->swapchainNeedsRecreation = true;
+  } else if (result != VK_SUCCESS) {
+    ctx->frameFatal = true;
+    return false;
   }
 
   ctx->semaphoreIndex = (ctx->semaphoreIndex + 1) % SBGL_MAX_SWAPCHAIN_IMAGES;
   ctx->currentFrame = (ctx->currentFrame + 1) % SBGL_MAX_FRAMES_IN_FLIGHT;
+  return true;
 }
 
 void sbgl_gfx_DeviceWaitIdle(sbgl_GfxContext* ctx) {

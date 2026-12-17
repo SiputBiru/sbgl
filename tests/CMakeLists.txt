@@ -21,7 +21,7 @@ macro(add_engine_test name src)
     if(SBGL_BUILD_STANDALONE)
         # In CMake < 3.18, the GENERATED property is directory-scoped.
         # must mark the Wayland protocol file as generated in this directory too.
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/xdg-shell-protocol.c" PROPERTIES GENERATED TRUE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/pointer-constraints-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/relative-pointer-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
@@ -32,7 +32,7 @@ macro(add_engine_test name src)
         add_dependencies(${name} example_shaders)
 
         # Ensure Wayland protocols are generated before compilation if needed
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             add_dependencies(${name} wayland_protocols)
         endif()
         
@@ -112,3 +112,30 @@ add_test(NAME voxel_compute_test COMMAND voxel_compute_test)
 
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
+
+set_tests_properties(compute_test voxel_compute_test voxel_visibility_test
+    PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
+               FAIL_REGULAR_EXPRESSION "Validation Error")
+if(APPLE)
+    set_property(TEST compute_test voxel_compute_test voxel_visibility_test
+        APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+endif()
+
+if(APPLE AND NOT SBGL_BUILD_STANDALONE)
+    add_engine_test(macos_window_smoke macos_window_smoke.c)
+    add_engine_test(macos_window_resize_test macos_window_resize_test.m)
+    target_link_libraries(macos_window_resize_test PRIVATE ${PLATFORM_LIBS})
+    add_engine_test(macos_input_test macos_input_test.m)
+    target_link_libraries(macos_input_test PRIVATE ${PLATFORM_LIBS})
+    add_engine_test(macos_swapchain_lifecycle_test macos_swapchain_lifecycle_test.m)
+    target_link_libraries(macos_swapchain_lifecycle_test PRIVATE ${PLATFORM_LIBS})
+
+    foreach(test_name macos_window_smoke macos_window_resize_test macos_input_test macos_swapchain_lifecycle_test)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+        set_tests_properties(${test_name} PROPERTIES LABELS "macos;gui" TIMEOUT 60 RUN_SERIAL TRUE)
+        set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+    endforeach()
+    set_property(TEST macos_window_smoke macos_swapchain_lifecycle_test APPEND PROPERTY LABELS gpu)
+    set_tests_properties(macos_window_smoke macos_swapchain_lifecycle_test
+        PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error")
+endif()

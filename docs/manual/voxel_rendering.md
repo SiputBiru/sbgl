@@ -24,7 +24,7 @@ Generation and shell extraction are recorded when the camera crosses a chunk bou
 
 - `voxel_cull.comp` uses a fixed upper bound of 512 instead of the configured slot capacity. Capacities above 512 are not fully processed; capacities below 512 that are not multiples of 64 can cause out-of-bounds accesses in the final workgroup. The default capacity of 256 avoids these specific bounds cases.
 - `voxel_mesh.comp` caps output at 65,536 runs per slot. The atomic count can exceed this cap; output is truncated at the buffer boundary, so high-density chunks need an explicit overflow policy before changing occupancy or capacity assumptions.
-- Indirect commands use nonzero `firstInstance` values. The Vulkan backend currently enables `multiDrawIndirect`, but does not enable the `drawIndirectFirstInstance` feature. Feature support and enablement must be corrected before treating this path as portable.
+- Indirect commands use nonzero `firstInstance` values. This path requires `drawIndirectFirstInstance`, which the Vulkan backend enables on devices that expose it.
 - The current indirect-command telemetry maps a frame slot after its prior fence has completed but before the newly recorded culling commands execute. It therefore reads older slot contents; the counters are not current-frame results unless explicitly attributed to the producing frame.
 - The GPU timestamp interval surrounds the render section and does not provide separate generation, meshing, or culling durations. Its boundaries do not guarantee isolated graphics execution because earlier compute work and pipeline dependencies can overlap.
 

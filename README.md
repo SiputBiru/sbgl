@@ -3,12 +3,12 @@
 <p align="left">
   <a href="https://en.wikipedia.org/wiki/C99"><img src="https://img.shields.io/badge/C-99-blue.svg" alt="C99"></a>
   <a href="https://www.vulkan.org/"><img src="https://img.shields.io/badge/Vulkan-1.3-red.svg" alt="Vulkan 1.3"></a>
-  <img src="https://img.shields.io/badge/Platform-Wayland%20(source%20path)-green.svg" alt="Platform status">
+  <img src="https://img.shields.io/badge/Platform-Wayland%20%7C%20macOS-blue.svg" alt="Platform status">
   <a href="https://github.com/SiputBiru/sbgl/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-zlib-lightgrey.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/build-not%20verified-lightgrey.svg" alt="Build status not verified">
 </p>
 
-SBgl is an experimental C99 graphics library using Vulkan 1.3, an explicit context API, integer resource handles, and CPU-side render-queue batching. The current Linux Wayland path is the primary implementation. X11 and Win32 source files are present but do not currently match the platform HAL interface; macOS support is not implemented. Command recording uses one primary command stream per context.
+SBgl is an experimental C99 graphics library using Vulkan 1.3, an explicit context API, integer resource handles, and CPU-side render-queue batching. A Cocoa platform implementation and Vulkan Metal surface path are present for macOS. Initial macOS validation has been performed on an Apple M1 Pro using the KosmicKrisp driver. X11 and Win32 source files are present but do not currently match the platform HAL interface. Command recording uses one primary command stream per context.
 
 > [!WARNING]
 > **API Instability Notice**: SBgl is currently in an experimental phase of development. The API is considered unstable and is subject to significant changes or complete removal at any given moment without prior notice. Use in production environments is not recommended.
@@ -117,6 +117,7 @@ sbgl_InitResult res = sbgl_InitWithConfig(&config);
 
 ```bash
 git clone https://github.com/SiputBiru/sbgl.git
+cd sbgl
 
 # Release build (default)
 cmake -B build -DSBGL_BUILD_EXAMPLES=ON
@@ -151,14 +152,14 @@ Comprehensive documentation organized by the development lifecycle is available 
 * Contiguous packet and instance arrays for batched submission.
 * Arena-based CPU allocation and preallocated Vulkan memory heaps.
 * Aligned vector and matrix types; instruction selection remains compiler-dependent.
-* Platform source is present for Wayland, X11, and Win32; the platform configurations are not all build-verified.
+* Platform source is present for Wayland, Cocoa, X11, and Win32; the platform configurations are not all build-verified.
 
 ## Limitations
 
 As a "bare-metal" framework in active development, SBgl has several known technical constraints:
 
 * **Single Command Stream**: Command recording uses one primary command buffer per context. Secondary command buffers and worker scheduling are not implemented.
-* **Platform status**: The Wayland window-creation implementation matches the current HAL. X11 and Win32 have known source-interface mismatches and require correction and compilation before they can be claimed as supported. No macOS Cocoa platform layer or Apple Vulkan surface path exists.
+* **Platform status**: The Wayland and Cocoa window-creation implementations match the current HAL. Initial macOS testing covers an M1 Pro with KosmicKrisp; Intel Macs, MoltenVK, and other Apple hardware remain unverified. X11 and Win32 have known source-interface mismatches and require correction and compilation before they can be claimed as supported.
 * **Resource Limits**: Buffer, shader, and pipeline capacities are configurable at initialization and remain fixed for the context lifetime. Creating a resource scans the active-handle array for a free slot.
 
 ## Rendering Techniques

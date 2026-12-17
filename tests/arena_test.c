@@ -102,13 +102,12 @@ static void test_arena_multi_block_reuse(void) {
     sbl_arena_alloc(&arena, 100); // 1st block
     sbl_arena_alloc(&arena, 100); // reuse 2nd block (256 bytes)
     
-    // This allocation (600 bytes) is larger than the 3rd block (512 bytes)
-    // It should free block3 and create a new one.
+    // The replacement block can reuse the address of the freed block.
     void* r4 = sbl_arena_alloc(&arena, 600); 
-    (void)r4;
-    assert(arena.current != block3);
-    assert(block2->next != block3);
+    assert(r4 != NULL);
+    assert(block2->next == arena.current);
     assert(arena.current->size >= 1200); // 600 * 2
+    assert(arena.current->next == NULL);
 
     sbl_arena_free(&arena);
 }

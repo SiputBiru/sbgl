@@ -12,7 +12,8 @@ struct AABB { vec4 min; vec4 max; };
 struct IndirectCommand { uint indexCount; uint instanceCount; uint firstIndex; int vertexOffset; uint firstInstance; };
 
 layout(buffer_reference, std430) readonly buffer SlotAABBs { AABB aabbs[]; };
-layout(buffer_reference, std430) coherent buffer IndirectCommands { IndirectCommand commands[]; };
+// Each invocation writes a separate command. The dispatch barrier synchronizes indirect reads.
+layout(buffer_reference, std430) writeonly buffer IndirectCommands { IndirectCommand commands[]; };
 layout(buffer_reference, std430) readonly buffer ShellCounts { uint counts[]; };
 
 layout(push_constant) uniform PushConstants {

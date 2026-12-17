@@ -42,10 +42,12 @@ typedef struct {
 	SblArena transientArena; /**< Memory reset every frame. */
 	sbgl_Window* window;	 /**< Handle to the native OS window. */
 	sbgl_GfxContext* gfx;	 /**< Handle to the graphics backend context. */
+	sbgl_Result unavailableFrameResult;
 	float clearColor[4];	 /**< Current RGBA clear color. */
 	struct {
 		uint32_t isDrawing : 1;	  /**< Internal flag to track if we are in a render pass. */
 		uint32_t hasStartedFrame : 1; /**< Internal flag to track if BeginFrame was called. */
+		uint32_t frameUnavailable : 1; /**< Suppresses commands for a skipped or failed frame. */
 		uint32_t isIdle : 1;	  /**< Internal flag to track if GPU is idle. */
 		uint32_t wasFocused : 1;  /**< Tracking focus state for re-locking. */
 		uint32_t mouseLocked : 1; /**< Add this for future use. */
@@ -262,6 +264,7 @@ void sbgl_GetWindowSize(sbgl_Context* ctx, int* w, int* h) {
 void sbgl_BeginDrawing(sbgl_Context* ctx) {
     if (!ctx || !ctx->inner) return;
     sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+    if (inner->state.frameUnavailable) return;
 
     // Reset compute handle to prevent cross-phase push constant delivery
     sbgl_gfx_BindComputePipeline(inner->gfx, SBGL_INVALID_HANDLE);
@@ -286,7 +289,8 @@ void sbgl_BeginDrawing(sbgl_Context* ctx) {
 		inner->currentFrame.instance_count = 0;
 		inner->currentFrame.cpu_sort_time = 0.0f;
 
-		if (sbgl_gfx_BeginFrame(inner->gfx)) {
+		sbgl_GfxFrameResult frameResult = sbgl_gfx_BeginFrame(inner->gfx);
+		if (frameResult == SBGL_GFX_FRAME_READY) {
 			inner->state.hasStartedFrame = 1;
 			
 			/* GPU performance data for the previous frame in this slot is now guaranteed 
@@ -296,7 +300,10 @@ void sbgl_BeginDrawing(sbgl_Context* ctx) {
 				inner->currentFrame.gpu_render_time = sbgl_gfx_GetGpuTime(inner->gfx);
 			}
 		} else {
-			ctx->result = SBGL_ERROR_GRAPHICS_FAILED;
+			inner->state.frameUnavailable = 1;
+			ctx->result = frameResult == SBGL_GFX_FRAME_SKIPPED
+				? SBGL_SUCCESS : SBGL_ERROR_SWAPCHAIN_FAILED;
+			inner->unavailableFrameResult = ctx->result;
 			return;
 		}
 	}
@@ -317,15 +324,27 @@ void sbgl_EndDrawing(sbgl_Context* ctx) {
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
 
+	if (inner->state.frameUnavailable) {
+		inner->state.frameUnavailable = 0;
+		memset(inner->input.keysPressed, 0, sizeof(inner->input.keysPressed));
+		ctx->result = inner->unavailableFrameResult;
+		return;
+	}
+
 	if (inner->state.isDrawing) {
 		sbgl_gfx_EndRenderPass(inner->gfx);
 		inner->state.isDrawing = 0;
 	}
 
 	if (inner->state.hasStartedFrame) {
-		sbgl_gfx_EndFrame(inner->gfx);
+		bool submitted = sbgl_gfx_EndFrame(inner->gfx);
 		inner->state.hasStartedFrame = 0;
 		inner->state.isIdle = 0;
+		if (!submitted) {
+			memset(inner->input.keysPressed, 0, sizeof(inner->input.keysPressed));
+			ctx->result = SBGL_ERROR_GRAPHICS_FAILED;
+			return;
+		}
 		inner->frameCount++;
 
 		uint64_t frameEndTicks = sbgl_os_GetPerfCount(inner->window);
@@ -345,6 +364,7 @@ void sbgl_BeginCompute(sbgl_Context* ctx) {
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 
 	// Reset graphics handle to prevent cross-phase push constant delivery
 	sbgl_gfx_BindPipeline(inner->gfx, SBGL_INVALID_HANDLE);
@@ -369,13 +389,17 @@ void sbgl_BeginCompute(sbgl_Context* ctx) {
 		inner->currentFrame.instance_count = 0;
 		inner->currentFrame.cpu_sort_time = 0.0f;
 
-		if (sbgl_gfx_BeginFrame(inner->gfx)) {
+		sbgl_GfxFrameResult frameResult = sbgl_gfx_BeginFrame(inner->gfx);
+		if (frameResult == SBGL_GFX_FRAME_READY) {
 			inner->state.hasStartedFrame = 1;
 			if (inner->frameCount > 2) {
 				inner->currentFrame.gpu_render_time = sbgl_gfx_GetGpuTime(inner->gfx);
 			}
 		} else {
-			ctx->result = SBGL_ERROR_GRAPHICS_FAILED;
+			inner->state.frameUnavailable = 1;
+			ctx->result = frameResult == SBGL_GFX_FRAME_SKIPPED
+				? SBGL_SUCCESS : SBGL_ERROR_SWAPCHAIN_FAILED;
+			inner->unavailableFrameResult = ctx->result;
 			return;
 		}
 	}
@@ -482,6 +506,7 @@ void sbgl_FillBuffer(sbgl_Context* ctx, sbgl_Buffer buffer, size_t offset, size_
 		return;
 
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_FillBuffer(inner->gfx, buffer, offset, size, value);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -650,6 +675,7 @@ void sbgl_BindComputePipeline(sbgl_Context* ctx, sbgl_ComputePipeline pipeline) 
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_BindComputePipeline(inner->gfx, pipeline);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -658,6 +684,7 @@ void sbgl_DispatchCompute(sbgl_Context* ctx, uint32_t x, uint32_t y, uint32_t z)
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_DispatchCompute(inner->gfx, x, y, z);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -666,6 +693,7 @@ void sbgl_MemoryBarrier(sbgl_Context* ctx, sbgl_BarrierType type) {
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_MemoryBarrier(inner->gfx, type);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -674,6 +702,7 @@ void sbgl_BindPipeline(sbgl_Context* ctx, sbgl_Pipeline pipeline) {
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_BindPipeline(inner->gfx, pipeline);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -682,6 +711,7 @@ void sbgl_BindBuffer(sbgl_Context* ctx, sbgl_Buffer buffer, sbgl_BufferUsage usa
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_BindBuffer(inner->gfx, buffer, usage);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -699,6 +729,7 @@ void sbgl_Draw(sbgl_Context* ctx, uint32_t vertexCount, uint32_t firstVertex, ui
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_Draw(inner->gfx, vertexCount, firstVertex, instanceCount);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -713,6 +744,7 @@ void sbgl_DrawIndexed(
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_DrawIndexed(inner->gfx, indexCount, firstIndex, vertexOffset, instanceCount);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -726,6 +758,7 @@ void sbgl_DrawIndirect(
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_DrawIndirect(inner->gfx, buffer, offset, drawCount);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -734,6 +767,7 @@ void sbgl_PushConstants(sbgl_Context* ctx, size_t size, const void* data) {
 	if (!ctx || !ctx->inner)
 		return;
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	if (inner->state.frameUnavailable) return;
 	sbgl_gfx_PushConstants(inner->gfx, size, data);
 	ctx->result = SBGL_SUCCESS;
 }
@@ -827,6 +861,7 @@ void sbgl_RenderQueuesEx(
 
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
 
+	if (inner->state.frameUnavailable) return;
 	// Total packet count is calculated across all queues to determine buffer requirements
 	uint32_t totalPackets = 0;
 	for (uint32_t i = 0; i < queueCount; ++i) {

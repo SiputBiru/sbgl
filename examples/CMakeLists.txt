@@ -9,7 +9,7 @@ if(SBGL_BUILD_STANDALONE)
     
     # In CMake < 3.18, the GENERATED property is directory-scoped.
     # must mark the Wayland protocol file as generated in this directory too.
-    if(SBGL_USE_WAYLAND AND NOT WIN32)
+    if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
         set_source_files_properties("${PROJECT_BINARY_DIR}/xdg-shell-protocol.c" PROPERTIES GENERATED TRUE)
         set_source_files_properties("${PROJECT_BINARY_DIR}/pointer-constraints-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
         set_source_files_properties("${PROJECT_BINARY_DIR}/relative-pointer-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
@@ -23,7 +23,7 @@ if(SBGL_BUILD_STANDALONE)
         
         add_dependencies(${target_name} example_shaders)
 
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             add_dependencies(${target_name} wayland_protocols)
         endif()
 
@@ -45,7 +45,7 @@ if(SBGL_BUILD_STANDALONE)
         )
 
         # Ensure Wayland protocols are generated before compilation
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             set_source_files_properties(${CMAKE_SOURCE_DIR}/src/platform/linux/window_wayland.c PROPERTIES OBJECT_DEPENDS "${PROJECT_BINARY_DIR}/xdg-shell-client-protocol.h")
             set_source_files_properties(${CMAKE_SOURCE_DIR}/src/platform/linux/input_wayland.c PROPERTIES OBJECT_DEPENDS "${PROJECT_BINARY_DIR}/xdg-shell-client-protocol.h")
         endif()
@@ -54,7 +54,7 @@ if(SBGL_BUILD_STANDALONE)
     # Voxel3D_main
     add_executable(voxel3D_main voxels/voxel3D_main.c ${SBGL_SOURCES})
     add_dependencies(voxel3D_main example_shaders)
-    if(SBGL_USE_WAYLAND AND NOT WIN32)
+    if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
         add_dependencies(voxel3D_main wayland_protocols)
     endif()
     target_compile_definitions(voxel3D_main PRIVATE ${SBGL_PLATFORM_DEFINITIONS})

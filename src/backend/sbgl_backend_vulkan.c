@@ -3,6 +3,9 @@
 #include "core/sbgl_internal_log.h"
 #include "sbgl_graphics_hal.h"
 
+#ifdef SBGL_PLATFORM_MACOS
+#define VK_USE_PLATFORM_METAL_EXT
+#endif
 #define VK_NO_PROTOTYPES
 #include <volk.h>
 
@@ -478,6 +481,8 @@ static bool create_instance(sbgl_GfxContext* ctx, bool enableValidation) {
     VK_KHR_XLIB_SURFACE_EXTENSION_NAME,
 #elif defined(_WIN32)
     VK_KHR_WIN32_SURFACE_EXTENSION_NAME,
+#elif defined(SBGL_PLATFORM_MACOS)
+    VK_EXT_METAL_SURFACE_EXTENSION_NAME,
 #endif
   };
 
@@ -540,6 +545,15 @@ static bool create_surface(sbgl_GfxContext* ctx, sbgl_Window* window) {
   };
   if (vkCreateWin32SurfaceKHR(ctx->instance, &createInfo, NULL, &ctx->surface) != VK_SUCCESS) {
     fprintf(stderr, "[Vulkan] Failed to create Win32 surface\n");
+    return false;
+  }
+#elif defined(SBGL_PLATFORM_MACOS)
+  VkMetalSurfaceCreateInfoEXT createInfo = {
+    .sType = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
+    .pLayer = sbgl_os_GetNativeWindowHandle(window),
+  };
+  if (vkCreateMetalSurfaceEXT(ctx->instance, &createInfo, NULL, &ctx->surface) != VK_SUCCESS) {
+    fprintf(stderr, "[Vulkan] Failed to create Metal surface\n");
     return false;
   }
 #endif

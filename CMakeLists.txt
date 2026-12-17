@@ -68,7 +68,26 @@ if(NOT SBGL_DOCS_ONLY)
     if(MINGW)
       list(APPEND PLATFORM_LIBS user32 gdi32 shell32)
     endif()
-  elseif(UNIX AND NOT APPLE)
+  elseif(APPLE)
+    enable_language(OBJC)
+    list(APPEND SBGL_SOURCES
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/window_cocoa.m
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/input_cocoa.m
+        )
+    set_source_files_properties(
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/window_cocoa.m
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/input_cocoa.m
+      PROPERTIES COMPILE_OPTIONS "-fobjc-arc"
+    )
+    find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
+    find_library(QUARTZCORE_FRAMEWORK QuartzCore REQUIRED)
+    find_library(METAL_FRAMEWORK Metal REQUIRED)
+    find_library(COREGRAPHICS_FRAMEWORK CoreGraphics REQUIRED)
+    list(APPEND PLATFORM_LIBS
+      ${COCOA_FRAMEWORK} ${QUARTZCORE_FRAMEWORK} ${METAL_FRAMEWORK} ${COREGRAPHICS_FRAMEWORK}
+    )
+    list(APPEND SBGL_PLATFORM_DEFINITIONS SBGL_PLATFORM_MACOS)
+  elseif(UNIX)
     if(SBGL_USE_WAYLAND)
       find_package(PkgConfig REQUIRED)
       pkg_check_modules(WAYLAND_CLIENT REQUIRED wayland-client)
@@ -160,6 +179,9 @@ if(NOT SBGL_DOCS_ONLY)
   if(WIN32)
     target_compile_definitions(volk INTERFACE VK_USE_PLATFORM_WIN32_KHR)
     target_compile_definitions(volk PRIVATE VK_USE_PLATFORM_WIN32_KHR)
+  elseif(APPLE)
+    target_compile_definitions(volk INTERFACE VK_USE_PLATFORM_METAL_EXT)
+    target_compile_definitions(volk PRIVATE VK_USE_PLATFORM_METAL_EXT)
   elseif(UNIX AND NOT APPLE)
     if(SBGL_USE_WAYLAND)
       target_compile_definitions(volk INTERFACE VK_USE_PLATFORM_WAYLAND_KHR)
@@ -174,13 +196,16 @@ if(NOT SBGL_DOCS_ONLY)
   if(NOT SBGL_BUILD_STANDALONE)
     add_library(sbgl STATIC ${SBGL_SOURCES})
 
-    if(SBGL_USE_WAYLAND AND NOT WIN32)
+    if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
       add_dependencies(sbgl wayland_protocols)
       set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux/window_wayland.c PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/xdg-shell-client-protocol.h")
       set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux/input_wayland.c PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/xdg-shell-client-protocol.h")
     endif()
 
     target_compile_definitions(sbgl PRIVATE ${SBGL_PLATFORM_DEFINITIONS})
+    if(APPLE)
+      target_compile_definitions(sbgl PRIVATE VK_USE_PLATFORM_METAL_EXT)
+    endif()
 
     target_include_directories(sbgl
             PUBLIC
@@ -203,6 +228,15 @@ if(NOT SBGL_DOCS_ONLY)
                 ${PLATFORM_LIBS}
                 volk
         )
+  endif()
+
+  if(APPLE)
+    option(SBGL_BUILD_MACOS_VULKAN_PROBE "Build the macOS Vulkan capability probe" ON)
+    if(SBGL_BUILD_MACOS_VULKAN_PROBE)
+      add_executable(sbgl_macos_vulkan_probe tools/macos/vulkan_probe.c)
+      target_compile_definitions(sbgl_macos_vulkan_probe PRIVATE VK_USE_PLATFORM_METAL_EXT)
+      target_link_libraries(sbgl_macos_vulkan_probe PRIVATE volk)
+    endif()
   endif()
 
   # --- Shader Compilation Functions ---

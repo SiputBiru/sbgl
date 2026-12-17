@@ -21,7 +21,7 @@ macro(add_engine_test name src)
     if(SBGL_BUILD_STANDALONE)
         # In CMake < 3.18, the GENERATED property is directory-scoped.
         # must mark the Wayland protocol file as generated in this directory too.
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/xdg-shell-protocol.c" PROPERTIES GENERATED TRUE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/pointer-constraints-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
             set_source_files_properties("${PROJECT_BINARY_DIR}/relative-pointer-unstable-v1-protocol.c" PROPERTIES GENERATED TRUE)
@@ -32,7 +32,7 @@ macro(add_engine_test name src)
         add_dependencies(${name} example_shaders)
 
         # Ensure Wayland protocols are generated before compilation if needed
-        if(SBGL_USE_WAYLAND AND NOT WIN32)
+        if(SBGL_USE_WAYLAND AND NOT WIN32 AND NOT APPLE)
             add_dependencies(${name} wayland_protocols)
         endif()
         

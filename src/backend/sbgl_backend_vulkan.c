@@ -3,9 +3,6 @@
 #include "core/sbgl_internal_log.h"
 #include "sbgl_graphics_hal.h"
 
-#ifdef SBGL_PLATFORM_MACOS
-#define VK_USE_PLATFORM_METAL_EXT
-#endif
 #define VK_NO_PROTOTYPES
 #include <volk.h>
 
@@ -117,9 +114,8 @@ struct sbgl_GfxContext {
   VkFormat swapchainFormat;
   VkExtent2D swapchainExtent;
   uint32_t imageCount;
-  VkImage* images;
-  VkImageView* imageViews;
-  SblArenaMark swapchainMark;
+  VkImage images[SBGL_MAX_SWAPCHAIN_IMAGES];
+  VkImageView imageViews[SBGL_MAX_SWAPCHAIN_IMAGES];
 
   VkImage depthImage;
   VkDeviceMemory depthMemory;
@@ -176,9 +172,14 @@ static void cleanup_swapchain(sbgl_GfxContext* ctx) {
 
   for (uint32_t i = 0; i < ctx->imageCount; i++) {
     ctx->vk.vkDestroyImageView(ctx->device, ctx->imageViews[i], NULL);
+    ctx->imageViews[i] = VK_NULL_HANDLE;
   }
   ctx->vk.vkDestroySwapchainKHR(ctx->device, ctx->swapchain, NULL);
-  sbl_arena_rewind(ctx->arena, ctx->swapchainMark);
+  ctx->swapchain = VK_NULL_HANDLE;
+  ctx->imageCount = 0;
+  ctx->depthImageView = VK_NULL_HANDLE;
+  ctx->depthImage = VK_NULL_HANDLE;
+  ctx->depthMemory = VK_NULL_HANDLE;
 }
 
 static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window);
@@ -860,16 +861,13 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
   ctx->swapchainExtent = createInfo.imageExtent;
   ctx->swapchainFormat = createInfo.imageFormat;
 
-  ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, NULL);
-
-  ctx->swapchainMark = sbl_arena_mark(ctx->arena);
-  ctx->images = SBL_ARENA_PUSH_ARRAY(ctx->arena, VkImage, ctx->imageCount);
-  if (!ctx->images)
+  if (ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, NULL) != VK_SUCCESS ||
+      ctx->imageCount == 0 || ctx->imageCount > SBGL_MAX_SWAPCHAIN_IMAGES) {
+    fprintf(stderr, "[Vulkan] Unsupported swapchain image count: %u\n", ctx->imageCount);
+    ctx->imageCount = 0;
     return false;
-  ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, ctx->images);
-
-  ctx->imageViews = SBL_ARENA_PUSH_ARRAY(ctx->arena, VkImageView, ctx->imageCount);
-  if (!ctx->imageViews)
+  }
+  if (ctx->vk.vkGetSwapchainImagesKHR(ctx->device, ctx->swapchain, &ctx->imageCount, ctx->images) != VK_SUCCESS)
     return false;
   for (uint32_t i = 0; i < ctx->imageCount; i++) {
     VkImageViewCreateInfo viewInfo = {
@@ -881,7 +879,8 @@ static bool create_swapchain(sbgl_GfxContext* ctx, sbgl_Window* window) {
                   .levelCount = 1,
                   .layerCount = 1 },
     };
-    ctx->vk.vkCreateImageView(ctx->device, &viewInfo, NULL, &ctx->imageViews[i]);
+    if (ctx->vk.vkCreateImageView(ctx->device, &viewInfo, NULL, &ctx->imageViews[i]) != VK_SUCCESS)
+      return false;
   }
 
   printf(

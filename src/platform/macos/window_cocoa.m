@@ -67,6 +67,7 @@ static void update_drawable_size(sbgl_Window* window) {
   int width = (int)pixels.width;
   int height = (int)pixels.height;
   CAMetalLayer* layer = (CAMetalLayer*)window->view.layer;
+  layer.contentsScale = window->nativeWindow.backingScaleFactor;
   layer.drawableSize = CGSizeMake(width, height);
   if (width != window->width || height != window->height) {
     window->width = width;
@@ -114,6 +115,7 @@ sbgl_platform_Result sbgl_os_CreateWindow(
     window->nativeWindow.releasedWhenClosed = NO;
     SBGLMetalView* view = [[SBGLMetalView alloc] initWithFrame:NSMakeRect(0, 0, width, height)];
     window->view = view;
+    window->view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     window->view.wantsLayer = YES;
     CAMetalLayer* metalLayer = (CAMetalLayer*)window->view.layer;
     metalLayer.device = MTLCreateSystemDefaultDevice();

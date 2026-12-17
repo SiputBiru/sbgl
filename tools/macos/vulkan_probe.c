@@ -64,7 +64,7 @@ int main(void) {
       .apiVersion = VK_API_VERSION_1_3,
     },
   };
-  const char* instanceExtensions[2];
+  const char* instanceExtensions[3];
   if (!hasSurface || !hasMetalSurface) {
     fprintf(stderr, "Required surface extensions are unavailable\n");
     return 2;
@@ -73,7 +73,10 @@ int main(void) {
   instanceExtensions[1] = VK_EXT_METAL_SURFACE_EXTENSION_NAME;
   instanceInfo.enabledExtensionCount = 2;
   instanceInfo.ppEnabledExtensionNames = instanceExtensions;
-  if (portabilityEnumeration) instanceInfo.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+  if (portabilityEnumeration) {
+    instanceExtensions[instanceInfo.enabledExtensionCount++] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME;
+    instanceInfo.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+  }
 
   VkInstance instance = VK_NULL_HANDLE;
   result = vkCreateInstance(&instanceInfo, NULL, &instance);
@@ -160,20 +163,8 @@ int main(void) {
                     has_extension(devices[i], VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     anySuitable |= suitable;
     printf("renderer-required features on this device: %s\n", suitable ? "available" : "missing");
-    VkPhysicalDevicePortabilitySubsetFeaturesKHR portability = {
-      .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR,
-    };
-    if (has_extension(devices[i], VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) {
-      VkPhysicalDeviceFeatures2 portabilityFeatures = {
-        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
-        .pNext = &portability,
-      };
-      vkGetPhysicalDeviceFeatures2(devices[i], &portabilityFeatures);
-      printf("portability subset: yes (events: %s, triangleFans: %s)\n",
-             portability.events ? "yes" : "no", portability.triangleFans ? "yes" : "no");
-    } else {
-      printf("portability subset: no\n");
-    }
+    printf("portability subset: %s\n",
+           has_extension(devices[i], "VK_KHR_portability_subset") ? "yes" : "no");
   }
   free(devices);
   vkDestroyInstance(instance, NULL);

@@ -112,3 +112,9 @@ add_test(NAME voxel_compute_test COMMAND voxel_compute_test)
 
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
+
+if(APPLE AND NOT SBGL_BUILD_STANDALONE)
+    add_engine_test(macos_window_smoke macos_window_smoke.c)
+    add_engine_test(macos_window_resize_test macos_window_resize_test.m)
+    target_link_libraries(macos_window_resize_test PRIVATE ${PLATFORM_LIBS})
+endif()

@@ -155,6 +155,8 @@ double sbgl_GetTime(sbgl_Context* ctx);
 
 /**
  * @brief Retrieves the current window dimensions.
+ *
+ * On macOS, both dimensions are zero while the window is minimized.
  * @param ctx The active engine context.
  * @param w Pointer to store the width.
  * @param h Pointer to store the height.
@@ -166,6 +168,9 @@ void sbgl_GetWindowSize(sbgl_Context* ctx, int* w, int* h);
  *
  * This function handles event polling and Vulkan swapchain image acquisition.
  * It is called before clearing or drawing commands.
+ * If the drawable is temporarily unavailable, frame commands are skipped until
+ * sbgl_EndDrawing is called. A subsequent frame retries swapchain acquisition.
+ * A recreation failure sets the context result to SBGL_ERROR_SWAPCHAIN_FAILED.
  *
  * @param ctx The engine context.
  */
@@ -175,6 +180,7 @@ void sbgl_BeginDrawing(sbgl_Context* ctx);
  * @brief Finalizes the current frame and presents it to the screen.
  *
  * This function submits the recorded GPU commands and swaps the buffer.
+ * This must also be called after a skipped or failed frame to end that frame.
  *
  * @param ctx The engine context.
  */
@@ -186,6 +192,8 @@ void sbgl_EndDrawing(sbgl_Context* ctx);
  * If a frame has not yet been started, this function initiates the frame lifecycle,
  * acquiring a swapchain image and starting the command buffer. It must be called
  * outside of a BeginDrawing/EndDrawing block.
+ * If the drawable is unavailable, compute commands are skipped along with the
+ * drawing phase until sbgl_EndDrawing ends the frame.
  *
  * @param ctx The engine context.
  */

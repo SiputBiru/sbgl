@@ -44,6 +44,17 @@ static void update_cursor_state(sbgl_Window* window);
   (void)notification;
   update_drawable_size(self.state);
 }
+- (void)windowDidMiniaturize:(NSNotification*)notification {
+  (void)notification;
+  self.state->minimized = true;
+  self.state->resized = true;
+}
+- (void)windowDidDeminiaturize:(NSNotification*)notification {
+  (void)notification;
+  self.state->minimized = false;
+  update_drawable_size(self.state);
+  self.state->resized = true;
+}
 - (void)windowDidBecomeKey:(NSNotification*)notification {
   (void)notification;
   self.state->focused = true;
@@ -166,8 +177,8 @@ bool sbgl_os_WindowShouldClose(sbgl_Window* window) {
 }
 
 void sbgl_os_GetWindowSize(sbgl_Window* window, int* width, int* height) {
-  if (width) *width = window ? window->width : 0;
-  if (height) *height = window ? window->height : 0;
+  if (width) *width = window && !window->minimized ? window->width : 0;
+  if (height) *height = window && !window->minimized ? window->height : 0;
 }
 
 bool sbgl_os_WasWindowResized(sbgl_Window* window) {
@@ -214,10 +225,14 @@ void sbgl_os_PollEvents(sbgl_Window* window) {
     window->input->mouseDeltaX = 0;
     window->input->mouseDeltaY = 0;
     NSEvent* event;
+    NSDate* deadline = window->minimized && !window->shouldClose
+      ? [NSDate dateWithTimeIntervalSinceNow:0.016]
+      : [NSDate distantPast];
     while ((event = [NSApp nextEventMatchingMask:NSEventMaskAny
-                                       untilDate:[NSDate distantPast]
+                                       untilDate:deadline
                                           inMode:NSDefaultRunLoopMode
                                          dequeue:YES])) {
+      deadline = [NSDate distantPast];
       if (event.type == NSEventTypeApplicationDefined) continue;
       if (event.type == NSEventTypeKeyDown || event.type == NSEventTypeKeyUp ||
           event.type == NSEventTypeFlagsChanged ||

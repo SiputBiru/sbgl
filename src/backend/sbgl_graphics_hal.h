@@ -20,6 +20,12 @@ struct SblArena;
  */
 typedef struct sbgl_GfxContext sbgl_GfxContext;
 
+typedef enum {
+  SBGL_GFX_FRAME_READY,
+  SBGL_GFX_FRAME_SKIPPED,
+  SBGL_GFX_FRAME_ERROR
+} sbgl_GfxFrameResult;
+
 /**
  * @brief Initializes the graphics backend with configurable resource limits.
  *
@@ -36,13 +42,14 @@ void sbgl_gfx_Shutdown(sbgl_GfxContext* ctx);
  * @brief Starts a new frame, acquiring an image and starting the command buffer.
  *
  * This must be called before any GPU commands (Compute or Graphics) are recorded.
+ * A skipped frame has no acquired image and must not record or submit commands.
  */
-bool sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx);
+sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx);
 
 /**
  * @brief Submits the current frame's commands and presents the image.
  */
-void sbgl_gfx_EndFrame(sbgl_GfxContext* ctx);
+bool sbgl_gfx_EndFrame(sbgl_GfxContext* ctx);
 
 /**
  * @brief Starts a graphics rendering pass.

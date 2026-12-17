@@ -65,6 +65,10 @@ void sbgl_os_SetCursorLocked(sbgl_Window* window, bool locked) {
 
 /* Mock implementations for graphics HAL. */
 
+static sbgl_GfxFrameResult mockFrameResult = SBGL_GFX_FRAME_READY;
+static int mockRecordedCommands;
+static int mockFrameEnds;
+
 void* sbgl_gfx_MapBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer) {
     (void)ctx; (void)buffer;
     return NULL;
@@ -85,14 +89,17 @@ void sbgl_gfx_DestroyComputePipeline(sbgl_GfxContext* ctx, sbgl_ComputePipeline 
 
 void sbgl_gfx_BindComputePipeline(sbgl_GfxContext* ctx, sbgl_ComputePipeline pipeline) {
     (void)ctx; (void)pipeline;
+    if (pipeline != SBGL_INVALID_HANDLE) mockRecordedCommands++;
 }
 
 void sbgl_gfx_DispatchCompute(sbgl_GfxContext* ctx, uint32_t x, uint32_t y, uint32_t z) {
     (void)ctx; (void)x; (void)y; (void)z;
+    mockRecordedCommands++;
 }
 
 void sbgl_gfx_MemoryBarrier(sbgl_GfxContext* ctx, sbgl_BarrierType type) {
     (void)ctx; (void)type;
+    mockRecordedCommands++;
 }
 
 sbgl_GfxContext* sbgl_gfx_Init(sbgl_Window* window, struct SblArena* arena, const sbgl_ResourceLimits* limits, bool enableValidation) {
@@ -104,17 +111,20 @@ void sbgl_gfx_Shutdown(sbgl_GfxContext* gfx) {
     (void)gfx;
 }
 
-bool sbgl_gfx_BeginFrame(sbgl_GfxContext* gfx) {
+sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* gfx) {
     (void)gfx;
-    return true;
+    return mockFrameResult;
 }
 
-void sbgl_gfx_EndFrame(sbgl_GfxContext* gfx) {
+bool sbgl_gfx_EndFrame(sbgl_GfxContext* gfx) {
     (void)gfx;
+    mockFrameEnds++;
+    return true;
 }
 
 void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, float a) {
     (void)ctx; (void)r; (void)g; (void)b; (void)a;
+    mockRecordedCommands++;
 }
 
 void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
@@ -146,6 +156,7 @@ void sbgl_gfx_DestroyBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer) {
 
 void sbgl_gfx_FillBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer, size_t offset, size_t size, uint32_t value) {
     (void)ctx; (void)buffer; (void)offset; (void)size; (void)value;
+    mockRecordedCommands++;
 }
 
 uint32_t sbgl_gfx_GetFrameIndex(sbgl_GfxContext* ctx) {
@@ -173,18 +184,22 @@ void sbgl_gfx_DestroyPipeline(sbgl_GfxContext* ctx, sbgl_Pipeline pipeline) {
 
 void sbgl_gfx_BindPipeline(sbgl_GfxContext* ctx, sbgl_Pipeline pipeline) {
     (void)ctx; (void)pipeline;
+    if (pipeline != SBGL_INVALID_HANDLE) mockRecordedCommands++;
 }
 
 void sbgl_gfx_BindBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer, sbgl_BufferUsage usage) {
     (void)ctx; (void)buffer; (void)usage;
+    mockRecordedCommands++;
 }
 
 void sbgl_gfx_Draw(sbgl_GfxContext* ctx, uint32_t vertexCount, uint32_t firstVertex, uint32_t instanceCount) {
     (void)ctx; (void)vertexCount; (void)firstVertex; (void)instanceCount;
+    mockRecordedCommands++;
 }
 
 void sbgl_gfx_DrawIndexed(sbgl_GfxContext* ctx, uint32_t indexCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t instanceCount) {
     (void)ctx; (void)indexCount; (void)firstIndex; (void)vertexOffset; (void)instanceCount;
+    mockRecordedCommands++;
 }
 
 void sbgl_gfx_DrawIndirect(
@@ -197,6 +212,7 @@ void sbgl_gfx_DrawIndirect(
 	(void)buffer;
 	(void)offset;
 	(void)drawCount;
+	mockRecordedCommands++;
 }
 
 sbgl_GfxTransientAllocation
@@ -222,6 +238,7 @@ void sbgl_gfx_DestroyBufferDeferred(sbgl_GfxContext* ctx, sbgl_Buffer buffer) {
 
 void sbgl_gfx_PushConstants(sbgl_GfxContext* ctx, size_t size, const void* data) {
     (void)ctx; (void)size; (void)data;
+    mockRecordedCommands++;
 }
 
 /* Internal logging mock. */
@@ -270,7 +287,53 @@ static void test_flags_refactor(void) {
     printf("PASS: test_flags_refactor\n");
 }
 
+static void test_unavailable_frame(void) {
+    sbgl_InitResult res = sbgl_Init(800, 600, "Skipped frame test");
+    assert(res.error == SBGL_SUCCESS);
+    sbgl_Context* ctx = res.ctx;
+    sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+    mockRecordedCommands = 0;
+    mockFrameEnds = 0;
+    mockFrameResult = SBGL_GFX_FRAME_SKIPPED;
+
+    sbgl_BeginCompute(ctx);
+    assert(ctx->result == SBGL_SUCCESS && inner->state.frameUnavailable);
+    sbgl_BindComputePipeline(ctx, 1);
+    sbgl_FillBuffer(ctx, 1, 0, 4, 0);
+    sbgl_DispatchCompute(ctx, 1, 1, 1);
+    sbgl_MemoryBarrier(ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+    sbgl_EndCompute(ctx);
+    sbgl_BeginDrawing(ctx);
+    sbgl_BindPipeline(ctx, 1);
+    sbgl_BindBuffer(ctx, 1, SBGL_BUFFER_USAGE_VERTEX);
+    sbgl_PushConstants(ctx, 0, NULL);
+    sbgl_Draw(ctx, 3, 0, 1);
+    sbgl_DrawIndexed(ctx, 3, 0, 0, 1);
+    sbgl_DrawIndirect(ctx, 1, 0, 1);
+    sbgl_EndDrawing(ctx);
+    assert(!inner->state.frameUnavailable);
+    assert(mockRecordedCommands == 0 && mockFrameEnds == 0);
+
+    mockFrameResult = SBGL_GFX_FRAME_ERROR;
+    sbgl_BeginDrawing(ctx);
+    assert(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
+    sbgl_SetClearColor(ctx, 0, 0, 0, 1);
+    sbgl_Draw(ctx, 3, 0, 1);
+    sbgl_EndDrawing(ctx);
+    assert(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
+    assert(mockRecordedCommands == 0 && mockFrameEnds == 0);
+
+    mockFrameResult = SBGL_GFX_FRAME_READY;
+    sbgl_BeginDrawing(ctx);
+    sbgl_Draw(ctx, 3, 0, 1);
+    sbgl_EndDrawing(ctx);
+    assert(ctx->result == SBGL_SUCCESS);
+    assert(mockRecordedCommands == 2 && mockFrameEnds == 1);
+    sbgl_Shutdown(ctx);
+}
+
 int main(void) {
     test_flags_refactor();
+    test_unavailable_frame();
     return 0;
 }

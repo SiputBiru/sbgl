@@ -14,6 +14,7 @@ struct sbgl_Window {
   sbgl_InputState* input;
   bool shouldClose;
   bool resized;
+  bool minimized;
   bool focused;
   bool cursorVisible;
   bool cursorLocked;

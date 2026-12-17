@@ -118,6 +118,7 @@ struct sbgl_GfxContext {
   VkImageView imageViews[SBGL_MAX_SWAPCHAIN_IMAGES];
   bool swapchainNeedsRecreation;
   bool frameFatal;
+  bool frameRendered;
 
   VkImage depthImage;
   VkDeviceMemory depthMemory;
@@ -641,6 +642,9 @@ static bool create_logical_device(sbgl_GfxContext* ctx) {
     .multiDrawIndirect = VK_TRUE,
     .shaderInt64 = VK_TRUE,
   };
+  VkPhysicalDeviceFeatures supportedFeatures;
+  vkGetPhysicalDeviceFeatures(ctx->physicalDevice, &supportedFeatures);
+  deviceFeatures.drawIndirectFirstInstance = supportedFeatures.drawIndirectFirstInstance;
 
   const char* deviceExtensions[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME,
                      VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
@@ -1210,6 +1214,7 @@ sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
     2
   );
 
+  ctx->frameRendered = false;
   return SBGL_GFX_FRAME_READY;
 }
 
@@ -1297,17 +1302,22 @@ void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
   );
 
   ctx->vk.vkCmdEndRendering(ctx->commandBuffers[ctx->currentFrame]);
+  ctx->frameRendered = true;
+}
 
+bool sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
+  // Compute-only frames still acquire an image, but leave its contents undefined.
   VkImageMemoryBarrier barrier = {
     .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
-    .oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+    .oldLayout = ctx->frameRendered ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED,
     .newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
     .image = ctx->images[ctx->currentImageIndex],
     .subresourceRange = { .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
                 .levelCount = 1,
                 .layerCount = 1 },
-    .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-    .dstAccessMask = 0,
+    .srcAccessMask = ctx->frameRendered ? VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT : 0,
   };
   ctx->vk.vkCmdPipelineBarrier(
     ctx->commandBuffers[ctx->currentFrame],
@@ -1321,9 +1331,6 @@ void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
     1,
     &barrier
   );
-}
-
-bool sbgl_gfx_EndFrame(sbgl_GfxContext* ctx) {
   VkResult result = ctx->vk.vkEndCommandBuffer(ctx->commandBuffers[ctx->currentFrame]);
   if (result != VK_SUCCESS) {
     ctx->backendResult = result;

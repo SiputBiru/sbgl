@@ -160,7 +160,6 @@ As a "bare-metal" framework in active development, SBgl has several known techni
 
 * **Single Command Stream**: Command recording uses one primary command buffer per context. Secondary command buffers and worker scheduling are not implemented.
 * **Platform status**: The Wayland and Cocoa window-creation implementations match the current HAL. Initial macOS testing covers an M1 Pro with KosmicKrisp; Intel Macs, MoltenVK, and other Apple hardware remain unverified. X11 and Win32 have known source-interface mismatches and require correction and compilation before they can be claimed as supported.
-* **Vulkan validation**: On the tested macOS configuration, the voxel visibility path reports SPIR-V memory-model validation errors, and the voxel compute test reports a presentation image-layout error. A zero process exit code does not establish a validation-clean run.
 * **Resource Limits**: Buffer, shader, and pipeline capacities are configurable at initialization and remain fixed for the context lifetime. Creating a resource scans the active-handle array for a free slot.
 
 ## Rendering Techniques

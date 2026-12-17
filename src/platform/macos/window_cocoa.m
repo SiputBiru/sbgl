@@ -28,6 +28,7 @@
 @end
 
 static void update_drawable_size(sbgl_Window* window);
+static void update_cursor_state(sbgl_Window* window);
 
 @interface SBGLWindowDelegate : NSObject <NSWindowDelegate>
 @property(nonatomic, assign) sbgl_Window* state;
@@ -46,14 +47,19 @@ static void update_drawable_size(sbgl_Window* window);
 - (void)windowDidBecomeKey:(NSNotification*)notification {
   (void)notification;
   self.state->focused = true;
+  update_cursor_state(self.state);
 }
 - (void)windowDidResignKey:(NSNotification*)notification {
   (void)notification;
   self.state->focused = false;
   memset(self.state->input->keysDown, 0, sizeof(self.state->input->keysDown));
+  memset(self.state->input->keysPressed, 0, sizeof(self.state->input->keysPressed));
   memset(self.state->input->mouseDown, 0, sizeof(self.state->input->mouseDown));
-  sbgl_os_SetCursorLocked(self.state, false);
-  sbgl_os_SetCursorVisible(self.state, true);
+  self.state->input->mouseDeltaX = 0;
+  self.state->input->mouseDeltaY = 0;
+  self.state->mouseRemainderX = 0;
+  self.state->mouseRemainderY = 0;
+  update_cursor_state(self.state);
 }
 @end
 
@@ -96,6 +102,7 @@ sbgl_platform_Result sbgl_os_CreateWindow(
     window->input = input;
     window->focused = true;
     window->cursorVisible = true;
+    window->cursorVisibleRequested = true;
 
     NSString* nsTitle = [[NSString alloc] initWithBytes:title
                                                  length:strlen(title)
@@ -113,6 +120,7 @@ sbgl_platform_Result sbgl_os_CreateWindow(
     window->nativeWindow = nativeWindow;
     window->nativeWindow.title = nsTitle;
     window->nativeWindow.releasedWhenClosed = NO;
+    window->nativeWindow.acceptsMouseMovedEvents = YES;
     SBGLMetalView* view = [[SBGLMetalView alloc] initWithFrame:NSMakeRect(0, 0, width, height)];
     window->view = view;
     window->view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
@@ -143,6 +151,8 @@ void sbgl_os_DestroyWindow(sbgl_Window* window) {
   if (!window) return;
   @autoreleasepool {
     NSWindow* nativeWindow = window->nativeWindow;
+    window->focused = false;
+    update_cursor_state(window);
     nativeWindow.delegate = nil;
     [nativeWindow close];
     window->nativeWindow = nil;
@@ -167,21 +177,31 @@ bool sbgl_os_WasWindowResized(sbgl_Window* window) {
   return resized;
 }
 
+static void update_cursor_state(sbgl_Window* window) {
+  bool locked = window->focused && window->cursorLockedRequested;
+  bool visible = !window->focused || window->cursorVisibleRequested;
+  if (window->cursorLocked != locked) {
+    if (CGAssociateMouseAndMouseCursorPosition(!locked) == kCGErrorSuccess) {
+      window->cursorLocked = locked;
+    }
+  }
+  if (window->cursorVisible != visible) {
+    window->cursorVisible = visible;
+    if (visible) [NSCursor unhide];
+    else [NSCursor hide];
+  }
+}
+
 void sbgl_os_SetCursorVisible(sbgl_Window* window, bool visible) {
-  if (!window || window->cursorVisible == visible) return;
-  window->cursorVisible = visible;
-  if (visible) [NSCursor unhide];
-  else [NSCursor hide];
+  if (!window) return;
+  window->cursorVisibleRequested = visible;
+  update_cursor_state(window);
 }
 
 void sbgl_os_SetCursorLocked(sbgl_Window* window, bool locked) {
-  if (!window || window->cursorLocked == locked) return;
-  window->cursorLocked = locked;
-  if (locked) {
-    CGAssociateMouseAndMouseCursorPosition(false);
-  } else {
-    CGAssociateMouseAndMouseCursorPosition(true);
-  }
+  if (!window) return;
+  window->cursorLockedRequested = locked;
+  update_cursor_state(window);
 }
 
 bool sbgl_os_IsWindowFocused(sbgl_Window* window) {
@@ -200,6 +220,7 @@ void sbgl_os_PollEvents(sbgl_Window* window) {
                                          dequeue:YES])) {
       if (event.type == NSEventTypeApplicationDefined) continue;
       if (event.type == NSEventTypeKeyDown || event.type == NSEventTypeKeyUp ||
+          event.type == NSEventTypeFlagsChanged ||
           event.type == NSEventTypeLeftMouseDown || event.type == NSEventTypeLeftMouseUp ||
           event.type == NSEventTypeRightMouseDown || event.type == NSEventTypeRightMouseUp ||
           event.type == NSEventTypeOtherMouseDown || event.type == NSEventTypeOtherMouseUp ||

@@ -17,10 +17,12 @@ struct sbgl_Window {
   bool focused;
   bool cursorVisible;
   bool cursorLocked;
+  bool cursorVisibleRequested;
+  bool cursorLockedRequested;
   int width;
   int height;
-  int lastMouseX;
-  int lastMouseY;
+  double mouseRemainderX;
+  double mouseRemainderY;
 };
 
 SBGL_Scancode sbgl_macos_scancode(unsigned short keyCode);

@@ -121,7 +121,7 @@ SBgl is a bare-metal graphics framework in C99. This roadmap outlines the develo
 
 - Exposed-face and optional greedy chunk meshes with cross-chunk boundary handling
 - Budgeted generation and mesh scheduling for the 3D voxel example
-- macOS Platform Layer (Cocoa) and an Apple Vulkan surface path based on `VK_EXT_metal_surface`
+- macOS platform validation beyond the M1 Pro and KosmicKrisp configuration
 - Android/NDK Platform support
 - WebAssembly (Wasm) backend via WebGPU
 - Audio HAL and Backend

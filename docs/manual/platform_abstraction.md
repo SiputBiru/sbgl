@@ -21,14 +21,14 @@ sbgl_platform_Result sbgl_os_CreateWindow(
 
 ## Current platform source status
 
-| Platform path | Source present | Current status from source inspection |
+| Platform path | Source present | Current status |
 | :--- | :--- | :--- |
 | Linux Wayland | Yes | Window creation uses the current result-plus-output interface. Build and runtime behavior still depend on local Wayland and Vulkan dependencies. |
 | Linux X11 | Yes | Window creation retains an older signature that conflicts with the current HAL declaration. Not a verified build target until reconciled and compiled. |
 | Windows Win32 | Yes | Window creation retains an older signature that conflicts with the current HAL declaration. The input mapper also references `SBGL_SCANCODE_SCROLLLOCK`, which is absent from the public scancode enum. Not a verified build target until corrected and compiled. |
-| macOS | No | No Cocoa window implementation or Apple Vulkan surface integration is present in the current CMake and backend paths. A macOS build requires a Cocoa platform layer and a Vulkan surface path based on `VK_EXT_metal_surface`. |
+| macOS | Yes | Cocoa and `VK_EXT_metal_surface` paths are present. Window, triangle, input examples, and GPU tests have been exercised on an Apple M1 Pro with KosmicKrisp. Other configurations remain unverified. |
 
-These entries describe source inspection, not results from building or running each operating system. CMake selects Wayland by default on non-Apple Unix systems and selects X11 when `SBGL_USE_WAYLAND=OFF`; the presence of a selection option does not establish that the selected source compiles.
+The Linux and Windows entries describe source inspection rather than runtime verification. CMake selects Wayland by default on non-Apple Unix systems and selects X11 when `SBGL_USE_WAYLAND=OFF`; the presence of a selection option does not establish that the selected source compiles.
 
 ## Window lifecycle
 
@@ -38,11 +38,13 @@ The platform implementation translates native key and pointer events into `sbgl_
 
 ## Native surface integration
 
-The Vulkan backend currently creates surfaces for Wayland, Xlib, or Win32 according to compile-time platform selection. No Apple surface branch is defined. macOS support therefore needs both a native window implementation and corresponding Vulkan instance-extension and surface-creation handling.
+The Vulkan backend creates surfaces for Wayland, Xlib, Win32, or macOS according to compile-time platform selection.
 
 On Apple platforms the visible surface is created from a `CAMetalLayer` through the `VK_EXT_metal_surface` extension. The platform layer returns the layer as the native window handle, the backend requests that instance extension at instance creation, and surface creation passes the layer to `vkCreateMetalSurfaceEXT`. The `VK_MVK_macos_surface` extension is marked obsolete and is not used.
 
-Two Vulkan implementations are available for that surface path. MoltenVK provides portability support across Apple Silicon, macOS, and iOS. KosmicKrisp provides a conformant Vulkan 1.4 implementation built on Metal for Apple Silicon running macOS 26 or later, and is included in the Vulkan SDK for macOS. The two expose different instance extension sets, so extension availability is queried at runtime rather than assumed, and unsupported devices are rejected during selection.
+KosmicKrisp provides a conformant Vulkan 1.4 implementation built on Metal for Apple Silicon running macOS 26 or later, and is included in the Vulkan SDK for macOS. The backend currently requests a fixed set of Vulkan features and does not select devices based on a complete capability check. MoltenVK is not verified; its portability-enumeration and device-extension requirements are not implemented by the renderer.
+
+The Cocoa layer reports drawable dimensions in pixels and returns zero dimensions while minimized. Swapchain recreation is deferred until a drawable is available. Application loops must still call `sbgl_EndDrawing` after a skipped or failed frame. Cocoa window operations must run on the main thread.
 
 ## References
 

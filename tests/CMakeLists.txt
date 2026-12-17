@@ -113,6 +113,10 @@ add_test(NAME voxel_compute_test COMMAND voxel_compute_test)
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
 
+set_tests_properties(compute_test voxel_compute_test voxel_visibility_test
+    PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
+               FAIL_REGULAR_EXPRESSION "Validation Error")
+
 if(APPLE AND NOT SBGL_BUILD_STANDALONE)
     add_engine_test(macos_window_smoke macos_window_smoke.c)
     add_engine_test(macos_window_resize_test macos_window_resize_test.m)
@@ -121,4 +125,12 @@ if(APPLE AND NOT SBGL_BUILD_STANDALONE)
     target_link_libraries(macos_input_test PRIVATE ${PLATFORM_LIBS})
     add_engine_test(macos_swapchain_lifecycle_test macos_swapchain_lifecycle_test.m)
     target_link_libraries(macos_swapchain_lifecycle_test PRIVATE ${PLATFORM_LIBS})
+
+    foreach(test_name macos_window_smoke macos_window_resize_test macos_input_test macos_swapchain_lifecycle_test)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+        set_tests_properties(${test_name} PROPERTIES LABELS "macos;gui" TIMEOUT 60 RUN_SERIAL TRUE)
+    endforeach()
+    set_property(TEST macos_window_smoke macos_swapchain_lifecycle_test APPEND PROPERTY LABELS gpu)
+    set_tests_properties(macos_window_smoke macos_swapchain_lifecycle_test
+        PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error")
 endif()

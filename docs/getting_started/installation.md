@@ -188,7 +188,9 @@ ctest --test-dir build -LE gui --output-on-failure
 
 The `gpu` label selects the existing GPU tests as well as the macOS window smoke and swapchain lifecycle tests. The macOS-specific tests are currently added only when `SBGL_BUILD_STANDALONE` is disabled.
 
-On the tested SDK and driver, `voxel_visibility_test` reports SPIR-V memory-model validation errors, and `voxel_compute_test` reports a presentation image-layout validation error. GPU tests fail when their output contains `Validation Error`, even if the test process returns success. A verbose run can be used to inspect the diagnostics:
+CTest runs the macOS GUI tests with Cocoa's Accessory activation policy, which allows windows without adding app icons to the Dock. For direct test runs, set `SBGL_COCOA_ACCESSORY=1` in the command environment.
+
+GPU tests fail when their output contains `Validation Error`, even if the test process returns success. A verbose run can be used to inspect the diagnostics:
 
 ```bash
 ctest --test-dir build -L gpu --verbose

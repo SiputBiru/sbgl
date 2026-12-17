@@ -2,6 +2,7 @@
 #include "platform/macos/macos_internal.h"
 #include <IOKit/hidsystem/IOLLEvent.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define CHECK(condition) do { \
@@ -44,6 +45,10 @@ int main(void) {
       return 1;
     }
 
+    const char* accessory = getenv("SBGL_COCOA_ACCESSORY");
+    if (accessory && strcmp(accessory, "1") == 0) {
+      CHECK(NSRunningApplication.currentApplication.activationPolicy == NSApplicationActivationPolicyAccessory);
+    }
     CHECK(window->nativeWindow.acceptsMouseMovedEvents);
     SBGLTestEvent* event = [[SBGLTestEvent alloc] init];
     event.target = window->nativeWindow;

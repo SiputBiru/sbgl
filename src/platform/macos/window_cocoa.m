@@ -3,6 +3,7 @@
 #include <mach/mach_time.h>
 #import <Metal/Metal.h>
 #import <objc/runtime.h>
+#include <stdlib.h>
 #include <string.h>
 
 @implementation SBGLMetalView
@@ -106,7 +107,10 @@ sbgl_platform_Result sbgl_os_CreateWindow(
 
   @autoreleasepool {
     [NSApplication sharedApplication];
-    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    const char* accessory = getenv("SBGL_COCOA_ACCESSORY");
+    [NSApp setActivationPolicy:accessory && strcmp(accessory, "1") == 0
+      ? NSApplicationActivationPolicyAccessory
+      : NSApplicationActivationPolicyRegular];
 
     sbgl_Window* window = SBL_ARENA_PUSH_STRUCT_ZERO(arena, sbgl_Window);
     if (!window) return SBGL_PLATFORM_ERROR_INIT_FAILED;

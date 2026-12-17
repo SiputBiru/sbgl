@@ -116,6 +116,10 @@ add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
 set_tests_properties(compute_test voxel_compute_test voxel_visibility_test
     PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
                FAIL_REGULAR_EXPRESSION "Validation Error")
+if(APPLE)
+    set_property(TEST compute_test voxel_compute_test voxel_visibility_test
+        APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+endif()
 
 if(APPLE AND NOT SBGL_BUILD_STANDALONE)
     add_engine_test(macos_window_smoke macos_window_smoke.c)
@@ -129,6 +133,7 @@ if(APPLE AND NOT SBGL_BUILD_STANDALONE)
     foreach(test_name macos_window_smoke macos_window_resize_test macos_input_test macos_swapchain_lifecycle_test)
         add_test(NAME ${test_name} COMMAND ${test_name})
         set_tests_properties(${test_name} PROPERTIES LABELS "macos;gui" TIMEOUT 60 RUN_SERIAL TRUE)
+        set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
     endforeach()
     set_property(TEST macos_window_smoke macos_swapchain_lifecycle_test APPEND PROPERTY LABELS gpu)
     set_tests_properties(macos_window_smoke macos_swapchain_lifecycle_test

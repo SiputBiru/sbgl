@@ -473,8 +473,7 @@ sbgl_CreateBuffer(sbgl_Context* ctx, sbgl_BufferUsage usage, size_t size, const 
 	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
 	sbgl_Buffer res = sbgl_gfx_CreateBuffer(inner->gfx, usage, size, data);
 
-	ctx->result =
-		(res != SBGL_INVALID_HANDLE) ? SBGL_SUCCESS : SBGL_ERROR_GRAPHICS_FAILED;
+	ctx->result = sbgl_gfx_GetLastBufferResult(inner->gfx);
 	return res;
 }
 

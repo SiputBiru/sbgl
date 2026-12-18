@@ -68,6 +68,7 @@ void sbgl_os_SetCursorLocked(sbgl_Window* window, bool locked) {
 static sbgl_GfxFrameResult mockFrameResult = SBGL_GFX_FRAME_READY;
 static int mockRecordedCommands;
 static int mockFrameEnds;
+static sbgl_Result mockBufferResult = SBGL_SUCCESS;
 
 void* sbgl_gfx_MapBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer) {
     (void)ctx; (void)buffer;
@@ -145,9 +146,14 @@ int32_t sbgl_gfx_GetLastVkResult(sbgl_GfxContext* ctx) {
     return 0;
 }
 
+sbgl_Result sbgl_gfx_GetLastBufferResult(sbgl_GfxContext* ctx) {
+    (void)ctx;
+    return mockBufferResult;
+}
+
 sbgl_Buffer sbgl_gfx_CreateBuffer(sbgl_GfxContext* ctx, sbgl_BufferUsage usage, size_t size, const void* data) {
     (void)ctx; (void)usage; (void)size; (void)data;
-    return (sbgl_Buffer)1;
+    return mockBufferResult == SBGL_SUCCESS ? (sbgl_Buffer)1 : SBGL_INVALID_HANDLE;
 }
 
 void sbgl_gfx_DestroyBuffer(sbgl_GfxContext* ctx, sbgl_Buffer buffer) {
@@ -335,5 +341,15 @@ static void test_unavailable_frame(void) {
 int main(void) {
     test_flags_refactor();
     test_unavailable_frame();
+
+    sbgl_InitResult init = sbgl_Init(800, 600, "Buffer status test");
+    TEST_CHECK(init.error == SBGL_SUCCESS);
+    mockBufferResult = SBGL_ERROR_OUT_OF_MEMORY;
+    TEST_CHECK(sbgl_CreateBuffer(init.ctx, SBGL_BUFFER_USAGE_VERTEX, 1, NULL) == SBGL_INVALID_HANDLE);
+    TEST_CHECK(sbgl_GetResult(init.ctx) == SBGL_ERROR_OUT_OF_MEMORY);
+    mockBufferResult = SBGL_SUCCESS;
+    TEST_CHECK(sbgl_CreateBuffer(init.ctx, SBGL_BUFFER_USAGE_VERTEX, 1, NULL) != SBGL_INVALID_HANDLE);
+    TEST_CHECK(sbgl_GetResult(init.ctx) == SBGL_SUCCESS);
+    sbgl_Shutdown(init.ctx);
     return 0;
 }

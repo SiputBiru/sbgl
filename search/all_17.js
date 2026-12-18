@@ -55,5 +55,6 @@ var searchData=
   ['rotate_5flogs_52',['rotate_logs',['../sbgl__log_8c.html#a9249823bd3120016c23778b634d8c818',1,'sbgl_log.c']]],
   ['rotation_20with_20quaternions_53',['Rotation with Quaternions',['../md_docs_2manual_2math__library.html#rotation-with-quaternions',1,'']]],
   ['roughness_54',['roughness',['../structsbgl__Material.html#a49e269806413183b65928db9a5cd46ab',1,'sbgl_Material']]],
-  ['running_20an_20example_55',['Running an Example',['../md_docs_2examples_2index.html#running-an-example',1,'']]]
+  ['running_20an_20example_55',['Running an Example',['../md_docs_2examples_2index.html#running-an-example',1,'']]],
+  ['running_20headless_20tests_56',['Running headless tests',['../md_docs_2getting__started_2installation.html#running-headless-tests',1,'']]]
 ];

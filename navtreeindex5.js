@@ -1,5 +1,6 @@
 var NAVTREEINDEX5 =
 {
+"structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b":[19,0,9,27],
 "structsbgl__GfxContext.html#ac5c545ca8bac769895ae56691bb3d031":[19,0,9,8],
 "structsbgl__GfxContext.html#ac892e9048d9828d2fe5c9d0bde8d2686":[19,0,9,10],
 "structsbgl__GfxContext.html#acb292fd1a972d7755d1b4dcdde609357":[19,0,9,17],
@@ -248,6 +249,5 @@ var NAVTREEINDEX5 =
 "voxel__main_8c.html":[20,0,1,4,2],
 "voxel__main_8c.html#a1783cf62199e1e30d42d78836ce5d0b1":[20,0,1,4,2,10],
 "voxel__main_8c.html#a1833d3b92f7fd096e5e9268c3398c138":[20,0,1,4,2,7],
-"voxel__main_8c.html#a1d5d5bdd012066eb5b58c1648b8ec147":[20,0,1,4,2,6],
-"voxel__main_8c.html#a227cead4fcc615ed2159f113b32b2ba9":[20,0,1,4,2,3]
+"voxel__main_8c.html#a1d5d5bdd012066eb5b58c1648b8ec147":[20,0,1,4,2,6]
 };

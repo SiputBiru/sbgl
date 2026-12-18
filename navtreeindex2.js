@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates":[13,8,0],
 "md_docs_2manual_2rendering__pipeline.html#embedded-loading":[13,1,1],
 "md_docs_2manual_2rendering__pipeline.html#executing-the-queue":[13,6,2],
 "md_docs_2manual_2rendering__pipeline.html#explicit-pipeline-state-objects-pso":[13,0,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "sbgl__backend__vulkan_8c.html#a746a6a288bfd8cdb92f86ad1c113fbb7":[20,0,3,0,0,10],
 "sbgl__backend__vulkan_8c.html#a76fe29f00656b11d023893f6c8356714":[20,0,3,0,0,61],
 "sbgl__backend__vulkan_8c.html#a7a09d9e57825a7bead65f93c1ad5b281":[20,0,3,0,0,42],
-"sbgl__backend__vulkan_8c.html#a848c58bd9048758ea6af96d4631ff537":[20,0,3,0,0,64],
-"sbgl__backend__vulkan_8c.html#a8bc4db21d74558d5ff7e14e49856ae8f":[20,0,3,0,0,18]
+"sbgl__backend__vulkan_8c.html#a848c58bd9048758ea6af96d4631ff537":[20,0,3,0,0,64]
 };

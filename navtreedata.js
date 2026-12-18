@@ -114,6 +114,7 @@ var NAVTREE =
     [ "Installation Guide", "md_docs_2getting__started_2installation.html", [
       [ "Prerequisites", "md_docs_2getting__started_2installation.html#prerequisites", null ],
       [ "Configuration Flags", "md_docs_2getting__started_2installation.html#configuration-flags", null ],
+      [ "Running headless tests", "md_docs_2getting__started_2installation.html#running-headless-tests", null ],
       [ "Dependency Management", "md_docs_2getting__started_2installation.html#dependency-management", null ],
       [ "Installing on Linux (Wayland or X11)", "md_docs_2getting__started_2installation.html#installing-on-linux-wayland-or-x11", [
         [ "System Dependencies", "md_docs_2getting__started_2installation.html#system-dependencies", null ],
@@ -427,11 +428,11 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "input_8c.html",
-"md_docs_2manual_2rendering__pipeline.html#embedded-loading",
-"sbgl__backend__vulkan_8c.html#a8ea1afdbe1cb6728a68673b85fcc1338",
-"sbgl__types_8h.html#a30a0f4dacc82b73e5f9693dfe716f95a",
-"structsbgl__GfxContext.html#ac5c545ca8bac769895ae56691bb3d031",
-"voxel__main_8c.html#a337fcbf862cb95d02e717c47a74cd869"
+"md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates",
+"sbgl__backend__vulkan_8c.html#a8bc4db21d74558d5ff7e14e49856ae8f",
+"sbgl__types_8h.html#a3084074e63c07082237aaecd5df73df6",
+"structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b",
+"voxel__main_8c.html#a227cead4fcc615ed2159f113b32b2ba9"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

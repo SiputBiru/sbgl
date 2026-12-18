@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <assert.h>
+#include "test_check.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <time.h>
@@ -22,16 +22,16 @@ static void test_radix_sort_basic(void) {
 	sbgl_radix_sort(keys, values, count, temp_keys, temp_values);
 
 	for (uint32_t i = 0; i < count - 1; ++i) {
-		assert(keys[i] <= keys[i + 1]);
+		TEST_CHECK(keys[i] <= keys[i + 1]);
 	}
     
     // Verify values are still associated
     for (uint32_t i = 0; i < count; ++i) {
-        if (keys[i] == 10) assert(values[i] == 1);
-        if (keys[i] == 20) assert(values[i] == 3);
-        if (keys[i] == 30) assert(values[i] == 4);
-        if (keys[i] == 40) assert(values[i] == 2);
-        if (keys[i] == 50) assert(values[i] == 0);
+        if (keys[i] == 10) TEST_CHECK(values[i] == 1);
+        if (keys[i] == 20) TEST_CHECK(values[i] == 3);
+        if (keys[i] == 30) TEST_CHECK(values[i] == 4);
+        if (keys[i] == 40) TEST_CHECK(values[i] == 2);
+        if (keys[i] == 50) TEST_CHECK(values[i] == 0);
     }
     printf("Passed.\n");
 }
@@ -47,19 +47,19 @@ static void test_radix_sort_duplicates(void) {
 	sbgl_radix_sort(keys, values, count, temp_keys, temp_values);
 
 	for (uint32_t i = 0; i < count - 1; ++i) {
-		assert(keys[i] <= keys[i + 1]);
+		TEST_CHECK(keys[i] <= keys[i + 1]);
 	}
     
     // Stable sort check: for key 10, values should be 0, 2, 5 in that order
-    assert(keys[0] == 10 && values[0] == 0);
-    assert(keys[1] == 10 && values[1] == 2);
-    assert(keys[2] == 10 && values[2] == 5);
+    TEST_CHECK(keys[0] == 10 && values[0] == 0);
+    TEST_CHECK(keys[1] == 10 && values[1] == 2);
+    TEST_CHECK(keys[2] == 10 && values[2] == 5);
     
     // for key 20, values should be 1, 4
-    assert(keys[3] == 20 && values[3] == 1);
-    assert(keys[4] == 20 && values[4] == 4);
+    TEST_CHECK(keys[3] == 20 && values[3] == 1);
+    TEST_CHECK(keys[4] == 20 && values[4] == 4);
     
-    assert(keys[5] == 30 && values[5] == 3);
+    TEST_CHECK(keys[5] == 30 && values[5] == 3);
     printf("Passed (Stable).\n");
 }
 
@@ -79,8 +79,8 @@ static void test_radix_sort_reverse(void) {
 	sbgl_radix_sort(keys, values, count, tk, tv);
 
 	for (uint32_t i = 0; i < count - 1; ++i) {
-		assert(keys[i] <= keys[i + 1]);
-		assert(keys[i] == (sbgl_SortKey)(i + 1));
+		TEST_CHECK(keys[i] <= keys[i + 1]);
+		TEST_CHECK(keys[i] == (sbgl_SortKey)(i + 1));
 	}
 
 	free(keys);
@@ -109,7 +109,7 @@ static void test_radix_sort_large(void) {
 	double end = get_time_ms();
 
 	for (uint32_t i = 0; i < count - 1; ++i) {
-		assert(keys[i] <= keys[i + 1]);
+		TEST_CHECK(keys[i] <= keys[i + 1]);
 	}
 
 	free(keys);

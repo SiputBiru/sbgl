@@ -2,7 +2,7 @@
 #include <sbgl_camera.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <assert.h>
+#include "test_check.h"
 #include <math.h>
 #include "sbl_arena.h"
 #include "voxel_cull.h"
@@ -100,7 +100,7 @@ static void test_voxel_visibility(void) {
 
   sbgl_IndirectCommand* commands = (sbgl_IndirectCommand*)sbgl_MapBuffer(ctx, commandBuffer);
   printf("Command 0 instance count: %u\n", commands[0].instanceCount);
-  assert(commands[0].instanceCount == 100);
+  TEST_CHECK(commands[0].instanceCount == 100);
   sbgl_UnmapBuffer(ctx, commandBuffer);
 
   // --- Test Case 2: Looking away from the chunk ---
@@ -123,7 +123,7 @@ static void test_voxel_visibility(void) {
 
   commands = (sbgl_IndirectCommand*)sbgl_MapBuffer(ctx, commandBuffer);
   printf("Command 0 instance count: %u\n", commands[0].instanceCount);
-  assert(commands[0].instanceCount == 0);
+  TEST_CHECK(commands[0].instanceCount == 0);
   sbgl_UnmapBuffer(ctx, commandBuffer);
 
   printf("Voxel visibility verification successful.\n");

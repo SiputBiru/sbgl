@@ -70,22 +70,7 @@ add_internal_test(voxel_bitmask_test voxel_bitmask_test.c)
 add_internal_test(input_test input_test.c)
 add_internal_test(gpu_memory_test gpu_memory_test.c)
 
-if(SBGL_BUILD_STANDALONE)
-    add_executable(voxel_pool_test voxel_pool_test.c ${SBGL_SOURCES})
-    target_link_libraries(voxel_pool_test PRIVATE ${PLATFORM_LIBS} m volk)
-    target_compile_definitions(voxel_pool_test PRIVATE ${SBGL_PLATFORM_DEFINITIONS})
-else()
-    add_executable(voxel_pool_test voxel_pool_test.c)
-    target_link_libraries(voxel_pool_test PRIVATE sbgl m)
-endif()
-target_include_directories(voxel_pool_test PRIVATE 
-    ${CMAKE_SOURCE_DIR}/include 
-    ${CMAKE_SOURCE_DIR}/src
-    ${CMAKE_SOURCE_DIR}/src/core
-    ${CMAKE_SOURCE_DIR}/src/voxel
-    ${CMAKE_SOURCE_DIR}/examples
-    ${PROJECT_BINARY_DIR}
-)
+add_engine_test(voxel_pool_test voxel_pool_test.c)
 add_test(NAME voxel_pool_test COMMAND voxel_pool_test)
 
 # Engine tests (require core modules)
@@ -103,6 +88,14 @@ add_test(NAME heightmap_test COMMAND heightmap_test)
 
 add_engine_test(voxel_logic_test voxel_logic_test.c)
 add_test(NAME voxel_logic_test COMMAND voxel_logic_test)
+
+set_tests_properties(
+  math_test arena_test checkerboard_logic_test voxel_bitmask_test input_test
+  gpu_memory_test voxel_pool_test batcher_test packet_packing_test sort_test
+  heightmap_test voxel_logic_test
+  PROPERTIES LABELS cpu
+)
+set_tests_properties(core_flags_test PROPERTIES LABELS mocked-core)
 
 add_engine_test(compute_test compute_test.c)
 add_test(NAME compute_test COMMAND compute_test)

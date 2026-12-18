@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "test_check.h"
 #include <stdio.h>
 #include <time.h>
 
@@ -38,28 +38,28 @@ static void test_bake_commands(void) {
 	// The system should identify 4 distinct command groups based on state changes.
 	if (count != 4) {
 		printf("Bake commands failed: expected 4 groups, got %u\n", count);
-		assert(0);
+		TEST_CHECK(0);
 	}
 
 	// Group 1 verification (2 instances, mesh 1 -> 36 indices)
-	assert(commands[0].instanceCount == 2);
-	assert(commands[0].indexCount == 36);
-	assert(commands[0].firstInstance == 0);
+	TEST_CHECK(commands[0].instanceCount == 2);
+	TEST_CHECK(commands[0].indexCount == 36);
+	TEST_CHECK(commands[0].firstInstance == 0);
 
 	// Group 2 verification (1 instance, mesh 2 -> 18 indices)
-	assert(commands[1].instanceCount == 1);
-	assert(commands[1].indexCount == 18);
-	assert(commands[1].firstInstance == 2);
+	TEST_CHECK(commands[1].instanceCount == 1);
+	TEST_CHECK(commands[1].indexCount == 18);
+	TEST_CHECK(commands[1].firstInstance == 2);
 
 	// Group 3 verification (1 instance, mesh 2, new material)
-	assert(commands[2].instanceCount == 1);
-	assert(commands[2].indexCount == 18);
-	assert(commands[2].firstInstance == 3);
+	TEST_CHECK(commands[2].instanceCount == 1);
+	TEST_CHECK(commands[2].indexCount == 18);
+	TEST_CHECK(commands[2].firstInstance == 3);
 
 	// Group 4 verification (1 instance, mesh 2, new sort key)
-	assert(commands[3].instanceCount == 1);
-	assert(commands[3].indexCount == 18);
-	assert(commands[3].firstInstance == 4);
+	TEST_CHECK(commands[3].instanceCount == 1);
+	TEST_CHECK(commands[3].indexCount == 18);
+	TEST_CHECK(commands[3].firstInstance == 4);
 
 	printf("PASS: test_bake_commands (Correctness)\n");
 

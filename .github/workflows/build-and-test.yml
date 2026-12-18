@@ -1,0 +1,64 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    name: ${{ matrix.platform.name }} / ${{ matrix.config }}
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [Debug, Release]
+        platform:
+          - name: Linux x64 (Wayland)
+            runner: ubuntu-24.04
+          - name: macOS arm64
+            runner: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config libwayland-dev wayland-protocols libwayland-bin glslc xxd
+
+      - name: Install macOS build tools
+        if: runner.os == 'macOS'
+        run: brew install ninja shaderc
+
+      - name: Fetch Vulkan headers
+        run: |
+          git clone --depth 1 --branch vulkan-sdk-1.4.350.0 \
+            https://github.com/KhronosGroup/Vulkan-Headers.git "$RUNNER_TEMP/vulkan-headers"
+          git -C "$RUNNER_TEMP/vulkan-headers" rev-parse HEAD
+
+      - name: Configure
+        run: |
+          uname -m
+          cmake --version
+          ninja --version
+          glslc --version
+          xxd -v
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.config }} \
+            -DSBGL_BUILD_EXAMPLES=ON -DSBGL_BUILD_TESTS=ON \
+            -DSBGL_BUILD_STANDALONE=OFF -DSBGL_USE_WAYLAND=ON \
+            -DVULKAN_HEADERS_INSTALL_DIR="$RUNNER_TEMP/vulkan-headers"
+          git -C build/_deps/volk-src rev-parse HEAD
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Run headless tests
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY
+          ctest --test-dir build -L '^(cpu|mocked-core)$' --no-tests=error --timeout 60 --output-on-failure

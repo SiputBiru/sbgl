@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <assert.h>
+#include "test_check.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -103,32 +103,32 @@ static void test_managed_heap_basic(void) {
 
   /* Test basic allocation. */
   uint32_t off1 = managed_heap_alloc(&ctx, 1024);
-  assert(off1 == 0);
-  assert(ctx.managedHeap.ranges[0].size == 1024);
-  assert(ctx.managedHeap.ranges[0].handle_index == 1);
-  assert(ctx.managedHeap.rangeCount == 2);
-  assert(ctx.managedHeap.ranges[1].offset == 1024);
-  assert(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
+  TEST_CHECK(off1 == 0);
+  TEST_CHECK(ctx.managedHeap.ranges[0].size == 1024);
+  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 1);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 2);
+  TEST_CHECK(ctx.managedHeap.ranges[1].offset == 1024);
+  TEST_CHECK(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
 
   /* Test second allocation. */
   uint32_t off2 = managed_heap_alloc(&ctx, 2048);
-  assert(off2 == 1024);
-  assert(ctx.managedHeap.ranges[1].size == 2048);
-  assert(ctx.managedHeap.rangeCount == 3);
+  TEST_CHECK(off2 == 1024);
+  TEST_CHECK(ctx.managedHeap.ranges[1].size == 2048);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 3);
 
   /* Test freeing and merging (next). */
   managed_heap_free(&ctx, off2);
-  assert(ctx.managedHeap.rangeCount == 2);
-  assert(ctx.managedHeap.ranges[1].offset == 1024);
-  assert(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
-  assert(ctx.managedHeap.ranges[1].handle_index == 0);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 2);
+  TEST_CHECK(ctx.managedHeap.ranges[1].offset == 1024);
+  TEST_CHECK(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
+  TEST_CHECK(ctx.managedHeap.ranges[1].handle_index == 0);
 
   /* Test freeing and merging (previous). */
   managed_heap_free(&ctx, off1);
-  assert(ctx.managedHeap.rangeCount == 1);
-  assert(ctx.managedHeap.ranges[0].offset == 0);
-  assert(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
-  assert(ctx.managedHeap.ranges[0].handle_index == 0);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 1);
+  TEST_CHECK(ctx.managedHeap.ranges[0].offset == 0);
+  TEST_CHECK(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
+  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 0);
 
   printf("Managed Heap Basic Test: PASSED\n");
 }
@@ -145,19 +145,19 @@ static void test_managed_heap_fragmentation(void) {
 
   /* Free middle block. */
   managed_heap_free(&ctx, b);
-  assert(ctx.managedHeap.rangeCount == 4);
-  assert(ctx.managedHeap.ranges[1].handle_index == 0);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 4);
+  TEST_CHECK(ctx.managedHeap.ranges[1].handle_index == 0);
 
   /* Free first block (should merge with middle). */
   managed_heap_free(&ctx, a);
-  assert(ctx.managedHeap.rangeCount == 3);
-  assert(ctx.managedHeap.ranges[0].size == 2048);
-  assert(ctx.managedHeap.ranges[0].handle_index == 0);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 3);
+  TEST_CHECK(ctx.managedHeap.ranges[0].size == 2048);
+  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 0);
 
   /* Free last block (should merge all into one). */
   managed_heap_free(&ctx, c);
-  assert(ctx.managedHeap.rangeCount == 1);
-  assert(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 1);
+  TEST_CHECK(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
 
   printf("Managed Heap Fragmentation Test: PASSED\n");
 }

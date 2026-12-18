@@ -1,7 +1,7 @@
 #include "sbgl.h"
 #include "sbgl_math.h"
 #include <stdio.h>
-#include <assert.h>
+#include "test_check.h"
 #include <math.h>
 
 // Mocking the shader logic in C
@@ -15,16 +15,16 @@ int main(void) {
     const int WORLD_SIZE = 2048;
 
     // Test 1: Positive coordinates
-    assert(get_hX(0, WORLD_SIZE) == 0);
-    assert(get_hX(10, WORLD_SIZE) == 10);
-    assert(get_hX(2047, WORLD_SIZE) == 2047);
-    assert(get_hX(2048, WORLD_SIZE) == 0);
-    assert(get_hX(2049, WORLD_SIZE) == 1);
+    TEST_CHECK(get_hX(0, WORLD_SIZE) == 0);
+    TEST_CHECK(get_hX(10, WORLD_SIZE) == 10);
+    TEST_CHECK(get_hX(2047, WORLD_SIZE) == 2047);
+    TEST_CHECK(get_hX(2048, WORLD_SIZE) == 0);
+    TEST_CHECK(get_hX(2049, WORLD_SIZE) == 1);
 
     // Test 2: Negative coordinates (The "cliff" zone)
-    assert(get_hX(-1, WORLD_SIZE) == 2047);
-    assert(get_hX(-2048, WORLD_SIZE) == 0);
-    assert(get_hX(-2049, WORLD_SIZE) == 2047);
+    TEST_CHECK(get_hX(-1, WORLD_SIZE) == 2047);
+    TEST_CHECK(get_hX(-2048, WORLD_SIZE) == 0);
+    TEST_CHECK(get_hX(-2049, WORLD_SIZE) == 2047);
     
     printf("Coordinate Wrapping Logic: PASSED\n");
 
@@ -47,7 +47,7 @@ int main(void) {
     int idx_c1_first = get_hX(world_c1_first, WORLD_SIZE);
     
     printf("Transition: %d -> %d\n", idx_c0_last, idx_c1_first);
-    assert(idx_c1_first == (idx_c0_last + 1) % WORLD_SIZE);
+    TEST_CHECK(idx_c1_first == (idx_c0_last + 1) % WORLD_SIZE);
 
     printf("Chunk Transition Logic: PASSED\n");
 

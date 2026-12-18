@@ -172,7 +172,7 @@ if(NOT SBGL_DOCS_ONLY)
   FetchContent_Declare(
         volk
         GIT_REPOSITORY https://github.com/zeux/volk.git
-        GIT_TAG vulkan-sdk-1.4.350
+        GIT_TAG 3ca312a4f38baa63d8006b6905abbeeb89c8087d # vulkan-sdk-1.4.350.0
     )
   FetchContent_MakeAvailable(volk)
 
@@ -259,6 +259,7 @@ if(NOT SBGL_DOCS_ONLY)
   endfunction()
 
   # available to the rendering system.
+  set(SBGL_SHADER_EMBED_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shader.cmake")
   function(sbgl_convert_spv_to_header INPUT_SPV OUTPUT_HEADER)
     if(NOT XXD_EXE)
       message(FATAL_ERROR "The data embedding utility (xxd) was not found during tool discovery.")
@@ -270,8 +271,10 @@ if(NOT SBGL_DOCS_ONLY)
     add_custom_command(
             OUTPUT ${OUTPUT_HEADER}
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${INPUT_SPV} ${OUTPUT_DIR}/${INPUT_NAME}
-            COMMAND ${XXD_EXE} -i ${INPUT_NAME} > ${OUTPUT_HEADER}
-            DEPENDS ${INPUT_SPV}
+            COMMAND ${CMAKE_COMMAND}
+                "-DXXD=${XXD_EXE}" "-DINPUT_NAME=${INPUT_NAME}" "-DOUTPUT_HEADER=${OUTPUT_HEADER}"
+                -P "${SBGL_SHADER_EMBED_SCRIPT}"
+            DEPENDS ${INPUT_SPV} "${SBGL_SHADER_EMBED_SCRIPT}"
             WORKING_DIRECTORY ${OUTPUT_DIR}
             COMMENT "Converting ${INPUT_SPV} to C header ${OUTPUT_HEADER}"
             VERBATIM

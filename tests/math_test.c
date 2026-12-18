@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <assert.h>
+#include "test_check.h"
 #include <math.h>
 #include "../include/sbgl_math.h"
 #include "../include/sbgl_camera.h"
@@ -9,7 +9,7 @@ static void test_inv_sqrt(void) {
     float expected = 0.5f;
     float result = sbgl_InvSqrt(val);
     printf("InvSqrt(4.0): Expected %f, Got %f\n", expected, result);
-    assert(fabsf(result - expected) < 0.001f);
+    TEST_CHECK(fabsf(result - expected) < 0.001f);
 }
 
 static void test_vec3(void) {
@@ -19,18 +19,18 @@ static void test_vec3(void) {
     // Dot product
     float dot = sbgl_Vec3Dot(a, b);
     printf("Vec3 Dot: Expected 0.0, Got %f\n", dot);
-    assert(dot == 0.0f);
+    TEST_CHECK(dot == 0.0f);
 
     // Cross product
     sbgl_Vec3 cross = sbgl_Vec3Cross(a, b);
     printf("Vec3 Cross: Got {%f, %f, %f}\n", cross.x, cross.y, cross.z);
-    assert(cross.x == 0.0f && cross.y == 0.0f && cross.z == 1.0f);
+    TEST_CHECK(cross.x == 0.0f && cross.y == 0.0f && cross.z == 1.0f);
 
     // Normalize
     sbgl_Vec3 c = {{ 5.0f, 0.0f, 0.0f, 0 }};
     sbgl_Vec3 norm = sbgl_Vec3Normalize(c);
     printf("Vec3 Normalize: Got {%f, %f, %f}\n", norm.x, norm.y, norm.z);
-    assert(fabsf(norm.x - 1.0f) < 0.001f);
+    TEST_CHECK(fabsf(norm.x - 1.0f) < 0.001f);
 }
 
 static void test_mat4(void) {
@@ -40,7 +40,7 @@ static void test_mat4(void) {
             float expected = (i == j) ? 1.0f : 0.0f;
             if (identity.m[i][j] != expected) {
                 printf("Mat4 Identity mismatch at [%d][%d]\n", i, j);
-                assert(0);
+                TEST_CHECK(0);
             }
         }
     }
@@ -52,7 +52,7 @@ static void test_mat4(void) {
     sbgl_Vec4 result = sbgl_Mat4MulVec4(translation, point);
     
     printf("Mat4 Translate Point: Got {%f, %f, %f, %f}\n", result.x, result.y, result.z, result.w);
-    assert(result.x == 10.0f && result.y == 20.0f && result.z == 30.0f && result.w == 1.0f);
+    TEST_CHECK(result.x == 10.0f && result.y == 20.0f && result.z == 30.0f && result.w == 1.0f);
 }
 
 static void test_quat(void) {
@@ -67,8 +67,8 @@ static void test_quat(void) {
     sbgl_Vec4 res = sbgl_Mat4MulVec4(rot_mat, p);
     
     printf("Quat Rotate (90 deg Y): Got {%f, %f, %f}\n", res.x, res.y, res.z);
-    assert(fabsf(res.x - 0.0f) < 0.001f);
-    assert(fabsf(res.z - (-1.0f)) < 0.001f);
+    TEST_CHECK(fabsf(res.x - 0.0f) < 0.001f);
+    TEST_CHECK(fabsf(res.z - (-1.0f)) < 0.001f);
 }
 
 static void test_ray_aabb(void) {
@@ -88,9 +88,9 @@ static void test_ray_aabb(void) {
     sbgl_RayAABBIntersectBatch(ray, boxes, results, 3);
 
     printf("Ray-AABB Batch Test: ");
-    assert(results[0].hit == true);
-    assert(results[1].hit == false);
-    assert(results[2].hit == false);
+    TEST_CHECK(results[0].hit == true);
+    TEST_CHECK(results[1].hit == false);
+    TEST_CHECK(results[2].hit == false);
     printf("Passed (Hit 0, Miss 1, Miss 2)\n");
 }
 

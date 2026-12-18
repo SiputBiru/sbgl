@@ -24,6 +24,20 @@ SBgl provides several CMake options to customize the build:
 | `SBGL_BUILD_MACOS_VULKAN_PROBE` | (macOS only) Builds the Vulkan capability probe. | `ON` |
 | `CMAKE_BUILD_TYPE` | Set to `Debug` for development or `Release` for performance. | `Release` |
 
+## Running headless tests
+
+Configure with `-DSBGL_BUILD_TESTS=ON` and build before running CTest. The
+`cpu` and `mocked-core` labels select tests that require neither a display
+server nor a Vulkan device. The test checks run in both Debug and Release.
+
+```sh
+ctest --test-dir build -L '^(cpu|mocked-core)$' --no-tests=error --output-on-failure
+```
+
+The command uses CTest 3.26 or later. GitHub Actions builds the library,
+examples, and tests on macOS arm64 and Linux x64 (Wayland) in both configurations,
+then runs this headless selection.
+
 ---
 
 ## Dependency Management
@@ -183,7 +197,7 @@ The macOS tests require a graphical session. The window smoke and swapchain life
 
 ```bash
 ctest --test-dir build -L macos --output-on-failure
-ctest --test-dir build -LE gui --output-on-failure
+ctest --test-dir build -L '^(cpu|mocked-core)$' --no-tests=error --output-on-failure
 ```
 
 The `gpu` label selects the existing GPU tests as well as the macOS window smoke and swapchain lifecycle tests. The macOS-specific tests are currently added only when `SBGL_BUILD_STANDALONE` is disabled.

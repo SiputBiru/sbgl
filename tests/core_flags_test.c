@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "test_check.h"
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -258,30 +258,30 @@ static void test_flags_refactor(void) {
     printf("Testing flags refactor...\n");
     
     sbgl_InitResult res = sbgl_Init(800, 600, "Test");
-    assert(res.error == SBGL_SUCCESS);
+    TEST_CHECK(res.error == SBGL_SUCCESS);
     sbgl_Context* ctx = res.ctx;
     sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
 
     /* Testing initial state */
     if (inner->state.isIdle != 1 || inner->state.isDrawing != 0) {
         printf("Initial state mismatch\n");
-        assert(0);
+        TEST_CHECK(0);
     }
     
     sbgl_BeginDrawing(ctx);
     if (inner->state.isDrawing != 1) {
         printf("Drawing state mismatch after BeginDrawing\n");
-        assert(0);
+        TEST_CHECK(0);
     }
     
     sbgl_EndDrawing(ctx);
     if (inner->state.isDrawing != 0 || inner->state.isIdle != 0) {
         printf("State mismatch after EndDrawing\n");
-        assert(0);
+        TEST_CHECK(0);
     }
     
     sbgl_DeviceWaitIdle(ctx);
-    assert(inner->state.isIdle == 1);
+    TEST_CHECK(inner->state.isIdle == 1);
 
     sbgl_Shutdown(ctx);
     printf("PASS: test_flags_refactor\n");
@@ -289,7 +289,7 @@ static void test_flags_refactor(void) {
 
 static void test_unavailable_frame(void) {
     sbgl_InitResult res = sbgl_Init(800, 600, "Skipped frame test");
-    assert(res.error == SBGL_SUCCESS);
+    TEST_CHECK(res.error == SBGL_SUCCESS);
     sbgl_Context* ctx = res.ctx;
     sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
     mockRecordedCommands = 0;
@@ -297,7 +297,7 @@ static void test_unavailable_frame(void) {
     mockFrameResult = SBGL_GFX_FRAME_SKIPPED;
 
     sbgl_BeginCompute(ctx);
-    assert(ctx->result == SBGL_SUCCESS && inner->state.frameUnavailable);
+    TEST_CHECK(ctx->result == SBGL_SUCCESS && inner->state.frameUnavailable);
     sbgl_BindComputePipeline(ctx, 1);
     sbgl_FillBuffer(ctx, 1, 0, 4, 0);
     sbgl_DispatchCompute(ctx, 1, 1, 1);
@@ -311,24 +311,24 @@ static void test_unavailable_frame(void) {
     sbgl_DrawIndexed(ctx, 3, 0, 0, 1);
     sbgl_DrawIndirect(ctx, 1, 0, 1);
     sbgl_EndDrawing(ctx);
-    assert(!inner->state.frameUnavailable);
-    assert(mockRecordedCommands == 0 && mockFrameEnds == 0);
+    TEST_CHECK(!inner->state.frameUnavailable);
+    TEST_CHECK(mockRecordedCommands == 0 && mockFrameEnds == 0);
 
     mockFrameResult = SBGL_GFX_FRAME_ERROR;
     sbgl_BeginDrawing(ctx);
-    assert(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
+    TEST_CHECK(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
     sbgl_SetClearColor(ctx, 0, 0, 0, 1);
     sbgl_Draw(ctx, 3, 0, 1);
     sbgl_EndDrawing(ctx);
-    assert(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
-    assert(mockRecordedCommands == 0 && mockFrameEnds == 0);
+    TEST_CHECK(ctx->result == SBGL_ERROR_SWAPCHAIN_FAILED);
+    TEST_CHECK(mockRecordedCommands == 0 && mockFrameEnds == 0);
 
     mockFrameResult = SBGL_GFX_FRAME_READY;
     sbgl_BeginDrawing(ctx);
     sbgl_Draw(ctx, 3, 0, 1);
     sbgl_EndDrawing(ctx);
-    assert(ctx->result == SBGL_SUCCESS);
-    assert(mockRecordedCommands == 2 && mockFrameEnds == 1);
+    TEST_CHECK(ctx->result == SBGL_SUCCESS);
+    TEST_CHECK(mockRecordedCommands == 2 && mockFrameEnds == 1);
     sbgl_Shutdown(ctx);
 }
 

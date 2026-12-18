@@ -1,5 +1,7 @@
 # --- Build Artifacts ---
 build*/
+/tests/batcher_test
+/tests/packet_packing_test
 out/
 bin/
 lib/

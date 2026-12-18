@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "test_check.h"
 #include <stdio.h>
 #include <stdint.h>
 
@@ -21,31 +21,31 @@ int main(void) {
     // Test (0,0,0) - should be solid (even sum)
     if (get_voxel_color(0, 0, 0) == 0) {
         printf("Fail: (0,0,0) should be solid\n");
-        assert(0);
+        TEST_CHECK(0);
     }
 
     // Test (1,0,0) - should be empty (odd sum)
     if (get_voxel_color(1, 0, 0) != 0) {
         printf("Fail: (1,0,0) should be empty\n");
-        assert(0);
+        TEST_CHECK(0);
     }
 
     // Test (0,1,0) - should be empty (odd sum)
     if (get_voxel_color(0, 1, 0) != 0) {
         printf("Fail: (0,1,0) should be empty\n");
-        assert(0);
+        TEST_CHECK(0);
     }
 
     // Test (1,1,1) - should be empty (odd sum)
     if (get_voxel_color(1, 1, 1) != 0) {
         printf("Fail: (1,1,1) should be empty\n");
-        assert(0);
+        TEST_CHECK(0);
     }
 
     // Test (1,1,0) - should be solid (even sum)
     if (get_voxel_color(1, 1, 0) == 0) {
         printf("Fail: (1,1,0) should be solid\n");
-        assert(0);
+        TEST_CHECK(0);
     }
 
     printf("Checkerboard Logic: PASSED\n");

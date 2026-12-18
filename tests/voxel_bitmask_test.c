@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "test_check.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -35,14 +35,14 @@ int main(void) {
 
   /* The system verifies that a bit can be set and retrieved at a specific coordinate. */
   set_bit(mask, 1, 1, 1);
-  assert(get_bit(mask, 1, 1, 1) == true);
-  assert(get_bit(mask, 1, 1, 2) == false);
+  TEST_CHECK(get_bit(mask, 1, 1, 1) == true);
+  TEST_CHECK(get_bit(mask, 1, 1, 2) == false);
   
   /* Boundary conditions at the minimum and maximum extents of the chunk are validated. */
   set_bit(mask, 0, 0, 0);
-  assert(get_bit(mask, 0, 0, 0) == true);
+  TEST_CHECK(get_bit(mask, 0, 0, 0) == true);
   set_bit(mask, 31, 31, 31);
-  assert(get_bit(mask, 31, 31, 31) == true);
+  TEST_CHECK(get_bit(mask, 31, 31, 31) == true);
   
   printf("Bitmask logic verified.\n");
   return 0;

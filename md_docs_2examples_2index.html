@@ -196,7 +196,7 @@ Advanced: Interactive Shaders</h1>
 <p><b>C Code:</b></p>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> time = get_current_time();</div>
 <div class="line"><a class="code hl_function" href="sbgl_8h.html#a7c7bb4f66431af6e446f641d058fb4d1">sbgl_PushConstants</a>(ctx, <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), &amp;time);</div>
-<div class="ttc" id="asbgl_8h_html_a7c7bb4f66431af6e446f641d058fb4d1"><div class="ttname"><a href="sbgl_8h.html#a7c7bb4f66431af6e446f641d058fb4d1">sbgl_PushConstants</a></div><div class="ttdeci">void sbgl_PushConstants(sbgl_Context *ctx, size_t size, const void *data)</div><div class="ttdoc">Updates push constants for the currently bound pipeline.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00766">sbgl_core.c:766</a></div></div>
+<div class="ttc" id="asbgl_8h_html_a7c7bb4f66431af6e446f641d058fb4d1"><div class="ttname"><a href="sbgl_8h.html#a7c7bb4f66431af6e446f641d058fb4d1">sbgl_PushConstants</a></div><div class="ttdeci">void sbgl_PushConstants(sbgl_Context *ctx, size_t size, const void *data)</div><div class="ttdoc">Updates push constants for the currently bound pipeline.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00765">sbgl_core.c:765</a></div></div>
 </div><!-- fragment --><p><b>GLSL Vertex Shader:</b></p>
 <div class="fragment"><div class="line">layout(push_constant) uniform Constants {</div>
 <div class="line">    float time;</div>

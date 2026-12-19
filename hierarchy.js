@@ -14,6 +14,7 @@ var hierarchy =
     [ "sbgl_GenPushConstants", "structsbgl__GenPushConstants.html", null ],
     [ "sbgl_GfxContext", "structsbgl__GfxContext.html", null ],
     [ "sbgl_GfxDynamicHeap", "structsbgl__GfxDynamicHeap.html", null ],
+    [ "sbgl_GfxHeapMemory", "structsbgl__GfxHeapMemory.html", null ],
     [ "sbgl_GfxManagedHeap", "structsbgl__GfxManagedHeap.html", null ],
     [ "sbgl_GfxMemoryRange", "structsbgl__GfxMemoryRange.html", null ],
     [ "sbgl_GfxStaticHeap", "structsbgl__GfxStaticHeap.html", null ],

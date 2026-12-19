@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['open_5flog_5ffile_0',['open_log_file',['../sbgl__log_8c.html#a70ac99a5565684fd39c1b27bb0af50c8',1,'sbgl_log.c']]]
+  ['main_0',['main',['../batch__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;batch_main.c'],['../camera__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;camera_main.c'],['../input__keyboard_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;input_keyboard.c'],['../input__mouse_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;input_mouse.c'],['../mouse__mode_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;mouse_mode.c'],['../triangle__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;triangle_main.c'],['../voxel3D__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;voxel3D_main.c'],['../voxel__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;voxel_main.c'],['../hello__window_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;hello_window.c']]],
+  ['managed_5fheap_5ffree_1',['managed_heap_free',['../sbgl__backend__vulkan_8c.html#a613f6a1baa1deb238984fc7a86ff87be',1,'sbgl_backend_vulkan.c']]]
 ];

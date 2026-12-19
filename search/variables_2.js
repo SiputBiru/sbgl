@@ -8,5 +8,6 @@ var searchData=
   ['boundpipeline_5',['boundPipeline',['../structsbgl__GfxContext.html#ad3439cabe68f47a670cfae9d9942b29b',1,'sbgl_GfxContext']]],
   ['buffer_6',['buffer',['../structsbgl__GfxTransientAllocation.html#a83bb0f558818a483f04b6226b1d4b9f7',1,'sbgl_GfxTransientAllocation']]],
   ['bufferactive_7',['bufferActive',['../structsbgl__GfxContext.html#aec06808c382ccdd9cabde15c90d503dd',1,'sbgl_GfxContext']]],
-  ['buffers_8',['buffers',['../structsbgl__GfxContext.html#aaf0d62e9a21ec497610c718793e4279e',1,'sbgl_GfxContext']]]
+  ['bufferresult_8',['bufferResult',['../structsbgl__GfxContext.html#a89535270ae1011adee2e9ccb2f99693a',1,'sbgl_GfxContext']]],
+  ['buffers_9',['buffers',['../structsbgl__GfxContext.html#aaf0d62e9a21ec497610c718793e4279e',1,'sbgl_GfxContext']]]
 ];

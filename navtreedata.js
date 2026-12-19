@@ -427,12 +427,12 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"input_8c.html",
-"md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates",
-"sbgl__backend__vulkan_8c.html#a8bc4db21d74558d5ff7e14e49856ae8f",
-"sbgl__types_8h.html#a3084074e63c07082237aaecd5df73df6",
-"structsbgl__GfxContext.html#ac3d0d9baeae77d582124d092feaa8d0b",
-"voxel__main_8c.html#a227cead4fcc615ed2159f113b32b2ba9"
+"index.html#chapter-3-the-data-oriented-pipeline",
+"md_docs_2manual_2rendering__pipeline.html#depth-buffering--3d-sorting",
+"sbgl__backend__vulkan_8c.html#a76fe29f00656b11d023893f6c8356714",
+"sbgl__types_8h.html#a1e7fd49b8745d6b0b93a198ab18dc439",
+"structsbgl__GfxContext.html#a8eb52e64f741ca7eebd2b7f112687f3c",
+"voxel3D__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

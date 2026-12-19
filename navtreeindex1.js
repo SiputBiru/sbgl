@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"index.html#chapter-3-the-data-oriented-pipeline":[0,2],
+"index.html#chapter-4-advanced-techniques":[0,3],
 "input_8c.html":[20,0,3,2,2,0],
 "input_8c.html#a0f9a1787d1a7f5132b43857f36a3b440":[20,0,3,2,2,0,0],
 "input_8c.html#a527d7599e900f81e14fbf9f48d558c51":[20,0,3,2,2,0,1],
@@ -40,7 +42,7 @@ var NAVTREEINDEX1 =
 "input__x11_8c.html#a660e60393b3bf4072079c546358a4a51":[20,0,3,2,0,1,0],
 "input__x11_8c.html#af4d9ff501fc1977a431d2d098b74b625":[20,0,3,2,0,1,2],
 "input__x11_8c_source.html":[20,0,3,2,0,1],
-"interfaceSBGLMetalView.html":[19,0,48],
+"interfaceSBGLMetalView.html":[19,0,49],
 "linux__internal_8h.html":[20,0,3,2,0,2],
 "linux__internal_8h.html#a10eb17ba58e3ee97cb0440ca0d04799f":[20,0,3,2,0,2,2],
 "linux__internal_8h.html#a8e1ceefbda05b93ec48b0bd39c4f3fa5":[20,0,3,2,0,2,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "md_docs_2manual_2rendering__pipeline.html":[13],
 "md_docs_2manual_2rendering__pipeline.html#batch-rendering--dod-alignment":[13,8],
 "md_docs_2manual_2rendering__pipeline.html#complete-drawing-example":[13,3],
-"md_docs_2manual_2rendering__pipeline.html#configurable-resource-limits":[13,0,1],
-"md_docs_2manual_2rendering__pipeline.html#depth-buffering--3d-sorting":[13,4],
-"md_docs_2manual_2rendering__pipeline.html#dynamic-file-loading":[13,1,0]
+"md_docs_2manual_2rendering__pipeline.html#configurable-resource-limits":[13,0,1]
 };

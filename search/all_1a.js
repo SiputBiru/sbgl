@@ -17,8 +17,9 @@ var searchData=
   ['updates_14',['Dynamic Vertex Updates',['../md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates',1,'']]],
   ['use_20case_15',['Vertex Layout Use Case',['../md_docs_2manual_2rendering__pipeline.html#vertex-layout-use-case',1,'']]],
   ['use_20constructors_16',['Why use Constructors?',['../md_docs_2manual_2math__library.html#why-use-constructors',1,'']]],
-  ['using_20default_20configuration_17',['Using Default Configuration',['../md_docs_2getting__started_2window__setup.html#using-default-configuration',1,'']]],
-  ['using_20msys2_20recommended_18',['Using MSYS2 (Recommended)',['../md_docs_2getting__started_2installation.html#using-msys2-recommended',1,'']]],
-  ['using_20standalone_20mingw_19',['Using Standalone MinGW',['../md_docs_2getting__started_2installation.html#using-standalone-mingw',1,'']]],
-  ['using_20the_20compute_20api_20',['Using the Compute API',['../md_docs_2COMPUTE.html#using-the-compute-api',1,'']]]
+  ['used_17',['used',['../structsbgl__GfxMemoryRange.html#abbfa2747677786e4e1a2acdfba40ad4f',1,'sbgl_GfxMemoryRange']]],
+  ['using_20default_20configuration_18',['Using Default Configuration',['../md_docs_2getting__started_2window__setup.html#using-default-configuration',1,'']]],
+  ['using_20msys2_20recommended_19',['Using MSYS2 (Recommended)',['../md_docs_2getting__started_2installation.html#using-msys2-recommended',1,'']]],
+  ['using_20standalone_20mingw_20',['Using Standalone MinGW',['../md_docs_2getting__started_2installation.html#using-standalone-mingw',1,'']]],
+  ['using_20the_20compute_20api_21',['Using the Compute API',['../md_docs_2COMPUTE.html#using-the-compute-api',1,'']]]
 ];

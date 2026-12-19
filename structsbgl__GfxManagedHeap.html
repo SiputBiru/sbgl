@@ -114,58 +114,40 @@ Collaboration diagram for sbgl_GfxManagedHeap:</div>
 <div class="dyncontent">
 <div class="center"><img src="structsbgl__GfxManagedHeap__coll__graph.png" border="0" usemap="#asbgl__GfxManagedHeap_coll__map" alt="Collaboration graph"/></div>
 <map name="asbgl__GfxManagedHeap_coll__map" id="asbgl__GfxManagedHeap_coll__map">
-<area shape="rect" title=" " alt="" coords="5,94,162,120"/>
-<area shape="rect" href="structsbgl__GfxMemoryRange.html" title=" " alt="" coords="6,5,161,31"/>
-<area shape="poly" title=" " alt="" coords="86,47,86,94,81,94,81,47"/>
+<area shape="rect" title=" " alt="" coords="90,94,246,120"/>
+<area shape="rect" href="structsbgl__GfxHeapMemory.html" title=" " alt="" coords="5,5,155,31"/>
+<area shape="poly" title=" " alt="" coords="105,40,158,92,154,96,101,44"/>
+<area shape="rect" href="structsbgl__GfxMemoryRange.html" title=" " alt="" coords="178,5,334,31"/>
+<area shape="poly" title=" " alt="" coords="235,44,182,96,178,92,231,40"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
-<tr class="memitem:ab75c69d0e5b08389a45d86a509ff4b76" id="r_ab75c69d0e5b08389a45d86a509ff4b76"><td class="memItemLeft" align="right" valign="top">VkDeviceMemory&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab75c69d0e5b08389a45d86a509ff4b76">memory</a></td></tr>
-<tr class="separator:ab75c69d0e5b08389a45d86a509ff4b76"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afb376f4ceccc8b093434b1b3939627f0" id="r_afb376f4ceccc8b093434b1b3939627f0"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb376f4ceccc8b093434b1b3939627f0">size</a></td></tr>
-<tr class="separator:afb376f4ceccc8b093434b1b3939627f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aed777d5c6e51a06adca7c1f177835ab0" id="r_aed777d5c6e51a06adca7c1f177835ab0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structsbgl__GfxMemoryRange.html">sbgl_GfxMemoryRange</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed777d5c6e51a06adca7c1f177835ab0">ranges</a> [1024]</td></tr>
-<tr class="separator:aed777d5c6e51a06adca7c1f177835ab0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a64495d635e4a1b86fa069106701aaa0e" id="r_a64495d635e4a1b86fa069106701aaa0e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structsbgl__GfxHeapMemory.html">sbgl_GfxHeapMemory</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64495d635e4a1b86fa069106701aaa0e">allocation</a></td></tr>
+<tr class="separator:a64495d635e4a1b86fa069106701aaa0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a065fa98fba04f51a6aa2c914367c88" id="r_a3a065fa98fba04f51a6aa2c914367c88"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structsbgl__GfxMemoryRange.html">sbgl_GfxMemoryRange</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a065fa98fba04f51a6aa2c914367c88">ranges</a> [<a class="el" href="sbgl__backend__vulkan_8c.html#a83aa39e73d2ed7d300446b937cf3cdba">SBGL_MANAGED_RANGE_CAPACITY</a>]</td></tr>
+<tr class="separator:a3a065fa98fba04f51a6aa2c914367c88"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a59bc939cc168017e0d33d94aa95601bb" id="r_a59bc939cc168017e0d33d94aa95601bb"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59bc939cc168017e0d33d94aa95601bb">rangeCount</a></td></tr>
 <tr class="separator:a59bc939cc168017e0d33d94aa95601bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4588c3b5e2f1742c1bef4f616075afdd" id="r_a4588c3b5e2f1742c1bef4f616075afdd"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4588c3b5e2f1742c1bef4f616075afdd">mapped</a></td></tr>
-<tr class="separator:a4588c3b5e2f1742c1bef4f616075afdd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00093">93</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00096">96</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
-<a id="a4588c3b5e2f1742c1bef4f616075afdd" name="a4588c3b5e2f1742c1bef4f616075afdd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4588c3b5e2f1742c1bef4f616075afdd">&#9670;&#160;</a></span>mapped</h2>
+<a id="a64495d635e4a1b86fa069106701aaa0e" name="a64495d635e4a1b86fa069106701aaa0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64495d635e4a1b86fa069106701aaa0e">&#9670;&#160;</a></span>allocation</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void* sbgl_GfxManagedHeap::mapped</td>
+          <td class="memname"><a class="el" href="structsbgl__GfxHeapMemory.html">sbgl_GfxHeapMemory</a> sbgl_GfxManagedHeap::allocation</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00098">98</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
-
-</div>
-</div>
-<a id="ab75c69d0e5b08389a45d86a509ff4b76" name="ab75c69d0e5b08389a45d86a509ff4b76"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab75c69d0e5b08389a45d86a509ff4b76">&#9670;&#160;</a></span>memory</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">VkDeviceMemory sbgl_GfxManagedHeap::memory</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00094">94</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00097">97</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
 
 </div>
 </div>
@@ -181,39 +163,23 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00097">97</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00099">99</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
 
 </div>
 </div>
-<a id="aed777d5c6e51a06adca7c1f177835ab0" name="aed777d5c6e51a06adca7c1f177835ab0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aed777d5c6e51a06adca7c1f177835ab0">&#9670;&#160;</a></span>ranges</h2>
+<a id="a3a065fa98fba04f51a6aa2c914367c88" name="a3a065fa98fba04f51a6aa2c914367c88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a065fa98fba04f51a6aa2c914367c88">&#9670;&#160;</a></span>ranges</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structsbgl__GfxMemoryRange.html">sbgl_GfxMemoryRange</a> sbgl_GfxManagedHeap::ranges[1024]</td>
+          <td class="memname"><a class="el" href="structsbgl__GfxMemoryRange.html">sbgl_GfxMemoryRange</a> sbgl_GfxManagedHeap::ranges[<a class="el" href="sbgl__backend__vulkan_8c.html#a83aa39e73d2ed7d300446b937cf3cdba">SBGL_MANAGED_RANGE_CAPACITY</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00096">96</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
-
-</div>
-</div>
-<a id="afb376f4ceccc8b093434b1b3939627f0" name="afb376f4ceccc8b093434b1b3939627f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afb376f4ceccc8b093434b1b3939627f0">&#9670;&#160;</a></span>size</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t sbgl_GfxManagedHeap::size</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00095">95</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__backend__vulkan_8c_source.html#l00098">98</a> of file <a class="el" href="sbgl__backend__vulkan_8c_source.html">sbgl_backend_vulkan.c</a>.</p>
 
 </div>
 </div>

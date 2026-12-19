@@ -11,6 +11,7 @@ var annotated_dup =
     [ "sbgl_GenPushConstants", "structsbgl__GenPushConstants.html", "structsbgl__GenPushConstants" ],
     [ "sbgl_GfxContext", "structsbgl__GfxContext.html", "structsbgl__GfxContext" ],
     [ "sbgl_GfxDynamicHeap", "structsbgl__GfxDynamicHeap.html", "structsbgl__GfxDynamicHeap" ],
+    [ "sbgl_GfxHeapMemory", "structsbgl__GfxHeapMemory.html", "structsbgl__GfxHeapMemory" ],
     [ "sbgl_GfxManagedHeap", "structsbgl__GfxManagedHeap.html", "structsbgl__GfxManagedHeap" ],
     [ "sbgl_GfxMemoryRange", "structsbgl__GfxMemoryRange.html", "structsbgl__GfxMemoryRange" ],
     [ "sbgl_GfxStaticHeap", "structsbgl__GfxStaticHeap.html", "structsbgl__GfxStaticHeap" ],

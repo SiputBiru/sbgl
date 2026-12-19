@@ -1,7 +1,15 @@
 <map id="include/sbgl_voxel.h" name="include/sbgl_voxel.h">
-<area shape="rect" id="Node000001" title="Public API for the SBgl voxel rendering system." alt="" coords="111,5,248,31"/>
-<area shape="rect" id="Node000002" href="$voxel3D__main_8c.html" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="5,79,173,120"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="156,43,113,81,110,77,153,39"/>
-<area shape="rect" id="Node000003" href="$sbgl__voxel_8c.html" title="Internal implementation of the voxel rendering system." alt="" coords="196,86,344,112"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="206,39,258,84,255,88,203,43"/>
+<area shape="rect" id="Node000001" title="Public API for the SBgl voxel rendering system." alt="" coords="51,5,188,31"/>
+<area shape="rect" id="Node000002" href="$voxel3D__main_8c.html" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="5,256,173,297"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,46,86,101,66,168,64,188,66,208,82,255,77,257,61,209,59,188,61,167,81,99,104,44"/>
+<area shape="rect" id="Node000003" href="$sbgl__voxel_8c.html" title="Internal implementation of the voxel rendering system." alt="" coords="76,175,224,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="127,46,151,174,146,175,122,47"/>
+<area shape="rect" id="Node000004" href="$sbgl__voxel__profile_8h.html" title=" " alt="" coords="157,79,296,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="149,38,202,76,198,81,146,42"/>
+<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="201,133,163,177,159,173,197,130"/>
+<area shape="rect" id="Node000005" href="$voxel__benchmark_8h.html" title=" " alt="" coords="248,168,399,208"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="261,128,303,165,300,169,258,132"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="257,216,143,258,142,253,256,211"/>
+<area shape="rect" id="Node000006" href="$voxel__benchmark_8c.html" title=" " alt="" coords="248,256,399,297"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="326,224,326,256,321,256,321,224"/>
 </map>

@@ -1,0 +1,9 @@
+<map id="VoxelBenchmark" name="VoxelBenchmark">
+<area shape="rect" id="Node000001" title=" " alt="" coords="65,183,184,208"/>
+<area shape="rect" id="Node000002" href="$structVoxelBenchmarkOptions.html" title=" " alt="" coords="5,94,170,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,133,122,181,117,183,96,135"/>
+<area shape="rect" id="Node000003" href="$structVoxelBenchmarkFrame.html" title=" " alt="" coords="193,94,350,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="240,130,147,184,144,180,237,125"/>
+<area shape="rect" id="Node000004" href="$structsbgl__VoxelProfileSample.html" title=" " alt="" coords="189,5,354,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="274,47,274,94,269,94,269,47"/>
+</map>

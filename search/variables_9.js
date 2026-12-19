@@ -13,7 +13,7 @@ var searchData=
   ['instance_5fcount_10',['instance_count',['../structsbgl__Telemetry.html#ac036b852b22e5006d993d80cba94e65b',1,'sbgl_Telemetry']]],
   ['instanceaddress_11',['instanceAddress',['../structsbgl__ShellPushConstants.html#ac592575be2952505b009a7bfa52125f6',1,'sbgl_ShellPushConstants::instanceAddress'],['../structVoxelPushConstants.html#a481dbe035cf099d8893a162fe7e5f061',1,'VoxelPushConstants::instanceAddress']]],
   ['instancecount_12',['instanceCount',['../structsbgl__IndirectCommand.html#a7b41e918432996863648020d63695ed0',1,'sbgl_IndirectCommand']]],
-  ['instances_13',['instances',['../structsbgl__RenderQueue.html#ad26c0eef18ee6d021a5fde2a41cca7b3',1,'sbgl_RenderQueue']]],
+  ['instances_13',['instances',['../structsbgl__RenderQueue.html#ad26c0eef18ee6d021a5fde2a41cca7b3',1,'sbgl_RenderQueue::instances'],['../structsbgl__VoxelProfileSample.html#ab23f25e09d56815b423e6369aad2306c',1,'sbgl_VoxelProfileSample::instances']]],
   ['instbuf_14',['instBuf',['../structsbgl__VoxelSystem.html#a8129c4129c13f1e419abe54790e8fbc3',1,'sbgl_VoxelSystem']]],
   ['isdrawing_15',['isDrawing',['../structsbgl__InternalContext.html#abc16dc0c73bd37ca89d96b9e1a4c8e47',1,'sbgl_InternalContext']]],
   ['isidle_16',['isIdle',['../structsbgl__InternalContext.html#a8f4bb66682ae8f8b1645d1c068d1e113',1,'sbgl_InternalContext']]]

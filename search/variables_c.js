@@ -30,5 +30,6 @@ var searchData=
   ['mouseremainderx_27',['mouseRemainderX',['../structsbgl__Window.html#a080e7758c3ec7eaba1f575f9b537ab77',1,'sbgl_Window']]],
   ['mouseremaindery_28',['mouseRemainderY',['../structsbgl__Window.html#a4af98904a0b6e06bc5446ce549348487',1,'sbgl_Window']]],
   ['mousex_29',['mouseX',['../structsbgl__InputState.html#a810cc7686170efb8a7750741ebc9efac',1,'sbgl_InputState']]],
-  ['mousey_30',['mouseY',['../structsbgl__InputState.html#a68a65c1459f0eb5a6e99a28b92f43a75',1,'sbgl_InputState']]]
+  ['mousey_30',['mouseY',['../structsbgl__InputState.html#a68a65c1459f0eb5a6e99a28b92f43a75',1,'sbgl_InputState']]],
+  ['moving_31',['moving',['../structVoxelBenchmarkOptions.html#a285bc584c5a81b41264531338ba26af8',1,'VoxelBenchmarkOptions']]]
 ];

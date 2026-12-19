@@ -17,6 +17,7 @@ var hierarchy =
     [ "sbgl_GfxHeapMemory", "structsbgl__GfxHeapMemory.html", null ],
     [ "sbgl_GfxManagedHeap", "structsbgl__GfxManagedHeap.html", null ],
     [ "sbgl_GfxMemoryRange", "structsbgl__GfxMemoryRange.html", null ],
+    [ "sbgl_GfxProfileTimings", "structsbgl__GfxProfileTimings.html", null ],
     [ "sbgl_GfxStaticHeap", "structsbgl__GfxStaticHeap.html", null ],
     [ "sbgl_GfxTransientAllocation", "structsbgl__GfxTransientAllocation.html", null ],
     [ "sbgl_HitResult", "structsbgl__HitResult.html", null ],
@@ -46,6 +47,7 @@ var hierarchy =
     [ "sbgl_VertexAttribute", "structsbgl__VertexAttribute.html", null ],
     [ "sbgl_VertexLayout", "structsbgl__VertexLayout.html", null ],
     [ "sbgl_VoxelConfig", "structsbgl__VoxelConfig.html", null ],
+    [ "sbgl_VoxelProfileSample", "structsbgl__VoxelProfileSample.html", null ],
     [ "sbgl_VoxelSystem", "structsbgl__VoxelSystem.html", null ],
     [ "SBGL_VulkanBuffer", "structSBGL__VulkanBuffer.html", null ],
     [ "SBGL_VulkanComputePipeline", "structSBGL__VulkanComputePipeline.html", null ],
@@ -55,6 +57,9 @@ var hierarchy =
     [ "SblArena", "structSblArena.html", null ],
     [ "SblArenaBlock", "structSblArenaBlock.html", null ],
     [ "SblArenaMark", "structSblArenaMark.html", null ],
+    [ "VoxelBenchmark", "structVoxelBenchmark.html", null ],
+    [ "VoxelBenchmarkFrame", "structVoxelBenchmarkFrame.html", null ],
+    [ "VoxelBenchmarkOptions", "structVoxelBenchmarkOptions.html", null ],
     [ "VoxelPool", "structVoxelPool.html", null ],
     [ "VoxelPushConstants", "structVoxelPushConstants.html", null ]
 ];

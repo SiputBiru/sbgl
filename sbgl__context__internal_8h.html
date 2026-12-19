@@ -162,6 +162,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ab8569d3d792af645ec289779fd2db3de" id="r_ab8569d3d792af645ec289779fd2db3de"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSblArena.html">SblArena</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8569d3d792af645ec289779fd2db3de">sbgl_GetContextArena</a> (<a class="el" href="structsbgl__Context.html">sbgl_Context</a> *ctx)</td></tr>
 <tr class="memdesc:ab8569d3d792af645ec289779fd2db3de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the persistent arena associated with a context.  <br /></td></tr>
 <tr class="separator:ab8569d3d792af645ec289779fd2db3de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a260fe886b8736d514a231c3c89cb71c9" id="r_a260fe886b8736d514a231c3c89cb71c9"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a260fe886b8736d514a231c3c89cb71c9">sbgl_GetGraphicsContext</a> (<a class="el" href="structsbgl__Context.html">sbgl_Context</a> *ctx)</td></tr>
+<tr class="separator:a260fe886b8736d514a231c3c89cb71c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3291f05ec238d36673c442816067a28" id="r_ab3291f05ec238d36673c442816067a28"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3291f05ec238d36673c442816067a28">sbgl_GetActiveGraphicsContext</a> (<a class="el" href="structsbgl__Context.html">sbgl_Context</a> *ctx)</td></tr>
+<tr class="separator:ab3291f05ec238d36673c442816067a28"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Internal helpers for accessing context state from library subsystems. </p>
@@ -169,6 +173,33 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition in file <a class="el" href="sbgl__context__internal_8h_source.html">sbgl_context_internal.h</a>.</p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="ab3291f05ec238d36673c442816067a28" name="ab3291f05ec238d36673c442816067a28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3291f05ec238d36673c442816067a28">&#9670;&#160;</a></span>sbgl_GetActiveGraphicsContext()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a> * sbgl_GetActiveGraphicsContext </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsbgl__Context.html">sbgl_Context</a> *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__core_8c_source.html#l00077">77</a> of file <a class="el" href="sbgl__core_8c_source.html">sbgl_core.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   77</span>                                                                  {</div>
+<div class="line"><span class="lineno">   78</span>    <span class="keywordflow">if</span> (!ctx || !ctx-&gt;<a class="code hl_variable" href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">inner</a>)</div>
+<div class="line"><span class="lineno">   79</span>        <span class="keywordflow">return</span> NULL;</div>
+<div class="line"><span class="lineno">   80</span>    <a class="code hl_struct" href="structsbgl__InternalContext.html">sbgl_InternalContext</a>* inner = (<a class="code hl_struct" href="structsbgl__InternalContext.html">sbgl_InternalContext</a>*)ctx-&gt;<a class="code hl_variable" href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">inner</a>;</div>
+<div class="line"><span class="lineno">   81</span>    <span class="keywordflow">return</span> inner-&gt;state.hasStartedFrame ? inner-&gt;gfx : NULL;</div>
+<div class="line"><span class="lineno">   82</span>}</div>
+<div class="ttc" id="astructsbgl__Context_html_a2e852292cbacb1ba95293ded643212e6"><div class="ttname"><a href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">sbgl_Context::inner</a></div><div class="ttdeci">void * inner</div><div class="ttdoc">Opaque pointer to the internal engine state.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00278">sbgl_types.h:278</a></div></div>
+<div class="ttc" id="astructsbgl__InternalContext_html"><div class="ttname"><a href="structsbgl__InternalContext.html">sbgl_InternalContext</a></div><div class="ttdoc">Internal state for the engine context.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00040">sbgl_core.c:40</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="ab8569d3d792af645ec289779fd2db3de" name="ab8569d3d792af645ec289779fd2db3de"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab8569d3d792af645ec289779fd2db3de">&#9670;&#160;</a></span>sbgl_GetContextArena()</h2>
 
@@ -201,8 +232,30 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">   67</span>  <a class="code hl_struct" href="structsbgl__InternalContext.html">sbgl_InternalContext</a>* inner = (<a class="code hl_struct" href="structsbgl__InternalContext.html">sbgl_InternalContext</a>*)ctx-&gt;<a class="code hl_variable" href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">inner</a>;</div>
 <div class="line"><span class="lineno">   68</span>  <span class="keywordflow">return</span> &amp;inner-&gt;arena;</div>
 <div class="line"><span class="lineno">   69</span>}</div>
-<div class="ttc" id="astructsbgl__Context_html_a2e852292cbacb1ba95293ded643212e6"><div class="ttname"><a href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">sbgl_Context::inner</a></div><div class="ttdeci">void * inner</div><div class="ttdoc">Opaque pointer to the internal engine state.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__types_8h_source.html#l00278">sbgl_types.h:278</a></div></div>
-<div class="ttc" id="astructsbgl__InternalContext_html"><div class="ttname"><a href="structsbgl__InternalContext.html">sbgl_InternalContext</a></div><div class="ttdoc">Internal state for the engine context.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00040">sbgl_core.c:40</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a260fe886b8736d514a231c3c89cb71c9" name="a260fe886b8736d514a231c3c89cb71c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a260fe886b8736d514a231c3c89cb71c9">&#9670;&#160;</a></span>sbgl_GetGraphicsContext()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structsbgl__GfxContext.html">sbgl_GfxContext</a> * sbgl_GetGraphicsContext </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsbgl__Context.html">sbgl_Context</a> *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__core_8c_source.html#l00071">71</a> of file <a class="el" href="sbgl__core_8c_source.html">sbgl_core.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   71</span>                                                            {</div>
+<div class="line"><span class="lineno">   72</span>    <span class="keywordflow">if</span> (!ctx || !ctx-&gt;<a class="code hl_variable" href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">inner</a>)</div>
+<div class="line"><span class="lineno">   73</span>        <span class="keywordflow">return</span> NULL;</div>
+<div class="line"><span class="lineno">   74</span>    <span class="keywordflow">return</span> ((<a class="code hl_struct" href="structsbgl__InternalContext.html">sbgl_InternalContext</a>*)ctx-&gt;<a class="code hl_variable" href="structsbgl__Context.html#a2e852292cbacb1ba95293ded643212e6">inner</a>)-&gt;gfx;</div>
+<div class="line"><span class="lineno">   75</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

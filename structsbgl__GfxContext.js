@@ -45,6 +45,8 @@ var structsbgl__GfxContext =
     [ "swapchainFormat", "structsbgl__GfxContext.html#a618c12d94ab16f5dd1cdfb49f315880d", null ],
     [ "swapchainNeedsRecreation", "structsbgl__GfxContext.html#a5f7f6412d697f1e87b7afd35a806c7ba", null ],
     [ "timestampPeriod", "structsbgl__GfxContext.html#a46afee44ecd2418525dc0275e4711b77", null ],
+    [ "timestampsSupported", "structsbgl__GfxContext.html#ad5260d0f33025af76d4c7363cd570494", null ],
+    [ "timestampValidBits", "structsbgl__GfxContext.html#a8fc6767e11055d297d8ba94909bcfac3", null ],
     [ "transientBuffers", "structsbgl__GfxContext.html#a379b5c65d9c5cdaf2b35d9f79c269b82", null ],
     [ "transientMapped", "structsbgl__GfxContext.html#a03d781e0a59691f219c37239f917a88d", null ],
     [ "transientOffsets", "structsbgl__GfxContext.html#a29fb3f5149347853aed25402c16a9bc7", null ],

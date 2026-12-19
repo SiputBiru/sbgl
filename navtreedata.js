@@ -83,6 +83,10 @@ var NAVTREE =
         [ "Fixed", "md_CHANGELOG.html#fixed-6", null ]
       ] ]
     ] ],
+    [ "Initial 3D Voxel Baseline: M1 Pro", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html", [
+      [ "Configuration", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html#configuration", null ],
+      [ "Results", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html#results", null ]
+    ] ],
     [ "Compute Shaders in SBgl", "md_docs_2COMPUTE.html", [
       [ "Differences Between Compute and Graphics Shaders", "md_docs_2COMPUTE.html#differences-between-compute-and-graphics-shaders", null ],
       [ "Using the Compute API", "md_docs_2COMPUTE.html#using-the-compute-api", [
@@ -288,6 +292,10 @@ var NAVTREE =
       [ "Interpretation limits", "md_docs_2manual_2telemetry.html#interpretation-limits", null ],
       [ "Profiling beyond the public fields", "md_docs_2manual_2telemetry.html#profiling-beyond-the-public-fields", null ]
     ] ],
+    [ "3D Voxel Benchmark", "md_docs_2manual_2voxel__benchmark.html", [
+      [ "Build and run", "md_docs_2manual_2voxel__benchmark.html#build-and-run", null ],
+      [ "Workload and interpretation", "md_docs_2manual_2voxel__benchmark.html#workload-and-interpretation", null ]
+    ] ],
     [ "Voxel Rendering Examples", "md_docs_2manual_2voxel__rendering.html", [
       [ "Heightmap example", "md_docs_2manual_2voxel__rendering.html#heightmap-example", null ],
       [ "3D voxel example", "md_docs_2manual_2voxel__rendering.html#autotoc_md3d-voxel-example", [
@@ -427,12 +435,12 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"index.html#chapter-3-the-data-oriented-pipeline",
-"md_docs_2manual_2rendering__pipeline.html#depth-buffering--3d-sorting",
-"sbgl__backend__vulkan_8c.html#a76fe29f00656b11d023893f6c8356714",
-"sbgl__types_8h.html#a1e7fd49b8745d6b0b93a198ab18dc439",
-"structsbgl__GfxContext.html#a8eb52e64f741ca7eebd2b7f112687f3c",
-"voxel3D__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe"
+"index.html#chapter-1-foundations",
+"md_docs_2manual_2platform__abstraction.html#window-lifecycle",
+"sbgl__backend__vulkan_8c.html#a665f6328526161833c6550d44deef823a7cfa14b85fff58d86b435148f94ae263",
+"sbgl__platform_8h.html#acdbcacdf0da5cc0623384487f1182258",
+"structsbgl__Camera.html#a95d90d29f1d5d591bbab7777420e431d",
+"structsbgl__VoxelProfileSample.html#a6e9fe066892bf8678c78203a726d659e"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -1,11 +1,18 @@
 var sbgl__graphics__hal_8h =
 [
     [ "sbgl_GfxTransientAllocation", "structsbgl__GfxTransientAllocation.html", "structsbgl__GfxTransientAllocation" ],
+    [ "sbgl_GfxProfileTimings", "structsbgl__GfxProfileTimings.html", "structsbgl__GfxProfileTimings" ],
     [ "sbgl_GfxContext", "sbgl__graphics__hal_8h.html#a9e08526838f420e7a0ad819bb9f4b031", null ],
     [ "sbgl_GfxFrameResult", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8a", [
       [ "SBGL_GFX_FRAME_READY", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aa5932e70727148e217f570509a0f39a84", null ],
       [ "SBGL_GFX_FRAME_SKIPPED", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aa94671c494bf899359510a6c5d3c4be84", null ],
       [ "SBGL_GFX_FRAME_ERROR", "sbgl__graphics__hal_8h.html#a3b7f3e072711105efb44c1f9a8051f8aab8a7da9caa27a5c540c41d10fdb9679d", null ]
+    ] ],
+    [ "sbgl_GfxProfileMarker", "sbgl__graphics__hal_8h.html#a6b5ddf1fff02018b73b233d9d30fd1b2", [
+      [ "SBGL_GFX_PROFILE_GENERATION_BEGIN", "sbgl__graphics__hal_8h.html#a6b5ddf1fff02018b73b233d9d30fd1b2a6e7c307ded6ea25c1a41c14166a30056", null ],
+      [ "SBGL_GFX_PROFILE_GENERATION_END", "sbgl__graphics__hal_8h.html#a6b5ddf1fff02018b73b233d9d30fd1b2a73d4e823a00dc4ed30c86b553b8227d8", null ],
+      [ "SBGL_GFX_PROFILE_CULL_BEGIN", "sbgl__graphics__hal_8h.html#a6b5ddf1fff02018b73b233d9d30fd1b2aff8fa11ea2cae49eab2289eeafd1e471", null ],
+      [ "SBGL_GFX_PROFILE_CULL_END", "sbgl__graphics__hal_8h.html#a6b5ddf1fff02018b73b233d9d30fd1b2a7764d09455848135d8fa64ff348dc909", null ]
     ] ],
     [ "sbgl_gfx_AllocateTransient", "sbgl__graphics__hal_8h.html#aa45aff1bf8922d822d70af3a4fbc5f37", null ],
     [ "sbgl_gfx_BeginFrame", "sbgl__graphics__hal_8h.html#a703e4dc3892706834a8955a9d1c0e043", null ],
@@ -38,6 +45,9 @@ var sbgl__graphics__hal_8h =
     [ "sbgl_gfx_LoadShader", "sbgl__graphics__hal_8h.html#a76fe29f00656b11d023893f6c8356714", null ],
     [ "sbgl_gfx_MapBuffer", "sbgl__graphics__hal_8h.html#a911874cd656438b28353df0e54c228a2", null ],
     [ "sbgl_gfx_MemoryBarrier", "sbgl__graphics__hal_8h.html#a4428399b1c1fe1d51a2d9de668f910c7", null ],
+    [ "sbgl_gfx_ProfileHostBarrier", "sbgl__graphics__hal_8h.html#ac6ce357619d7abc1a30235a66ffb901b", null ],
+    [ "sbgl_gfx_ProfileMark", "sbgl__graphics__hal_8h.html#abe5f3e01cb2ddc46a25ce69b8f3bf209", null ],
+    [ "sbgl_gfx_ProfileRead", "sbgl__graphics__hal_8h.html#a547da89d3844a71c1ad8745916425924", null ],
     [ "sbgl_gfx_PushConstants", "sbgl__graphics__hal_8h.html#a848c58bd9048758ea6af96d4631ff537", null ],
     [ "sbgl_gfx_Shutdown", "sbgl__graphics__hal_8h.html#a0479c120e9bee08a47469c2392277149", null ],
     [ "sbgl_gfx_UnmapBuffer", "sbgl__graphics__hal_8h.html#a57c017245228d0184dcb81b3c666bdd0", null ]

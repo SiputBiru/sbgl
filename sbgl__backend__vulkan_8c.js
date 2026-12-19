@@ -16,6 +16,7 @@ var sbgl__backend__vulkan_8c =
     [ "SBGL_MAX_FRAMES_IN_FLIGHT", "sbgl__backend__vulkan_8c.html#a6c4f0a43b15c4319fed2ee297e7981e3", null ],
     [ "SBGL_MAX_SWAPCHAIN_IMAGES", "sbgl__backend__vulkan_8c.html#a7401c1de18fa36eee1f02160d18fd5aa", null ],
     [ "SBGL_STATIC_HEAP_SIZE", "sbgl__backend__vulkan_8c.html#a57e48dd40a8b39881a91a4674e6681ce", null ],
+    [ "SBGL_TIMESTAMP_QUERIES_PER_FRAME", "sbgl__backend__vulkan_8c.html#ad047183af5de5c5cacdf6c112bb8302d", null ],
     [ "SBGL_TRANSIENT_BUFFER_SIZE", "sbgl__backend__vulkan_8c.html#a8ea1afdbe1cb6728a68673b85fcc1338", null ],
     [ "SBGL_VK_PUSH_CONSTANT_SIZE", "sbgl__backend__vulkan_8c.html#a264c12e54aab1808370e7ef4f6a24299", null ],
     [ "VK_NO_PROTOTYPES", "sbgl__backend__vulkan_8c.html#a2b337b495b8538a07f4009281b9799f7", null ],
@@ -75,6 +76,9 @@ var sbgl__backend__vulkan_8c =
     [ "sbgl_gfx_LoadShader", "sbgl__backend__vulkan_8c.html#a76fe29f00656b11d023893f6c8356714", null ],
     [ "sbgl_gfx_MapBuffer", "sbgl__backend__vulkan_8c.html#a385552edc6845bd9fc3dfc17035fedfe", null ],
     [ "sbgl_gfx_MemoryBarrier", "sbgl__backend__vulkan_8c.html#a4428399b1c1fe1d51a2d9de668f910c7", null ],
+    [ "sbgl_gfx_ProfileHostBarrier", "sbgl__backend__vulkan_8c.html#ac6ce357619d7abc1a30235a66ffb901b", null ],
+    [ "sbgl_gfx_ProfileMark", "sbgl__backend__vulkan_8c.html#abe5f3e01cb2ddc46a25ce69b8f3bf209", null ],
+    [ "sbgl_gfx_ProfileRead", "sbgl__backend__vulkan_8c.html#a547da89d3844a71c1ad8745916425924", null ],
     [ "sbgl_gfx_PushConstants", "sbgl__backend__vulkan_8c.html#a848c58bd9048758ea6af96d4631ff537", null ],
     [ "sbgl_gfx_Shutdown", "sbgl__backend__vulkan_8c.html#a0479c120e9bee08a47469c2392277149", null ],
     [ "sbgl_gfx_UnmapBuffer", "sbgl__backend__vulkan_8c.html#a686d2c58ed58a15dc76677057d3935b5", null ],
@@ -82,5 +86,7 @@ var sbgl__backend__vulkan_8c =
     [ "sbgl_to_vk_format", "sbgl__backend__vulkan_8c.html#a492f1ec2cecb61ac8438b16470231012", null ],
     [ "sbgl_vk_debug_callback", "sbgl__backend__vulkan_8c.html#a31c830f5455eb06ea21c3721292e633e", null ],
     [ "select_physical_device", "sbgl__backend__vulkan_8c.html#a4248a130792631b938856c786dd62eec", null ],
+    [ "timestamp_interval_ms", "sbgl__backend__vulkan_8c.html#a8bd6038e947e664d2129ea495ce3f68d", null ],
+    [ "timestamp_interval_valid", "sbgl__backend__vulkan_8c.html#a0f36e943870ed5cb9a96a6b20611f97d", null ],
     [ "sbgl_DefaultResourceLimits", "sbgl__backend__vulkan_8c.html#a701145f556bdb5b43e7b25e867fdd2c5", null ]
 ];

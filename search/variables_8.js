@@ -5,7 +5,7 @@ var searchData=
   ['head_2',['head',['../structSblArena.html#a7521b2329fa824fa309449deae27526b',1,'SblArena']]],
   ['header_3',['header',['../structsbgl__DrawPacket.html#aaa2f7ff5dcd79db37af23fa139f92aec',1,'sbgl_DrawPacket']]],
   ['heaptype_4',['heapType',['../structSBGL__VulkanBuffer.html#acf0fc0bc33bfb0b08c4e1e574282b901',1,'SBGL_VulkanBuffer']]],
-  ['height_5',['height',['../structsbgl__Window.html#a45199e5dcb4b687a579314de9d227bec',1,'sbgl_Window']]],
+  ['height_5',['height',['../structsbgl__Window.html#a45199e5dcb4b687a579314de9d227bec',1,'sbgl_Window::height'],['../structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960',1,'VoxelBenchmarkFrame::height']]],
   ['heightaddress_6',['heightAddress',['../structVoxelPushConstants.html#a4acecdabbe76b0ce732cca697ad2ed74',1,'VoxelPushConstants']]],
   ['hinstance_7',['hinstance',['../structsbgl__Window.html#aea7bd2cab889bb13a97506a56ab3b278',1,'sbgl_Window']]],
   ['hit_8',['hit',['../structsbgl__HitResult.html#ad5e8955a48e650c29cf5f7743aeed5bf',1,'sbgl_HitResult']]],

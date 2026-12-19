@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['performance_20telemetry_0',['Performance Telemetry',['../md_docs_2manual_2telemetry.html',1,'']]],
-  ['pipeline_1',['SBgl Rendering Pipeline',['../md_docs_2manual_2rendering__pipeline.html',1,'']]],
-  ['platform_20abstraction_20layer_2',['Platform Abstraction Layer',['../md_docs_2manual_2platform__abstraction.html',1,'']]]
+  ['m1_20pro_0',['Initial 3D Voxel Baseline: M1 Pro',['../md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html',1,'']]],
+  ['management_20architecture_1',['Memory Management Architecture',['../md_docs_2manual_2memory__management.html',1,'']]],
+  ['math_20library_20architecture_2',['Math Library Architecture',['../md_docs_2manual_2math__library.html',1,'']]],
+  ['memory_20management_20architecture_3',['Memory Management Architecture',['../md_docs_2manual_2memory__management.html',1,'']]]
 ];

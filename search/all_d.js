@@ -15,7 +15,7 @@ var searchData=
   ['heap_20range_20tracking_12',['Managed Heap Range Tracking',['../md_docs_2manual_2vulkan__backend.html#managed-heap-range-tracking',1,'']]],
   ['heaps_13',['The Three GPU Heaps',['../md_docs_2manual_2memory__management.html#the-three-gpu-heaps',1,'']]],
   ['heaptype_14',['heapType',['../structSBGL__VulkanBuffer.html#acf0fc0bc33bfb0b08c4e1e574282b901',1,'SBGL_VulkanBuffer']]],
-  ['height_15',['height',['../structsbgl__Window.html#a45199e5dcb4b687a579314de9d227bec',1,'sbgl_Window']]],
+  ['height_15',['height',['../structsbgl__Window.html#a45199e5dcb4b687a579314de9d227bec',1,'sbgl_Window::height'],['../structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960',1,'VoxelBenchmarkFrame::height']]],
   ['heightaddress_16',['heightAddress',['../structVoxelPushConstants.html#a4acecdabbe76b0ce732cca697ad2ed74',1,'VoxelPushConstants']]],
   ['heightmap_20example_17',['Heightmap example',['../md_docs_2manual_2voxel__rendering.html#heightmap-example',1,'']]],
   ['hello_5fwindow_2ec_18',['hello_window.c',['../hello__window_8c.html',1,'']]],

@@ -13,13 +13,14 @@ var searchData=
   ['unreleased_202026_2005_2014_10',['[Unreleased] - 2026-05-14',['../md_CHANGELOG.html#unreleased---2026-05-14',1,'']]],
   ['unresolved_20external_20symbol_20with_20mingw_11',['&quot;LNK2019: unresolved external symbol&quot; with MinGW',['../md_docs_2getting__started_2installation.html#lnk2019-unresolved-external-symbol-with-mingw',1,'']]],
   ['up_12',['up',['../structsbgl__Camera.html#a713095c012ed1dc743efb392fbc33fa9',1,'sbgl_Camera']]],
-  ['update_5fradius_13',['update_radius',['../voxel__main_8c.html#a1d5d5bdd012066eb5b58c1648b8ec147',1,'voxel_main.c']]],
-  ['updates_14',['Dynamic Vertex Updates',['../md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates',1,'']]],
-  ['use_20case_15',['Vertex Layout Use Case',['../md_docs_2manual_2rendering__pipeline.html#vertex-layout-use-case',1,'']]],
-  ['use_20constructors_16',['Why use Constructors?',['../md_docs_2manual_2math__library.html#why-use-constructors',1,'']]],
-  ['used_17',['used',['../structsbgl__GfxMemoryRange.html#abbfa2747677786e4e1a2acdfba40ad4f',1,'sbgl_GfxMemoryRange']]],
-  ['using_20default_20configuration_18',['Using Default Configuration',['../md_docs_2getting__started_2window__setup.html#using-default-configuration',1,'']]],
-  ['using_20msys2_20recommended_19',['Using MSYS2 (Recommended)',['../md_docs_2getting__started_2installation.html#using-msys2-recommended',1,'']]],
-  ['using_20standalone_20mingw_20',['Using Standalone MinGW',['../md_docs_2getting__started_2installation.html#using-standalone-mingw',1,'']]],
-  ['using_20the_20compute_20api_21',['Using the Compute API',['../md_docs_2COMPUTE.html#using-the-compute-api',1,'']]]
+  ['update_5fms_13',['update_ms',['../structVoxelBenchmarkFrame.html#a114b707ff84245e86337bb618fb27d73',1,'VoxelBenchmarkFrame']]],
+  ['update_5fradius_14',['update_radius',['../voxel__main_8c.html#a1d5d5bdd012066eb5b58c1648b8ec147',1,'voxel_main.c']]],
+  ['updates_15',['Dynamic Vertex Updates',['../md_docs_2manual_2rendering__pipeline.html#dynamic-vertex-updates',1,'']]],
+  ['use_20case_16',['Vertex Layout Use Case',['../md_docs_2manual_2rendering__pipeline.html#vertex-layout-use-case',1,'']]],
+  ['use_20constructors_17',['Why use Constructors?',['../md_docs_2manual_2math__library.html#why-use-constructors',1,'']]],
+  ['used_18',['used',['../structsbgl__GfxMemoryRange.html#abbfa2747677786e4e1a2acdfba40ad4f',1,'sbgl_GfxMemoryRange']]],
+  ['using_20default_20configuration_19',['Using Default Configuration',['../md_docs_2getting__started_2window__setup.html#using-default-configuration',1,'']]],
+  ['using_20msys2_20recommended_20',['Using MSYS2 (Recommended)',['../md_docs_2getting__started_2installation.html#using-msys2-recommended',1,'']]],
+  ['using_20standalone_20mingw_21',['Using Standalone MinGW',['../md_docs_2getting__started_2installation.html#using-standalone-mingw',1,'']]],
+  ['using_20the_20compute_20api_22',['Using the Compute API',['../md_docs_2COMPUTE.html#using-the-compute-api',1,'']]]
 ];

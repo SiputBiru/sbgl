@@ -11,10 +11,13 @@ var searchData=
   ['fov_5fy_8',['fov_y',['../structsbgl__Camera.html#a47e664d2dfa8c64c83478b14ae986450',1,'sbgl_Camera']]],
   ['fps_5fframes_9',['fps_frames',['../structsbgl__VoxelSystem.html#afee969cbd83048d6b6b4e87ec36638c0',1,'sbgl_VoxelSystem']]],
   ['fragmentshader_10',['fragmentShader',['../structsbgl__PipelineConfig.html#a0003f91c82de21fcdcbe642bf150ea43',1,'sbgl_PipelineConfig']]],
-  ['frame_5fidx_11',['frame_idx',['../structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1',1,'sbgl_VoxelSystem']]],
-  ['framecount_12',['frameCount',['../structsbgl__InternalContext.html#aeb86033659b6bd19f962a9d8cd1375db',1,'sbgl_InternalContext']]],
-  ['framefatal_13',['frameFatal',['../structsbgl__GfxContext.html#a89ac5f29aa75d151272e976cad95975f',1,'sbgl_GfxContext']]],
-  ['framerendered_14',['frameRendered',['../structsbgl__GfxContext.html#a1ca50cfe5e0ec1b032459eb76f3f07fb',1,'sbgl_GfxContext']]],
-  ['framestartticks_15',['frameStartTicks',['../structsbgl__InternalContext.html#a1f9462d4951ac82410e6d45b2d54e905',1,'sbgl_InternalContext']]],
-  ['frameunavailable_16',['frameUnavailable',['../structsbgl__InternalContext.html#a39683082d1d3f4662e915e41f95cfc82',1,'sbgl_InternalContext']]]
+  ['frame_11',['frame',['../structsbgl__VoxelProfileSample.html#ab12d86e0aa897bb7aadac1a180d74231',1,'sbgl_VoxelProfileSample']]],
+  ['frame_5fidx_12',['frame_idx',['../structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1',1,'sbgl_VoxelSystem']]],
+  ['frame_5fms_13',['frame_ms',['../structVoxelBenchmarkFrame.html#ac749317f4624920d00418193d06fa9f5',1,'VoxelBenchmarkFrame']]],
+  ['framecount_14',['frameCount',['../structsbgl__InternalContext.html#aeb86033659b6bd19f962a9d8cd1375db',1,'sbgl_InternalContext']]],
+  ['framefatal_15',['frameFatal',['../structsbgl__GfxContext.html#a89ac5f29aa75d151272e976cad95975f',1,'sbgl_GfxContext']]],
+  ['framerendered_16',['frameRendered',['../structsbgl__GfxContext.html#a1ca50cfe5e0ec1b032459eb76f3f07fb',1,'sbgl_GfxContext']]],
+  ['frames_17',['frames',['../structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571',1,'VoxelBenchmark']]],
+  ['framestartticks_18',['frameStartTicks',['../structsbgl__InternalContext.html#a1f9462d4951ac82410e6d45b2d54e905',1,'sbgl_InternalContext']]],
+  ['frameunavailable_19',['frameUnavailable',['../structsbgl__InternalContext.html#a39683082d1d3f4662e915e41f95cfc82',1,'sbgl_InternalContext']]]
 ];

@@ -14,6 +14,7 @@ var annotated_dup =
     [ "sbgl_GfxHeapMemory", "structsbgl__GfxHeapMemory.html", "structsbgl__GfxHeapMemory" ],
     [ "sbgl_GfxManagedHeap", "structsbgl__GfxManagedHeap.html", "structsbgl__GfxManagedHeap" ],
     [ "sbgl_GfxMemoryRange", "structsbgl__GfxMemoryRange.html", "structsbgl__GfxMemoryRange" ],
+    [ "sbgl_GfxProfileTimings", "structsbgl__GfxProfileTimings.html", "structsbgl__GfxProfileTimings" ],
     [ "sbgl_GfxStaticHeap", "structsbgl__GfxStaticHeap.html", "structsbgl__GfxStaticHeap" ],
     [ "sbgl_GfxTransientAllocation", "structsbgl__GfxTransientAllocation.html", "structsbgl__GfxTransientAllocation" ],
     [ "sbgl_HitResult", "structsbgl__HitResult.html", "structsbgl__HitResult" ],
@@ -43,6 +44,7 @@ var annotated_dup =
     [ "sbgl_VertexAttribute", "structsbgl__VertexAttribute.html", "structsbgl__VertexAttribute" ],
     [ "sbgl_VertexLayout", "structsbgl__VertexLayout.html", "structsbgl__VertexLayout" ],
     [ "sbgl_VoxelConfig", "structsbgl__VoxelConfig.html", "structsbgl__VoxelConfig" ],
+    [ "sbgl_VoxelProfileSample", "structsbgl__VoxelProfileSample.html", "structsbgl__VoxelProfileSample" ],
     [ "sbgl_VoxelSystem", "structsbgl__VoxelSystem.html", "structsbgl__VoxelSystem" ],
     [ "SBGL_VulkanBuffer", "structSBGL__VulkanBuffer.html", "structSBGL__VulkanBuffer" ],
     [ "SBGL_VulkanComputePipeline", "structSBGL__VulkanComputePipeline.html", "structSBGL__VulkanComputePipeline" ],
@@ -53,6 +55,9 @@ var annotated_dup =
     [ "SblArena", "structSblArena.html", "structSblArena" ],
     [ "SblArenaBlock", "structSblArenaBlock.html", "structSblArenaBlock" ],
     [ "SblArenaMark", "structSblArenaMark.html", "structSblArenaMark" ],
+    [ "VoxelBenchmark", "structVoxelBenchmark.html", "structVoxelBenchmark" ],
+    [ "VoxelBenchmarkFrame", "structVoxelBenchmarkFrame.html", "structVoxelBenchmarkFrame" ],
+    [ "VoxelBenchmarkOptions", "structVoxelBenchmarkOptions.html", "structVoxelBenchmarkOptions" ],
     [ "VoxelPool", "structVoxelPool.html", "structVoxelPool" ],
     [ "VoxelPushConstants", "structVoxelPushConstants.html", "structVoxelPushConstants" ]
 ];

@@ -117,26 +117,28 @@ Collaboration diagram for sbgl_VoxelSystem:</div>
 <div class="dyncontent">
 <div class="center"><img src="structsbgl__VoxelSystem__coll__graph.png" border="0" usemap="#asbgl__VoxelSystem_coll__map" alt="Collaboration graph"/></div>
 <map name="asbgl__VoxelSystem_coll__map" id="asbgl__VoxelSystem_coll__map">
-<area shape="rect" title="Internal state for the voxel system. This structure adheres to Data&#45;Oriented Design principles by mai..." alt="" coords="235,198,363,223"/>
+<area shape="rect" title="Internal state for the voxel system. This structure adheres to Data&#45;Oriented Design principles by mai..." alt="" coords="345,198,474,223"/>
 <area shape="rect" href="structsbgl__Context.html" title="Engine context." alt="" coords="5,109,102,135"/>
-<area shape="poly" title=" " alt="" coords="83,141,137,171,186,187,235,198,233,203,185,192,135,176,80,146"/>
+<area shape="poly" title=" " alt="" coords="82,141,108,158,137,171,190,186,245,196,345,206,345,211,245,202,189,192,135,176,105,162,79,146"/>
 <area shape="rect" href="structSblArena.html" title="Arena allocator." alt="" coords="126,109,200,135"/>
-<area shape="poly" title=" " alt="" coords="163,150,165,162,171,172,184,184,199,193,235,204,233,209,197,198,181,188,166,175,160,163,158,151"/>
+<area shape="poly" title=" " alt="" coords="162,150,165,162,170,172,198,187,242,197,345,206,345,211,242,202,196,192,167,176,160,164,157,151"/>
 <area shape="rect" href="structSblArenaBlock.html" title="A single block of memory in the arena." alt="" coords="109,5,216,31"/>
 <area shape="poly" title=" " alt="" coords="166,47,166,109,160,109,160,47"/>
 <area shape="poly" title=" " alt="" coords="233,9,243,18,235,27,217,30,216,25,233,22,238,18,230,13"/>
 <area shape="rect" href="structVoxelPool.html" title="VoxelPool manages a fixed number of slots for voxel chunks. It uses a flat array layout to maintain c..." alt="" coords="370,109,449,135"/>
-<area shape="poly" title=" " alt="" coords="384,146,316,199,313,195,381,142"/>
+<area shape="poly" title=" " alt="" coords="412,150,412,197,407,197,407,150"/>
 <area shape="rect" href="structsbgl__ivec3.html" title="3D integer vector for chunk coordinates." alt="" coords="338,5,422,31"/>
-<area shape="poly" title=" " alt="" coords="339,41,296,69,277,88,262,110,258,133,264,156,276,178,290,196,285,199,272,181,259,158,252,133,257,108,273,85,293,65,336,36"/>
+<area shape="poly" title=" " alt="" coords="336,40,303,58,273,81,263,93,257,106,256,119,262,133,280,155,303,172,355,195,353,200,300,177,276,159,257,136,251,120,252,105,259,90,270,77,300,54,334,35"/>
 <area shape="poly" title=" " alt="" coords="390,45,409,108,403,109,385,47"/>
 <area shape="rect" href="structsbgl__AABB.html" title="Axis&#45;Aligned Bounding Box (AABB)." alt="" coords="596,109,684,135"/>
-<area shape="poly" title=" " alt="" coords="602,144,517,176,438,194,364,205,363,200,437,189,515,171,600,139"/>
+<area shape="poly" title=" " alt="" coords="599,143,517,176,449,200,447,195,515,171,597,139"/>
 <area shape="rect" href="unionsbgl__Vec3.html" title="3D Vector, 16&#45;byte aligned and padded for SIMD safety." alt="" coords="474,5,556,31"/>
-<area shape="poly" title=" " alt="" coords="510,47,493,91,480,115,463,136,438,159,409,176,351,199,349,195,407,171,435,154,460,133,475,112,488,89,505,45"/>
+<area shape="poly" title=" " alt="" coords="508,46,482,107,444,175,424,199,420,196,439,172,477,105,503,44"/>
 <area shape="poly" title=" " alt="" coords="543,39,627,106,624,111,540,43"/>
 <area shape="rect" href="unionsbgl__Vec4.html" title="4D Vector, 16&#45;byte aligned." alt="" coords="599,5,681,31"/>
 <area shape="poly" title=" " alt="" coords="643,47,643,109,638,109,638,47"/>
+<area shape="rect" href="structsbgl__VoxelProfileSample.html" title=" " alt="" coords="709,109,873,135"/>
+<area shape="poly" title=" " alt="" coords="741,142,619,176,475,203,474,198,618,171,739,137"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -208,11 +210,23 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a6b622c31483a7d7092f40147e1fce930" id="r_a6b622c31483a7d7092f40147e1fce930"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b622c31483a7d7092f40147e1fce930">last_update_time</a></td></tr>
 <tr class="memdesc:a6b622c31483a7d7092f40147e1fce930"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time of the previous update for delta calculation.  <br /></td></tr>
 <tr class="separator:a6b622c31483a7d7092f40147e1fce930"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08c51fb87c46db0dc44a61283348bf92" id="r_a08c51fb87c46db0dc44a61283348bf92"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08c51fb87c46db0dc44a61283348bf92">profiling</a></td></tr>
+<tr class="separator:a08c51fb87c46db0dc44a61283348bf92"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ad55c13f5366311446f72226a8eff3b" id="r_a6ad55c13f5366311446f72226a8eff3b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a></td></tr>
+<tr class="separator:a6ad55c13f5366311446f72226a8eff3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a27bec47f633bdc0ef641c850987d3618" id="r_a27bec47f633bdc0ef641c850987d3618"><td class="memItemLeft" >struct {&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c13ee1252c4eae9aa6ce3a419e7a539" id="r_a1c13ee1252c4eae9aa6ce3a419e7a539"><td class="memItemLeft" >&#160;&#160;&#160;bool&#160;&#160;&#160;<a class="el" href="#aea7307cd5ad3f82ef380e49bf058acb3">pending</a>&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
+<tr class="separator:a1c13ee1252c4eae9aa6ce3a419e7a539"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a40c1b313d9c2a821d950b5d69347895d" id="r_a40c1b313d9c2a821d950b5d69347895d"><td class="memItemLeft" >&#160;&#160;&#160;<a class="el" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a>&#160;&#160;&#160;<a class="el" href="#aab74a477abe237ad09205c3144de1603">sample</a>&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
+<tr class="separator:a40c1b313d9c2a821d950b5d69347895d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a27bec47f633bdc0ef641c850987d3618" id="r_a27bec47f633bdc0ef641c850987d3618"><td class="memItemLeft" valign="top">}&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27bec47f633bdc0ef641c850987d3618">profile</a> [<a class="el" href="sbgl__voxel__profile_8h.html#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>]&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
+<tr class="separator:a27bec47f633bdc0ef641c850987d3618"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Internal state for the voxel system. This structure adheres to Data-Oriented Design principles by maintaining contiguous arrays and minimizing pointer indirection. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00070">70</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00072">72</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
 <a id="a7aac72da414377288c88873ee2b7c293" name="a7aac72da414377288c88873ee2b7c293"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7aac72da414377288c88873ee2b7c293">&#9670;&#160;</a></span>aabbBuf</h2>
@@ -228,7 +242,7 @@ Data Fields</h2></td></tr>
 
 <p>GPU buffer storing Axis-Aligned Bounding Boxes for culling. Double-buffered. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00105">105</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00107">107</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -246,7 +260,7 @@ Data Fields</h2></td></tr>
 
 <p>Current world-space position of the camera. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00125">125</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00127">127</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -264,7 +278,7 @@ Data Fields</h2></td></tr>
 
 <p>Radius (in chunks) for visibility and generation logic. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00081">81</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00083">83</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -282,7 +296,7 @@ Data Fields</h2></td></tr>
 
 <p>CPU-side mirror of AABB data to avoid mapping the previous frame's GPU buffer. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00108">108</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00110">110</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -300,7 +314,7 @@ Data Fields</h2></td></tr>
 
 <p>Pointer to the active engine context. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00072">72</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00074">74</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -318,7 +332,7 @@ Data Fields</h2></td></tr>
 
 <p>Compute pipeline for frustum culling and indirect command generation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00093">93</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00095">95</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -336,7 +350,7 @@ Data Fields</h2></td></tr>
 
 <p>Enables console output for performance metrics. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00084">84</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00086">86</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -354,7 +368,7 @@ Data Fields</h2></td></tr>
 
 <p>Frame counter for FPS calculation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00137">137</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00139">139</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -372,7 +386,7 @@ Data Fields</h2></td></tr>
 
 <p>Monotonically increasing index for double-buffer rotation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00128">128</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00130">130</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -390,7 +404,7 @@ Data Fields</h2></td></tr>
 
 <p>Compute pipeline for initial chunk generation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00087">87</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00089">89</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -408,7 +422,7 @@ Data Fields</h2></td></tr>
 
 <p>Double-buffered GPU storage for indirect draw commands. Double buffering prevents CPU-GPU synchronization stalls during command recording. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00114">114</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00116">116</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -426,7 +440,7 @@ Data Fields</h2></td></tr>
 
 <p>GPU buffer containing per-instance data for visible chunks. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00099">99</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00101">101</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -444,7 +458,7 @@ Data Fields</h2></td></tr>
 
 <p>World-space chunk coordinates of the camera in the previous frame. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00122">122</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00124">124</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -462,7 +476,7 @@ Data Fields</h2></td></tr>
 
 <p>Time of the previous update for delta calculation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00140">140</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00142">142</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -480,7 +494,7 @@ Data Fields</h2></td></tr>
 
 <p>GPU buffer storing the presence mask for all active chunks. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00096">96</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00098">98</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -498,7 +512,23 @@ Data Fields</h2></td></tr>
 
 <p>GPU buffer storing the material palette attributes. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00102">102</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00104">104</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+
+</div>
+</div>
+<a id="aea7307cd5ad3f82ef380e49bf058acb3" name="aea7307cd5ad3f82ef380e49bf058acb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea7307cd5ad3f82ef380e49bf058acb3">&#9670;&#160;</a></span>pending</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelSystem::pending</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00147">147</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -516,7 +546,7 @@ Data Fields</h2></td></tr>
 
 <p>Pointer to the CPU-side management pool for chunk slots. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00078">78</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00080">80</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -534,7 +564,69 @@ Data Fields</h2></td></tr>
 
 <p>Arena for the CPU-side management pool for chunk slots. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00075">75</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00077">77</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+
+</div>
+</div>
+<a id="a27bec47f633bdc0ef641c850987d3618" name="a27bec47f633bdc0ef641c850987d3618"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27bec47f633bdc0ef641c850987d3618">&#9670;&#160;</a></span>[struct]</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct  { ... }  sbgl_VoxelSystem::profile[<a class="el" href="sbgl__voxel__profile_8h.html#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6ad55c13f5366311446f72226a8eff3b" name="a6ad55c13f5366311446f72226a8eff3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ad55c13f5366311446f72226a8eff3b">&#9670;&#160;</a></span>profile_recording</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelSystem::profile_recording</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00145">145</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+
+</div>
+</div>
+<a id="a08c51fb87c46db0dc44a61283348bf92" name="a08c51fb87c46db0dc44a61283348bf92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08c51fb87c46db0dc44a61283348bf92">&#9670;&#160;</a></span>profiling</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelSystem::profiling</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00144">144</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+
+</div>
+</div>
+<a id="aab74a477abe237ad09205c3144de1603" name="aab74a477abe237ad09205c3144de1603"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab74a477abe237ad09205c3144de1603">&#9670;&#160;</a></span>sample</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> sbgl_VoxelSystem::sample</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00148">148</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -552,7 +644,7 @@ Data Fields</h2></td></tr>
 
 <p>GPU storage for shell/active instance counts. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00119">119</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00121">121</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -570,7 +662,7 @@ Data Fields</h2></td></tr>
 
 <p>Compute pipeline for shell/boundary processing. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00090">90</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00092">92</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -588,7 +680,7 @@ Data Fields</h2></td></tr>
 
 <p>Timer for periodic telemetry reporting. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00134">134</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00136">136</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>
@@ -606,7 +698,7 @@ Data Fields</h2></td></tr>
 
 <p>Total number of frames processed for LRU tracking. </p>
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00131">131</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00133">133</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
 
 </div>
 </div>

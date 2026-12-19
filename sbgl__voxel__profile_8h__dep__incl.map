@@ -1,0 +1,11 @@
+<map id="src/voxel/sbgl_voxel_profile.h" name="src/voxel/sbgl_voxel_profile.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="198,5,337,46"/>
+<area shape="rect" id="Node000002" href="$voxel__benchmark_8h.html" title=" " alt="" coords="105,94,257,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,59,202,95,199,92,235,55"/>
+<area shape="rect" id="Node000005" href="$sbgl__voxel_8c.html" title="Internal implementation of the voxel rendering system." alt="" coords="280,102,428,127"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="300,55,344,99,341,103,296,59"/>
+<area shape="rect" id="Node000003" href="$voxel3D__main_8c.html" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="5,183,173,223"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="151,147,112,184,108,180,147,143"/>
+<area shape="rect" id="Node000004" href="$voxel__benchmark_8c.html" title=" " alt="" coords="197,183,349,223"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="215,143,254,180,250,184,211,147"/>
+</map>

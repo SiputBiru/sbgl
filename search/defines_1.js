@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['pack_5fcol_0',['PACK_COL',['../batch__main_8c.html#ade058754e65f500ac8f81af10afbe3c8',1,'PACK_COL:&#160;batch_main.c'],['../camera__main_8c.html#ade058754e65f500ac8f81af10afbe3c8',1,'PACK_COL:&#160;camera_main.c']]],
-  ['pack_5fpos_1',['PACK_POS',['../batch__main_8c.html#ac18dbf738c082045e0abd4631815a605',1,'PACK_POS:&#160;batch_main.c'],['../camera__main_8c.html#ac18dbf738c082045e0abd4631815a605',1,'PACK_POS:&#160;camera_main.c']]]
+  ['max_5fbenchmark_5fframes_0',['MAX_BENCHMARK_FRAMES',['../voxel__benchmark_8c.html#ad5a9aef32c35624a99be4014b624a632',1,'voxel_benchmark.c']]]
 ];

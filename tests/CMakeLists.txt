@@ -72,6 +72,9 @@ add_internal_test(gpu_memory_test gpu_memory_test.c)
 target_sources(gpu_memory_test PRIVATE "${CMAKE_SOURCE_DIR}/src/core/sbgl_log.c")
 target_compile_definitions(gpu_memory_test PRIVATE ${SBGL_PLATFORM_DEFINITIONS})
 target_link_libraries(gpu_memory_test PRIVATE volk)
+add_internal_test(voxel_benchmark_test voxel_benchmark_test.c)
+target_sources(voxel_benchmark_test PRIVATE "${CMAKE_SOURCE_DIR}/examples/voxels/voxel_benchmark.c")
+target_include_directories(voxel_benchmark_test PRIVATE "${CMAKE_SOURCE_DIR}/examples/voxels")
 
 add_engine_test(voxel_pool_test voxel_pool_test.c)
 add_test(NAME voxel_pool_test COMMAND voxel_pool_test)
@@ -95,7 +98,7 @@ add_test(NAME voxel_logic_test COMMAND voxel_logic_test)
 set_tests_properties(
   math_test arena_test checkerboard_logic_test voxel_bitmask_test input_test
   gpu_memory_test voxel_pool_test batcher_test packet_packing_test sort_test
-  heightmap_test voxel_logic_test
+  heightmap_test voxel_logic_test voxel_benchmark_test
   PROPERTIES LABELS cpu
 )
 set_tests_properties(core_flags_test PROPERTIES LABELS mocked-core)
@@ -109,12 +112,28 @@ add_test(NAME voxel_compute_test COMMAND voxel_compute_test)
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
 
-set_tests_properties(compute_test voxel_compute_test voxel_visibility_test
+add_engine_test(voxel_profile_test voxel_profile_test.c)
+add_test(NAME voxel_profile_test COMMAND voxel_profile_test)
+
+set_tests_properties(compute_test voxel_compute_test voxel_visibility_test voxel_profile_test
     PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
                FAIL_REGULAR_EXPRESSION "Validation Error")
 if(APPLE)
-    set_property(TEST compute_test voxel_compute_test voxel_visibility_test
+    set_property(TEST compute_test voxel_compute_test voxel_visibility_test voxel_profile_test
         APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+endif()
+
+if(TARGET voxel3D_main)
+    add_test(NAME voxel_benchmark_smoke COMMAND voxel3D_main --benchmark
+        --warmup 2 --stationary 2 --moving 3 --validation
+        --csv "${CMAKE_CURRENT_BINARY_DIR}/voxel-benchmark-smoke.csv")
+    set_tests_properties(voxel_benchmark_smoke PROPERTIES
+        LABELS "gui;gpu" TIMEOUT 120 RUN_SERIAL TRUE
+        PASS_REGULAR_EXPRESSION "chunks: generated=84"
+        FAIL_REGULAR_EXPRESSION "Validation Error")
+    if(APPLE)
+        set_property(TEST voxel_benchmark_smoke APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+    endif()
 endif()
 
 if(APPLE AND NOT SBGL_BUILD_STANDALONE)

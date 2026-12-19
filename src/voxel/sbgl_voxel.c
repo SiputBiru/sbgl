@@ -7,6 +7,8 @@
 #include "sbgl_pool.h"
 #include "core/sbl_arena.h"
 #include "core/sbgl_context_internal.h"
+#include "backend/sbgl_graphics_hal.h"
+#include "voxel/sbgl_voxel_profile.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -138,7 +140,78 @@ struct sbgl_VoxelSystem {
 
   /** @brief Time of the previous update for delta calculation. */
   double last_update_time;
+
+  bool profiling;
+  bool profile_recording;
+  struct {
+    bool pending;
+    sbgl_VoxelProfileSample sample;
+  } profile[SBGL_VOXEL_PROFILE_SLOTS];
 };
+
+static sbgl_VoxelProfileSample profile_collect(sbgl_VoxelSystem* sys, uint32_t frame) {
+  sbgl_VoxelProfileSample sample = sys->profile[frame].sample;
+  sbgl_GfxProfileTimings timings;
+  if (sbgl_gfx_ProfileRead(sbgl_GetGraphicsContext(sys->ctx), frame, &timings)) {
+    sample.generation_valid = timings.generation_valid;
+    sample.cull_valid = timings.cull_valid;
+    sample.render_valid = timings.render_valid;
+    sample.generation_ms = timings.generation_ms;
+    sample.cull_ms = timings.cull_ms;
+    sample.render_ms = timings.render_ms;
+  }
+  sbgl_IndirectCommand* commands = (sbgl_IndirectCommand*)sbgl_MapBuffer(sys->ctx, sys->indirectCmdBuf[frame]);
+  if (commands) {
+    sample.counts_valid = true;
+    for (uint32_t i = 0; i < sys->pool->capacity; i++) {
+      if (commands[i].instanceCount) {
+        sample.visible_chunks++;
+        sample.instances += commands[i].instanceCount;
+      }
+    }
+    sbgl_UnmapBuffer(sys->ctx, sys->indirectCmdBuf[frame]);
+  }
+  sys->profile[frame].pending = false;
+  return sample;
+}
+
+void sbgl_voxel_profile_enable(sbgl_VoxelSystem* sys) {
+  if (sys) sys->profiling = true;
+}
+
+bool sbgl_voxel_profile_begin(sbgl_VoxelSystem* sys, uint64_t frame,
+                              sbgl_VoxelProfileSample* completed, bool* has_completed) {
+  if (!sys || !sys->profiling || !completed || !has_completed ||
+      !sbgl_GetActiveGraphicsContext(sys->ctx))
+    return false;
+  uint32_t slot = sbgl_GetFrameIndex(sys->ctx);
+  if (slot >= SBGL_VOXEL_PROFILE_SLOTS)
+    return false;
+  *has_completed = sys->profile[slot].pending;
+  if (*has_completed)
+    *completed = profile_collect(sys, slot);
+  sys->profile[slot].sample = (sbgl_VoxelProfileSample){ .frame = frame };
+  sys->frame_idx = slot;
+  sys->profile_recording = true;
+  return true;
+}
+
+void sbgl_voxel_profile_submitted(sbgl_VoxelSystem* sys) {
+  if (sys && sys->profile_recording) {
+    sys->profile[sys->frame_idx].pending = true;
+    sys->profile_recording = false;
+  }
+}
+
+uint32_t sbgl_voxel_profile_drain(sbgl_VoxelSystem* sys,
+                                  sbgl_VoxelProfileSample completed[SBGL_VOXEL_PROFILE_SLOTS]) {
+  if (!sys || !completed) return 0;
+  uint32_t count = 0;
+  for (uint32_t i = 0; i < SBGL_VOXEL_PROFILE_SLOTS; i++)
+    if (sys->profile[i].pending)
+      completed[count++] = profile_collect(sys, i);
+  return count;
+}
 
 sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* config) {
   /*
@@ -292,6 +365,9 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
    * correct double-buffering.
    */
   sys->frame_idx = sbgl_GetFrameIndex(sys->ctx);
+  sbgl_GfxContext* profileGfx = sys->profile_recording
+    ? sbgl_GetActiveGraphicsContext(sys->ctx) : NULL;
+  if (profileGfx) sbgl_gfx_ProfileMark(profileGfx, SBGL_GFX_PROFILE_GENERATION_BEGIN);
 
   double currentTime = sbgl_GetTime(sys->ctx);
   float dt = (float)(currentTime - sys->last_update_time);
@@ -345,6 +421,7 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
           int32_t slot = VoxelPool_AcquireSlot(sys->pool, pos, &is_new);
 
           if (is_new) {
+            if (profileGfx) sys->profile[sys->frame_idx].sample.generated_chunks++;
             uint64_t maskAddr = maskBaseAddr + (slot * 65536);
             uint64_t instAddr = instBaseAddr + (slot * 65536 * 8);
             uint64_t countAddr = shellCountsBaseAddr + (slot * 4);
@@ -430,6 +507,11 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
   }
 
   VoxelPool_UpdateFrame(sys->pool, sys->total_frames++);
+  if (profileGfx) {
+    for (uint32_t i = 0; i < sys->pool->capacity; i++)
+      sys->profile[sys->frame_idx].sample.active_chunks += sys->pool->active[i] != 0;
+    sbgl_gfx_ProfileMark(profileGfx, SBGL_GFX_PROFILE_GENERATION_END);
+  }
 }
 
 
@@ -441,6 +523,9 @@ void sbgl_Voxel_Cull(sbgl_VoxelSystem* sys, sbgl_Mat4 view_proj) {
    * This is done outside the main render pass to avoid validation errors.
    */
   sbgl_BeginCompute(sys->ctx);
+  sbgl_GfxContext* profileGfx = sys->profile_recording
+    ? sbgl_GetActiveGraphicsContext(sys->ctx) : NULL;
+  if (profileGfx) sbgl_gfx_ProfileMark(profileGfx, SBGL_GFX_PROFILE_CULL_BEGIN);
 
   /* Ensure any prior host writes to mapped buffers are visible. */
   sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_HOST_TO_COMPUTE);
@@ -481,6 +566,11 @@ void sbgl_Voxel_Cull(sbgl_VoxelSystem* sys, sbgl_Mat4 view_proj) {
   sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_INDIRECT);
   sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_GRAPHICS);
 
+  if (profileGfx) {
+    sbgl_gfx_ProfileMark(profileGfx, SBGL_GFX_PROFILE_CULL_END);
+    /* The readback is performed only after this slot's submission fence signals. */
+    sbgl_gfx_ProfileHostBarrier(profileGfx);
+  }
   sbgl_EndCompute(sys->ctx);
 }
 

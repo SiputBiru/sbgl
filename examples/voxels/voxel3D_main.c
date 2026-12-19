@@ -7,6 +7,8 @@
 #include "sbgl_camera.h"
 #include "sbgl_math.h"
 #include "sbgl_voxel.h"
+#include "voxel_benchmark.h"
+#include "core/sbgl_platform.h"
 #include <stdio.h>
 #include "voxel3D_vert.h"
 #include "voxel3D_frag.h"
@@ -21,21 +23,40 @@ typedef struct {
 	uint64_t paletteAddress;
 } RenderPushConstants;
 
-int main(void) {
+int main(int argc, char** argv) {
+	VoxelBenchmarkOptions benchmarkOptions;
+	if (!voxel_benchmark_parse(argc, argv, &benchmarkOptions)) {
+		fprintf(stderr, "Usage: %s [--benchmark [--warmup N] [--stationary N] "
+		        "[--moving N] [--csv FILE] [--validation]]\n", argv[0]);
+		return 2;
+	}
 	/*
 	 * Initialize the SBgl framework with a standard window configuration.
 	 */
-	sbgl_InitResult res = sbgl_Init(1280, 720, "SBgl Zero-Sync Infinite Voxels");
+	sbgl_InitConfig initConfig = sbgl_DefaultInitConfig;
+	initConfig.windowWidth = 1280;
+	initConfig.windowHeight = 720;
+	initConfig.windowTitle = "SBgl Zero-Sync Infinite Voxels";
+	if (benchmarkOptions.enabled)
+		initConfig.enableValidation = benchmarkOptions.validation;
+	/* Platform clocks do not depend on a window, so initialization can be timed too. */
+	uint64_t initStart = benchmarkOptions.enabled ? sbgl_os_GetPerfCount(NULL) : 0;
+	sbgl_InitResult res = sbgl_InitWithConfig(&initConfig);
+	uint64_t initEnd = benchmarkOptions.enabled ? sbgl_os_GetPerfCount(NULL) : 0;
 	if (res.error != SBGL_SUCCESS) {
 		return 1;
 	}
 	sbgl_Context* ctx = res.ctx;
+	double initMs = benchmarkOptions.enabled
+	  ? (double)(initEnd - initStart) * 1000.0 / (double)sbgl_os_GetPerfFreq(NULL) : 0.0;
+	double setupStart = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
 
 	/*
 	 * Create the voxel system. This encapsulates all GPU resource management,
 	 * compute pipelines, and chunk management logic.
 	 */
-	sbgl_VoxelConfig vConfig = { .max_slots = 256, .chunk_radius = 3, .enable_telemetry = true };
+	sbgl_VoxelConfig vConfig = { .max_slots = 256, .chunk_radius = 3,
+	                             .enable_telemetry = !benchmarkOptions.enabled };
 	sbgl_VoxelSystem* voxelSys = sbgl_Voxel_Create(ctx, &vConfig);
 
 	if (!voxelSys) {
@@ -83,6 +104,32 @@ int main(void) {
 	for (uint32_t i = 0; i < 36; i++)
 		idxs[i] = i;
 	sbgl_Buffer iBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_INDEX, sizeof(idxs), idxs);
+	if (iBuf == SBGL_INVALID_HANDLE) {
+		fprintf(stderr, "Failed to create index buffer\n");
+		sbgl_Voxel_Destroy(voxelSys);
+		sbgl_DestroyPipeline(ctx, renderPipe);
+		sbgl_DestroyShader(ctx, vertShader);
+		sbgl_DestroyShader(ctx, fragShader);
+		sbgl_Shutdown(ctx);
+		return 1;
+	}
+
+	VoxelBenchmark benchmark = { 0 };
+	double setupMs = benchmarkOptions.enabled ? (sbgl_GetTime(ctx) - setupStart) * 1000.0 : 0.0;
+	if (benchmarkOptions.enabled) {
+		if (!voxel_benchmark_init(&benchmark, &benchmarkOptions)) {
+			fprintf(stderr, "Failed to allocate benchmark samples\n");
+			sbgl_DeviceWaitIdle(ctx);
+			sbgl_Voxel_Destroy(voxelSys);
+			sbgl_DestroyPipeline(ctx, renderPipe);
+			sbgl_DestroyShader(ctx, vertShader);
+			sbgl_DestroyShader(ctx, fragShader);
+			sbgl_DestroyBuffer(ctx, iBuf);
+			sbgl_Shutdown(ctx);
+			return 1;
+		}
+		sbgl_voxel_profile_enable(voxelSys);
+	}
 
 	/*
 	 * Setup the interactive camera system.
@@ -96,27 +143,53 @@ int main(void) {
 	float moveSpeed = 400.0f, sensitivity = 0.005f;
 	double lastTime = sbgl_GetTime(ctx);
 
-	printf("--- Voxel Controls ---\n");
-	printf("W/A/S/D: Move\n");
-	printf("Q/E: Vertical Move\n");
-	printf("TAB: Lock/Unlock Mouse\n");
-	printf("ESC: Exit\n");
-	printf("----------------------\n");
+	if (!benchmarkOptions.enabled) {
+		printf("--- Voxel Controls ---\n");
+		printf("W/A/S/D: Move\n");
+		printf("Q/E: Vertical Move\n");
+		printf("TAB: Lock/Unlock Mouse\n");
+		printf("ESC: Exit\n");
+		printf("----------------------\n");
+	}
 
-	while (!sbgl_WindowShouldClose(ctx)) {
+	uint32_t benchmarkFrame = 0, skippedFrames = 0;
+	bool benchmarkOk = true;
+	while (!sbgl_WindowShouldClose(ctx) &&
+	       (!benchmarkOptions.enabled || benchmarkFrame < benchmark.count)) {
 		double currentTime = sbgl_GetTime(ctx);
 		float dt = (float)(currentTime - lastTime);
 		lastTime = currentTime;
 
 		/* Ensure event polling and GPU command buffer start happen before input query */
 		sbgl_BeginCompute(ctx);
+		double afterBegin = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
+
+		if (benchmarkOptions.enabled) {
+			sbgl_VoxelProfileSample completed;
+			bool hasCompleted;
+			if (!sbgl_voxel_profile_begin(voxelSys, benchmarkFrame, &completed, &hasCompleted)) {
+				sbgl_Result result = sbgl_GetResult(ctx);
+				sbgl_EndDrawing(ctx);
+				if (result != SBGL_SUCCESS || ++skippedFrames > 120) {
+					fprintf(stderr, "Benchmark could not start a frame (result %d)\n", result);
+					benchmarkOk = false;
+					break;
+				}
+				continue;
+			}
+			if (hasCompleted && !voxel_benchmark_complete(&benchmark, &completed)) {
+				fprintf(stderr, "Duplicate or invalid completed benchmark frame\n");
+				benchmarkOk = false;
+				break;
+			}
+		}
 
 		const sbgl_InputState* input = sbgl_GetInputState(ctx);
-		if (input->keysDown[SBGL_KEY_ESCAPE])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_ESCAPE])
 			break;
 
 		/* Handle Mouse Locking */
-		if (input->keysPressed[SBGL_KEY_TAB]) {
+		if (!benchmarkOptions.enabled && input->keysPressed[SBGL_KEY_TAB]) {
 			mouseLocked = !mouseLocked;
 			sbgl_SetMouseMode(ctx, mouseLocked ? SBGL_MOUSE_MODE_CAPTURED : SBGL_MOUSE_MODE_NORMAL);
 		}
@@ -138,17 +211,19 @@ int main(void) {
 		float velocity = moveSpeed * dt;
 
 		/* Handle Movement */
-		if (input->keysDown[SBGL_KEY_W])
+		if (benchmarkOptions.enabled)
+			camera.position.x = voxel_benchmark_camera_x(&benchmarkOptions, benchmarkFrame);
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_W])
 			camera.position = sbgl_Vec3Add(camera.position, sbgl_Vec3Mul(front, velocity));
-		if (input->keysDown[SBGL_KEY_S])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_S])
 			camera.position = sbgl_Vec3Sub(camera.position, sbgl_Vec3Mul(front, velocity));
-		if (input->keysDown[SBGL_KEY_A])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_A])
 			camera.position = sbgl_Vec3Sub(camera.position, sbgl_Vec3Mul(right, velocity));
-		if (input->keysDown[SBGL_KEY_D])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_D])
 			camera.position = sbgl_Vec3Add(camera.position, sbgl_Vec3Mul(right, velocity));
-		if (input->keysDown[SBGL_KEY_Q])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_Q])
 			camera.position.y -= velocity;
-		if (input->keysDown[SBGL_KEY_E])
+		if (!benchmarkOptions.enabled && input->keysDown[SBGL_KEY_E])
 			camera.position.y += velocity;
 
 		camera.target = sbgl_Vec3Add(camera.position, front);
@@ -156,6 +231,12 @@ int main(void) {
 
 		int width, height;
 		sbgl_GetWindowSize(ctx, &width, &height);
+		if (benchmarkOptions.enabled && benchmarkFrame > 0 &&
+		    (width != benchmark.frames[0].width || height != benchmark.frames[0].height)) {
+			fprintf(stderr, "Benchmark aborted: drawable size changed\n");
+			benchmarkOk = false;
+			break;
+		}
 		camera.aspect = (float)width / (float)height;
 
 		sbgl_Mat4 viewProj =
@@ -165,12 +246,15 @@ int main(void) {
 		 * Perform the voxel system update.
 		 * This dispatches compute shaders only if the camera crosses a chunk boundary.
 		 */
+		double updateStart = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
 		sbgl_Voxel_Update(voxelSys, camera.position);
+		double updateEnd = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
 
 		/*
 		 * Perform GPU-driven culling before starting the graphics pass.
 		 */
 		sbgl_Voxel_Cull(voxelSys, viewProj);
+		double cullEnd = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
 
 		/*
 		 * Clear the framebuffer and begin the graphics pass.
@@ -193,12 +277,46 @@ int main(void) {
 		sbgl_Voxel_Render(voxelSys);
 
 		sbgl_EndDrawing(ctx);
+		double frameEnd = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
+		if (benchmarkOptions.enabled) {
+			if (sbgl_GetResult(ctx) != SBGL_SUCCESS) {
+				fprintf(stderr, "Benchmark frame submission failed (result %d)\n", sbgl_GetResult(ctx));
+				benchmarkOk = false;
+				break;
+			}
+			sbgl_voxel_profile_submitted(voxelSys);
+			VoxelBenchmarkFrame* sample = &benchmark.frames[benchmarkFrame];
+			sample->cpu_valid = true;
+			sample->camera_x = camera.position.x;
+			sample->width = width;
+			sample->height = height;
+			sample->frame_ms = (frameEnd - currentTime) * 1000.0;
+			sample->begin_ms = (afterBegin - currentTime) * 1000.0;
+			sample->update_ms = (updateEnd - updateStart) * 1000.0;
+			sample->cull_ms = (cullEnd - updateEnd) * 1000.0;
+			sample->draw_ms = (frameEnd - cullEnd) * 1000.0;
+			benchmarkFrame++;
+		}
 	}
 
 	/*
 	 * Gracefully release all resources before shutting down.
 	 */
 	sbgl_DeviceWaitIdle(ctx);
+	if (benchmarkOptions.enabled) {
+		sbgl_VoxelProfileSample completed[SBGL_VOXEL_PROFILE_SLOTS];
+		uint32_t count = sbgl_voxel_profile_drain(voxelSys, completed);
+		for (uint32_t i = 0; i < count; i++)
+			if (!voxel_benchmark_complete(&benchmark, &completed[i]))
+				benchmarkOk = false;
+		if (benchmarkFrame != benchmark.count) {
+			fprintf(stderr, "Benchmark stopped after %u/%u frames\n", benchmarkFrame, benchmark.count);
+			benchmarkOk = false;
+		}
+		if (benchmarkOk && !voxel_benchmark_report(&benchmark, initMs, setupMs))
+			benchmarkOk = false;
+		voxel_benchmark_destroy(&benchmark);
+	}
 	sbgl_Voxel_Destroy(voxelSys);
 	sbgl_DestroyPipeline(ctx, renderPipe);
 	sbgl_DestroyShader(ctx, vertShader);
@@ -206,5 +324,5 @@ int main(void) {
 	sbgl_DestroyBuffer(ctx, iBuf);
 	sbgl_Shutdown(ctx);
 
-	return 0;
+	return benchmarkOk ? 0 : 1;
 }

@@ -102,14 +102,14 @@ void sbgl_os_PollEvents(sbgl_Window* window);
 
 /**
  * @brief Gets the high-resolution performance counter.
- * @param window The window handle.
+ * @param window Optional window handle; NULL is valid before initialization.
  * @return Absolute ticks.
  */
 uint64_t sbgl_os_GetPerfCount(sbgl_Window* window);
 
 /**
  * @brief Gets the performance counter frequency.
- * @param window The window handle.
+ * @param window Optional window handle; NULL is valid before initialization.
  * @return Ticks per second.
  */
 uint64_t sbgl_os_GetPerfFreq(sbgl_Window* window);

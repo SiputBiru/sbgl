@@ -68,6 +68,19 @@ SblArena* sbgl_GetContextArena(sbgl_Context* ctx) {
   return &inner->arena;
 }
 
+sbgl_GfxContext* sbgl_GetGraphicsContext(sbgl_Context* ctx) {
+	if (!ctx || !ctx->inner)
+		return NULL;
+	return ((sbgl_InternalContext*)ctx->inner)->gfx;
+}
+
+sbgl_GfxContext* sbgl_GetActiveGraphicsContext(sbgl_Context* ctx) {
+	if (!ctx || !ctx->inner)
+		return NULL;
+	sbgl_InternalContext* inner = (sbgl_InternalContext*)ctx->inner;
+	return inner->state.hasStartedFrame ? inner->gfx : NULL;
+}
+
 // --- Error Inspection API ---
 
 sbgl_Result sbgl_GetResult(sbgl_Context* ctx) {

@@ -25,14 +25,14 @@ Generation and shell extraction are recorded when the camera crosses a chunk bou
 - `voxel_cull.comp` uses a fixed upper bound of 512 instead of the configured slot capacity. Capacities above 512 are not fully processed; capacities below 512 that are not multiples of 64 can cause out-of-bounds accesses in the final workgroup. The default capacity of 256 avoids these specific bounds cases.
 - `voxel_mesh.comp` caps output at 65,536 runs per slot. The atomic count can exceed this cap; output is truncated at the buffer boundary, so high-density chunks need an explicit overflow policy before changing occupancy or capacity assumptions.
 - Indirect commands use nonzero `firstInstance` values. This path requires `drawIndirectFirstInstance`, which the Vulkan backend enables on devices that expose it.
-- The current indirect-command telemetry maps a frame slot after its prior fence has completed but before the newly recorded culling commands execute. It therefore reads older slot contents; the counters are not current-frame results unless explicitly attributed to the producing frame.
-- The GPU timestamp interval surrounds the render section and does not provide separate generation, meshing, or culling durations. Its boundaries do not guarantee isolated graphics execution because earlier compute work and pipeline dependencies can overlap.
+- The interactive indirect-command telemetry reads older slot contents and is not attributed to the current frame. The opt-in [benchmark](voxel_benchmark.md) attributes completed counts to their producing frame instead.
+- GPU timestamp intervals do not guarantee isolated execution because work and pipeline dependencies can overlap. Driver support for useful compute timestamps varies; see the benchmark documentation.
 
 These limitations are documented to describe the source, not to imply that every configuration has been runtime-tested.
 
 ## Profiling and improvement direction
 
-Performance bottlenecks have not been established with a GPU capture or controlled benchmark. Useful initial measurements should separate height-field construction, initial 3D population, stationary rendering, and chunk-boundary movement.
+Performance bottlenecks have not been established with a GPU capture or controlled comparison. The [3D voxel benchmark](voxel_benchmark.md) provides repeatable startup, stationary, and chunk-boundary movement workloads. Height-field construction belongs to the separate 2D example and is not measured by it.
 
 For the 3D path, likely experiments include bounding per-frame generation work, emitting only faces adjacent to empty cells using neighboring chunk data, and caching completed chunk geometry. Exposed unit faces can increase geometry compared with long vertical runs, so compare emitted triangles and total stage time. Greedy merging can be evaluated after face visibility and boundary correctness are established.
 

@@ -242,10 +242,56 @@ static void test_heap_map_failure(void) {
   TEST_CHECK(frees == 2 && unmaps == 1);
 }
 
+static uint64_t mockTimestamps[SBGL_TIMESTAMP_QUERIES_PER_FRAME];
+static VkResult mockQueryResult;
+
+static VKAPI_ATTR VkResult VKAPI_CALL mock_query_results(
+  VkDevice device, VkQueryPool pool, uint32_t first, uint32_t count, size_t size,
+  void* data, VkDeviceSize stride, VkQueryResultFlags flags
+) {
+  (void)device; (void)pool;
+  TEST_CHECK(first == SBGL_TIMESTAMP_QUERIES_PER_FRAME);
+  TEST_CHECK(count == SBGL_TIMESTAMP_QUERIES_PER_FRAME && size == sizeof(mockTimestamps));
+  TEST_CHECK(stride == sizeof(uint64_t) && flags == VK_QUERY_RESULT_64_BIT);
+  memcpy(data, mockTimestamps, sizeof(mockTimestamps));
+  return mockQueryResult;
+}
+
+static void test_timestamp_results(void) {
+  sbgl_GfxContext ctx = { .vk.vkGetQueryPoolResults = mock_query_results,
+                          .timestampsSupported = true, .timestampValidBits = 4,
+                          .timestampPeriod = 1000000.0f };
+  sbgl_GfxProfileTimings result;
+  uint64_t values[] = { 14, 3, 5, 8, 10, 10 };
+  memcpy(mockTimestamps, values, sizeof(values));
+  mockQueryResult = VK_SUCCESS;
+  TEST_CHECK(sbgl_gfx_ProfileRead(&ctx, 1, &result));
+  TEST_CHECK(result.render_valid && result.render_ms == 5.0);
+  TEST_CHECK(result.generation_valid && result.generation_ms == 3.0);
+  TEST_CHECK(!result.cull_valid);
+  mockTimestamps[0] = 0;
+  TEST_CHECK(sbgl_gfx_ProfileRead(&ctx, 1, &result) && !result.render_valid);
+  mockTimestamps[0] = 0x1f;
+  mockTimestamps[1] = 0x2f;
+  TEST_CHECK(sbgl_gfx_ProfileRead(&ctx, 1, &result) && !result.render_valid);
+  mockQueryResult = VK_NOT_READY;
+  TEST_CHECK(!sbgl_gfx_ProfileRead(&ctx, 1, &result));
+  ctx.timestampsSupported = false;
+  TEST_CHECK(!sbgl_gfx_ProfileRead(&ctx, 1, &result));
+  ctx.timestampsSupported = true;
+  mockQueryResult = VK_SUCCESS;
+  TEST_CHECK(!sbgl_gfx_ProfileRead(&ctx, SBGL_MAX_FRAMES_IN_FLIGHT, &result));
+  ctx.timestampValidBits = 64;
+  mockTimestamps[0] = UINT64_MAX - 2;
+  mockTimestamps[1] = 4;
+  TEST_CHECK(sbgl_gfx_ProfileRead(&ctx, 1, &result) && result.render_ms == 7.0);
+}
+
 int main(void) {
   test_bind_failure_and_retry(SBGL_BUFFER_USAGE_STORAGE, managedBytes);
   test_bind_failure_and_retry(SBGL_BUFFER_USAGE_VERTEX, staticBytes);
   test_rejected_requests();
   test_heap_map_failure();
+  test_timestamp_results();
   return 0;
 }

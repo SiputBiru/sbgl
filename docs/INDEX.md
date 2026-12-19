@@ -31,4 +31,6 @@ Welcome to the SBgl Documentation.
 ## Chapter 4: Advanced Techniques
 
 * [Manual: GPU-Driven Voxel Rendering](manual/voxel_rendering.md)
+* [Manual: 3D Voxel Benchmark](manual/voxel_benchmark.md)
+* [Benchmark: Initial M1 Pro Voxel Baseline](benchmarks/voxel-m1-pro-2026-12-19.md)
 * [Resources: Roadmap](../docs/ROADMAP.md)

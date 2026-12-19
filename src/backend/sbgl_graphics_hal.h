@@ -192,4 +192,6 @@ float sbgl_gfx_GetGpuTime(sbgl_GfxContext* ctx);
  */
 int32_t sbgl_gfx_GetLastVkResult(sbgl_GfxContext* ctx);
 
+sbgl_Result sbgl_gfx_GetLastBufferResult(sbgl_GfxContext* ctx);
+
 #endif // SBGL_GRAPHICS_HAL_H

@@ -21,6 +21,7 @@
 #define SBGL_STATIC_HEAP_SIZE (128 * 1024 * 1024)
 #define SBGL_DYNAMIC_HEAP_SIZE (128 * 1024 * 1024)
 #define SBGL_MANAGED_HEAP_SIZE (512 * 1024 * 1024)
+#define SBGL_MANAGED_RANGE_CAPACITY 1024
 
 // Default resource limits used when not explicitly configured
 static const sbgl_ResourceLimits sbgl_DefaultResourceLimits = {
@@ -66,36 +67,36 @@ typedef struct {
 typedef struct {
   uint32_t offset;
   uint32_t size;
-  uint32_t handle_index; // 0 if free
-  uint32_t _padding;
+  bool used;
 } sbgl_GfxMemoryRange;
 
-/* The static heap provides a dedicated memory pool for resources that are 
-   allocated once and persist throughout the application's lifecycle. */
 typedef struct {
   VkDeviceMemory memory;
-  uint32_t size;
-  uint32_t offset;
   void* mapped;
+  uint32_t size;
+  uint32_t memoryTypeIndex;
+} sbgl_GfxHeapMemory;
+
+/* The static heap provides a dedicated memory pool for resources that are
+   allocated once and persist throughout the application's lifecycle. */
+typedef struct {
+  sbgl_GfxHeapMemory allocation;
+  uint32_t offset;
 } sbgl_GfxStaticHeap;
 
 /* The dynamic heap manages memory for resources that are updated frequently,
    utilizing a double-buffering strategy to prevent CPU/GPU contention. */
 typedef struct {
-  VkDeviceMemory memory;
-  uint32_t size;
-  uint32_t offset[2]; // Double buffered
-  void* mapped[2];
+  sbgl_GfxHeapMemory allocation;
+  uint32_t offset[SBGL_MAX_FRAMES_IN_FLIGHT];
 } sbgl_GfxDynamicHeap;
 
 /* The managed heap implements a flexible sub-allocation system, tracking 
    multiple memory ranges to support dynamic resource creation and destruction. */
 typedef struct {
-  VkDeviceMemory memory;
-  uint32_t size;
-  sbgl_GfxMemoryRange ranges[1024];
+  sbgl_GfxHeapMemory allocation;
+  sbgl_GfxMemoryRange ranges[SBGL_MANAGED_RANGE_CAPACITY];
   uint32_t rangeCount;
-  void* mapped;
 } sbgl_GfxManagedHeap;
 
 struct sbgl_GfxContext {
@@ -135,7 +136,7 @@ struct sbgl_GfxContext {
   uint32_t currentFrame;
   uint32_t semaphoreIndex;
 
-  sbgl_Result result;
+  sbgl_Result bufferResult;
 
   sbgl_GfxStaticHeap staticHeap;
   sbgl_GfxDynamicHeap dynamicHeap;
@@ -278,7 +279,7 @@ find_memory_type(sbgl_GfxContext* ctx, uint32_t typeFilter, VkMemoryPropertyFlag
   vkGetPhysicalDeviceMemoryProperties(ctx->physicalDevice, &memProperties);
 
   for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-    if ((typeFilter & (1 << i)) &&
+    if ((typeFilter & (1u << i)) &&
       (memProperties.memoryTypes[i].propertyFlags & properties) == properties) {
       return i;
     }
@@ -286,186 +287,145 @@ find_memory_type(sbgl_GfxContext* ctx, uint32_t typeFilter, VkMemoryPropertyFlag
   return SBGL_INVALID_OFFSET;
 }
 
-static uint32_t static_heap_alloc(sbgl_GfxContext* ctx, size_t size) {
-  /* The size is rounded up to a 256-byte boundary to satisfy the most stringent
-     Vulkan hardware alignment requirements (minUniformBufferOffsetAlignment). */
-  uint32_t alignedSize = (uint32_t)((size + 255) & ~255);
-
-  if (ctx->staticHeap.offset + alignedSize > ctx->staticHeap.size) {
-    /* If the requested allocation exceeds the remaining capacity of the static heap,
-       the context's result state is updated to reflect an out-of-memory error. */
-    ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
+static uint32_t find_buffer_offset(uint32_t start, uint32_t available,
+                                   const VkMemoryRequirements* requirements) {
+  VkDeviceSize remainder = start % requirements->alignment;
+  VkDeviceSize padding = remainder ? requirements->alignment - remainder : 0;
+  /* Check before narrowing or adding the driver-provided sizes. */
+  if (padding > available || requirements->size > available - padding)
     return SBGL_INVALID_OFFSET;
-  }
-
-  uint32_t offset = ctx->staticHeap.offset;
-  ctx->staticHeap.offset += alignedSize;
-  return offset;
+  return start + (uint32_t)padding;
 }
 
-static uint32_t dynamic_heap_alloc(sbgl_GfxContext* ctx, size_t size) {
-  /* Dynamic allocations are performed within the heap slice corresponding to the 
-     currently active frame, utilizing a 256-byte alignment for hardware compatibility. */
-  uint32_t alignedSize = (uint32_t)((size + 255) & ~255);
-  uint32_t frame = ctx->currentFrame;
-  uint32_t halfSize = ctx->dynamicHeap.size / 2;
+static uint32_t find_managed_range(const sbgl_GfxManagedHeap* heap,
+                                   const VkMemoryRequirements* requirements,
+                                   uint32_t* offset) {
+  for (uint32_t i = 0; i < heap->rangeCount; i++) {
+    const sbgl_GfxMemoryRange* range = &heap->ranges[i];
+    if (range->used)
+      continue;
+    uint32_t candidate = find_buffer_offset(range->offset, range->size, requirements);
+    if (candidate == SBGL_INVALID_OFFSET)
+      continue;
 
-  if (ctx->dynamicHeap.offset[frame] + alignedSize > halfSize) {
-    /* If the dynamic allocation exceeds the current frame's capacity, the context 
-       is marked with an out-of-memory error to prevent invalid GPU access. */
-    ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
-    return SBGL_INVALID_OFFSET;
-  }
-
-  uint32_t offset = ctx->dynamicHeap.offset[frame];
-  ctx->dynamicHeap.offset[frame] += alignedSize;
-  return offset;
-}
-
-static uint32_t managed_heap_alloc(sbgl_GfxContext* ctx, size_t size) {
-  /* The sub-allocator utilizes a first-fit strategy across an array of memory
-     ranges, ensuring each allocation is aligned to a 256-byte boundary. */
-  uint32_t alignedSize = (uint32_t)((size + 255) & ~255);
-
-  for (uint32_t i = 0; i < ctx->managedHeap.rangeCount; i++) {
-    sbgl_GfxMemoryRange* range = &ctx->managedHeap.ranges[i];
-
-    /* A range is considered a candidate if it is currently unassigned (handle_index 0)
-       and possesses sufficient capacity to accommodate the requested aligned size. */
-    if (range->handle_index == 0 && range->size >= alignedSize) {
-      uint32_t offset = range->offset;
-
-      if (range->size > alignedSize) {
-        /* If the selected range is larger than the requested size, it is split into
-           two segments: the allocated block and a new unassigned trailing range. */
-        if (ctx->managedHeap.rangeCount >= 1024) {
-          /* The allocation fails if the maximum number of range descriptors is exceeded. */
-          ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
-          return SBGL_INVALID_OFFSET;
-        }
-
-        /* Shift subsequent ranges to maintain the sequential order of the range array. */
-        for (uint32_t j = ctx->managedHeap.rangeCount; j > i + 1; j--) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j - 1];
-        }
-
-        /* Initialize the new free range representing the remaining space in the block. */
-        ctx->managedHeap.ranges[i + 1] = (sbgl_GfxMemoryRange){
-          .offset = offset + alignedSize,
-          .size = range->size - alignedSize,
-          .handle_index = 0
-        };
-
-        ctx->managedHeap.rangeCount++;
-        range->size = alignedSize;
-      }
-
-      /* The range is marked as active by assigning a non-zero handle index (1 is used
-         as a generic active marker in this implementation stage). */
-      range->handle_index = 1;
-      return offset;
+    uint32_t prefix = candidate - range->offset;
+    uint32_t extraRanges = (prefix != 0) + (requirements->size < range->size - prefix);
+    if (extraRanges <= SBGL_MANAGED_RANGE_CAPACITY - heap->rangeCount) {
+      *offset = candidate;
+      return i;
     }
   }
-
-  /* If no suitable range is identified, the context state is updated to reflect
-     the allocation failure. */
-  ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
   return SBGL_INVALID_OFFSET;
 }
 
-static void managed_heap_free(sbgl_GfxContext* ctx, uint32_t offset) {
-  /* The freeing process identifies the range associated with the given offset
-     and attempts to merge it with adjacent free blocks to mitigate fragmentation. */
-  for (uint32_t i = 0; i < ctx->managedHeap.rangeCount; i++) {
-    if (ctx->managedHeap.ranges[i].offset == offset) {
-      /* The block is transitioned back to an unassigned state. */
-      ctx->managedHeap.ranges[i].handle_index = 0;
+static void commit_managed_range(sbgl_GfxManagedHeap* heap, uint32_t index,
+                                 uint32_t offset, uint32_t size) {
+  sbgl_GfxMemoryRange range = heap->ranges[index];
+  sbgl_GfxMemoryRange split[3];
+  uint32_t count = 0;
+  if (offset > range.offset)
+    split[count++] = (sbgl_GfxMemoryRange){ .offset = range.offset, .size = offset - range.offset };
+  split[count++] = (sbgl_GfxMemoryRange){ .offset = offset, .size = size, .used = true };
+  uint32_t end = range.offset + range.size;
+  if (offset + size < end)
+    split[count++] = (sbgl_GfxMemoryRange){ .offset = offset + size, .size = end - offset - size };
 
-      /* Coalescing with the subsequent block occurs if it is also unassigned. */
-      if (i + 1 < ctx->managedHeap.rangeCount && ctx->managedHeap.ranges[i + 1].handle_index == 0) {
-        ctx->managedHeap.ranges[i].size += ctx->managedHeap.ranges[i + 1].size;
-        for (uint32_t j = i + 1; j < ctx->managedHeap.rangeCount - 1; j++) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j + 1];
-        }
-        ctx->managedHeap.rangeCount--;
-      }
-
-      /* Coalescing with the preceding block occurs if it is also unassigned. */
-      if (i > 0 && ctx->managedHeap.ranges[i - 1].handle_index == 0) {
-        ctx->managedHeap.ranges[i - 1].size += ctx->managedHeap.ranges[i].size;
-        for (uint32_t j = i; j < ctx->managedHeap.rangeCount - 1; j++) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j + 1];
-        }
-        ctx->managedHeap.rangeCount--;
-      }
-
-      return;
-    }
-  }
-
-  fprintf(stderr, "[Vulkan] managed_heap_free: offset %u not found in tracked ranges (possible double-free or corruption)\n", offset);
+  memmove(heap->ranges + index + count, heap->ranges + index + 1,
+          (heap->rangeCount - index - 1) * sizeof(range));
+  memcpy(heap->ranges + index, split, count * sizeof(range));
+  heap->rangeCount += count - 1;
 }
 
-static bool create_heaps(sbgl_GfxContext* ctx) {
-  /* The system initializes three distinct memory heaps to support diverse resource 
-     allocation patterns: Static for long-lived assets, Dynamic for per-frame data,
-     and Managed for flexible sub-allocations. All heaps are host-visible and 
-     persistently mapped for zero-copy access. */
+static void managed_heap_free(sbgl_GfxManagedHeap* heap, uint32_t offset) {
+  for (uint32_t i = 0; i < heap->rangeCount; i++) {
+    if (heap->ranges[i].offset != offset || !heap->ranges[i].used)
+      continue;
 
-  uint32_t memoryTypeIndex = find_memory_type(
-    ctx,
-    0xFFFFFFFF,
-    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
-  );
+    uint32_t first = i;
+    uint32_t last = i;
+    if (i > 0 && !heap->ranges[i - 1].used)
+      first--;
+    if (i + 1 < heap->rangeCount && !heap->ranges[i + 1].used)
+      last++;
 
-  if (memoryTypeIndex == SBGL_INVALID_OFFSET) {
-    return false;
+    sbgl_GfxMemoryRange* merged = &heap->ranges[first];
+    merged->size = heap->ranges[last].offset + heap->ranges[last].size - merged->offset;
+    merged->used = false;
+    memmove(merged + 1, heap->ranges + last + 1,
+            (heap->rangeCount - last - 1) * sizeof(*merged));
+    heap->rangeCount -= last - first;
+    return;
   }
 
+  fprintf(stderr, "[Vulkan] Managed heap range not found at offset %u\n", offset);
+}
+
+static bool create_heap(sbgl_GfxContext* ctx, sbgl_GfxHeapMemory* heap,
+                        uint32_t size, uint32_t memoryTypeIndex) {
   VkMemoryAllocateFlagsInfo flagsInfo = {
     .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO,
     .flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT,
   };
-
   VkMemoryAllocateInfo allocInfo = {
     .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
     .pNext = &flagsInfo,
+    .allocationSize = size,
     .memoryTypeIndex = memoryTypeIndex,
   };
-
-  // Static Heap
-  ctx->staticHeap.size = SBGL_STATIC_HEAP_SIZE;
-  allocInfo.allocationSize = ctx->staticHeap.size;
-  if (ctx->vk.vkAllocateMemory(ctx->device, &allocInfo, NULL, &ctx->staticHeap.memory) != VK_SUCCESS) {
+  VkDeviceMemory memory;
+  VkResult result = ctx->vk.vkAllocateMemory(ctx->device, &allocInfo, NULL, &memory);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    fprintf(stderr, "[Vulkan] Heap allocation failed (%d)\n", result);
     return false;
   }
-  ctx->vk.vkMapMemory(ctx->device, ctx->staticHeap.memory, 0, ctx->staticHeap.size, 0, &ctx->staticHeap.mapped);
-  ctx->staticHeap.offset = 0;
 
-  // Dynamic Heap (split into two 64MB buffers for double buffering)
-  ctx->dynamicHeap.size = SBGL_DYNAMIC_HEAP_SIZE;
-  allocInfo.allocationSize = ctx->dynamicHeap.size;
-  if (ctx->vk.vkAllocateMemory(ctx->device, &allocInfo, NULL, &ctx->dynamicHeap.memory) != VK_SUCCESS) {
+  heap->memory = memory;
+  void* mapped;
+  result = ctx->vk.vkMapMemory(ctx->device, memory, 0, size, 0, &mapped);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    fprintf(stderr, "[Vulkan] Heap mapping failed (%d)\n", result);
     return false;
   }
-  void* dynamicBase;
-  ctx->vk.vkMapMemory(ctx->device, ctx->dynamicHeap.memory, 0, ctx->dynamicHeap.size, 0, &dynamicBase);
-  ctx->dynamicHeap.mapped[0] = dynamicBase;
-  ctx->dynamicHeap.mapped[1] = (char*)dynamicBase + (SBGL_DYNAMIC_HEAP_SIZE / 2);
-  ctx->dynamicHeap.offset[0] = 0;
-  ctx->dynamicHeap.offset[1] = 0;
 
-  // Managed Heap
-  ctx->managedHeap.size = SBGL_MANAGED_HEAP_SIZE;
-  allocInfo.allocationSize = ctx->managedHeap.size;
-  if (ctx->vk.vkAllocateMemory(ctx->device, &allocInfo, NULL, &ctx->managedHeap.memory) != VK_SUCCESS) {
-    return false;
-  }
-  ctx->vk.vkMapMemory(ctx->device, ctx->managedHeap.memory, 0, ctx->managedHeap.size, 0, &ctx->managedHeap.mapped);
-  ctx->managedHeap.rangeCount = 1;
-  ctx->managedHeap.ranges[0] = (sbgl_GfxMemoryRange){ .offset = 0, .size = SBGL_MANAGED_HEAP_SIZE, .handle_index = 0 };
-
+  heap->mapped = mapped;
+  heap->size = size;
+  heap->memoryTypeIndex = memoryTypeIndex;
   return true;
+}
+
+static bool create_heaps(sbgl_GfxContext* ctx) {
+  uint32_t memoryTypeIndex = find_memory_type(
+    ctx, UINT32_MAX, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+  );
+  if (memoryTypeIndex == SBGL_INVALID_OFFSET) {
+    fprintf(stderr, "[Vulkan] No host-visible, coherent memory type for buffer heaps\n");
+    return false;
+  }
+
+  if (!create_heap(ctx, &ctx->staticHeap.allocation, SBGL_STATIC_HEAP_SIZE, memoryTypeIndex) ||
+      !create_heap(ctx, &ctx->dynamicHeap.allocation, SBGL_DYNAMIC_HEAP_SIZE, memoryTypeIndex) ||
+      !create_heap(ctx, &ctx->managedHeap.allocation, SBGL_MANAGED_HEAP_SIZE, memoryTypeIndex))
+    return false;
+
+  ctx->managedHeap.rangeCount = 1;
+  ctx->managedHeap.ranges[0] = (sbgl_GfxMemoryRange){ .size = SBGL_MANAGED_HEAP_SIZE };
+  return true;
+}
+
+static void destroy_heaps(sbgl_GfxContext* ctx) {
+  sbgl_GfxHeapMemory* heaps[] = {
+    &ctx->managedHeap.allocation, &ctx->dynamicHeap.allocation, &ctx->staticHeap.allocation,
+  };
+  for (size_t i = 0; i < sizeof(heaps) / sizeof(heaps[0]); i++) {
+    sbgl_GfxHeapMemory* heap = heaps[i];
+    if (heap->mapped)
+      ctx->vk.vkUnmapMemory(ctx->device, heap->memory);
+    if (heap->memory)
+      ctx->vk.vkFreeMemory(ctx->device, heap->memory, NULL);
+    *heap = (sbgl_GfxHeapMemory){ 0 };
+  }
 }
 
 static bool create_instance(sbgl_GfxContext* ctx, bool enableValidation) {
@@ -1115,9 +1075,7 @@ void sbgl_gfx_Shutdown(sbgl_GfxContext* ctx) {
     ctx->vk.vkDestroyQueryPool(ctx->device, ctx->queryPool, NULL);
     ctx->vk.vkDestroyCommandPool(ctx->device, ctx->commandPool, NULL);
 
-    ctx->vk.vkFreeMemory(ctx->device, ctx->staticHeap.memory, NULL);
-    ctx->vk.vkFreeMemory(ctx->device, ctx->dynamicHeap.memory, NULL);
-    ctx->vk.vkFreeMemory(ctx->device, ctx->managedHeap.memory, NULL);
+    destroy_heaps(ctx);
 
     cleanup_swapchain(ctx);
     ctx->vk.vkDestroyDevice(ctx->device, NULL);
@@ -1390,25 +1348,67 @@ void sbgl_gfx_DeviceWaitIdle(sbgl_GfxContext* ctx) {
   }
 }
 
+static sbgl_Result buffer_vk_failure(VkResult result) {
+  if (result == VK_ERROR_OUT_OF_HOST_MEMORY || result == VK_ERROR_OUT_OF_DEVICE_MEMORY)
+    return SBGL_ERROR_OUT_OF_MEMORY;
+  return SBGL_ERROR_GRAPHICS_FAILED;
+}
+
 sbgl_Buffer
 sbgl_gfx_CreateBuffer(sbgl_GfxContext* ctx, sbgl_BufferUsage usage, size_t size, const void* data) {
+  ctx->backendResult = VK_SUCCESS;
+  if (size == 0) {
+    ctx->bufferResult = SBGL_ERROR_INVALID_ARGUMENT;
+    return SBGL_INVALID_HANDLE;
+  }
+
   /* Search for an available buffer slot in the internal tracking arrays. */
   uint32_t index = 0;
   for (; index < ctx->limits.maxBuffers; index++) {
     if (!ctx->bufferActive[index])
       break;
   }
-  if (index == ctx->limits.maxBuffers)
+  if (index == ctx->limits.maxBuffers) {
+    ctx->bufferResult = SBGL_ERROR_OUT_OF_MEMORY;
     return SBGL_INVALID_HANDLE;
+  }
 
   /* Identify the target memory heap based on the buffer's intended usage.
      Vertex and index buffers are assigned to the static heap, while storage
      buffers utilize the managed heap for persistence. */
-  SBGL_HeapType heapType = SBGL_HEAP_TYPE_MANAGED;
-  if (usage & (SBGL_BUFFER_USAGE_VERTEX | SBGL_BUFFER_USAGE_INDEX)) {
-    heapType = SBGL_HEAP_TYPE_STATIC;
-  } else if (usage & SBGL_BUFFER_USAGE_STORAGE) {
-    heapType = SBGL_HEAP_TYPE_MANAGED;
+  SBGL_HeapType heapType = (usage & (SBGL_BUFFER_USAGE_VERTEX | SBGL_BUFFER_USAGE_INDEX))
+    ? SBGL_HEAP_TYPE_STATIC : SBGL_HEAP_TYPE_MANAGED;
+  sbgl_GfxHeapMemory* heap;
+  uint32_t* cursor = NULL;
+  uint32_t sliceStart = 0;
+  uint32_t sliceSize = 0;
+  switch (heapType) {
+  case SBGL_HEAP_TYPE_STATIC:
+    heap = &ctx->staticHeap.allocation;
+    cursor = &ctx->staticHeap.offset;
+    sliceSize = heap->size;
+    break;
+  case SBGL_HEAP_TYPE_DYNAMIC:
+    heap = &ctx->dynamicHeap.allocation;
+    cursor = &ctx->dynamicHeap.offset[ctx->currentFrame];
+    sliceSize = heap->size / SBGL_MAX_FRAMES_IN_FLIGHT;
+    sliceStart = sliceSize * ctx->currentFrame;
+    break;
+  case SBGL_HEAP_TYPE_MANAGED:
+    heap = &ctx->managedHeap.allocation;
+    sliceSize = heap->size;
+    break;
+  }
+
+  if (!heap->memory || !heap->mapped) {
+    fprintf(stderr, "[Vulkan] Buffer heap is unavailable\n");
+    ctx->bufferResult = SBGL_ERROR_GRAPHICS_FAILED;
+    return SBGL_INVALID_HANDLE;
+  }
+  if (size > sliceSize) {
+    ctx->bufferResult = SBGL_ERROR_OUT_OF_MEMORY;
+    fprintf(stderr, "[Vulkan] Buffer size exceeds the selected heap\n");
+    return SBGL_INVALID_HANDLE;
   }
 
   VkBufferCreateInfo bufferInfo = {
@@ -1423,58 +1423,86 @@ sbgl_gfx_CreateBuffer(sbgl_GfxContext* ctx, sbgl_BufferUsage usage, size_t size,
     .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
 
-  SBGL_VulkanBuffer* buffer = &ctx->buffers[index];
-  if (ctx->vk.vkCreateBuffer(ctx->device, &bufferInfo, NULL, &buffer->handle) != VK_SUCCESS) {
+  VkBuffer buffer;
+  VkResult result = ctx->vk.vkCreateBuffer(ctx->device, &bufferInfo, NULL, &buffer);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    ctx->bufferResult = buffer_vk_failure(result);
+    fprintf(stderr, "[Vulkan] Buffer creation failed (%d)\n", result);
     return SBGL_INVALID_HANDLE;
   }
 
-  VkMemoryRequirements memRequirements;
-  ctx->vk.vkGetBufferMemoryRequirements(ctx->device, buffer->handle, &memRequirements);
+  VkBufferMemoryRequirementsInfo2 requirementsInfo = {
+    .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
+    .buffer = buffer,
+  };
+  VkMemoryDedicatedRequirements dedicated = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS,
+  };
+  VkMemoryRequirements2 requirements = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
+    .pNext = &dedicated,
+  };
+  ctx->vk.vkGetBufferMemoryRequirements2(ctx->device, &requirementsInfo, &requirements);
+  const VkMemoryRequirements* required = &requirements.memoryRequirements;
 
-  /* Sub-allocate the required memory range from the selected hybrid heap. */
+  ctx->bufferResult = SBGL_ERROR_GRAPHICS_FAILED;
+  if (dedicated.requiresDedicatedAllocation) {
+    fprintf(stderr, "[Vulkan] Buffer requires a dedicated memory allocation\n");
+    goto fail;
+  }
+  if (!(required->memoryTypeBits & (1u << heap->memoryTypeIndex))) {
+    fprintf(stderr, "[Vulkan] Buffer memory types 0x%x do not allow heap type %u\n",
+            required->memoryTypeBits, heap->memoryTypeIndex);
+    goto fail;
+  }
+
+  /* Find a range without changing heap state until Vulkan accepts the bind. */
   uint32_t offset = SBGL_INVALID_OFFSET;
-  VkDeviceMemory heapMemory = VK_NULL_HANDLE;
-  void* heapMappedBase = NULL;
-
-  switch (heapType) {
-  case SBGL_HEAP_TYPE_STATIC:
-    offset = static_heap_alloc(ctx, memRequirements.size);
-    heapMemory = ctx->staticHeap.memory;
-    heapMappedBase = ctx->staticHeap.mapped;
-    break;
-  case SBGL_HEAP_TYPE_DYNAMIC:
-    offset = dynamic_heap_alloc(ctx, memRequirements.size);
-    heapMemory = ctx->dynamicHeap.memory;
-    heapMappedBase = ctx->dynamicHeap.mapped[ctx->currentFrame];
-    break;
-  case SBGL_HEAP_TYPE_MANAGED:
-    offset = managed_heap_alloc(ctx, memRequirements.size);
-    heapMemory = ctx->managedHeap.memory;
-    heapMappedBase = ctx->managedHeap.mapped;
-    break;
+  uint32_t managedIndex = SBGL_INVALID_OFFSET;
+  if (cursor) {
+    offset = find_buffer_offset(sliceStart + *cursor, sliceSize - *cursor, required);
+  } else {
+    managedIndex = find_managed_range(&ctx->managedHeap, required, &offset);
   }
-
   if (offset == SBGL_INVALID_OFFSET) {
-    ctx->vk.vkDestroyBuffer(ctx->device, buffer->handle, NULL);
-    return SBGL_INVALID_HANDLE;
+    ctx->bufferResult = SBGL_ERROR_OUT_OF_MEMORY;
+    fprintf(stderr, "[Vulkan] No aligned range available in the buffer heap\n");
+    goto fail;
   }
 
-  /* Bind the buffer handle to the sub-allocated memory region within the heap. */
-  ctx->vk.vkBindBufferMemory(ctx->device, buffer->handle, heapMemory, offset);
+  result = ctx->vk.vkBindBufferMemory(ctx->device, buffer, heap->memory, offset);
+  if (result != VK_SUCCESS) {
+    ctx->backendResult = result;
+    ctx->bufferResult = buffer_vk_failure(result);
+    fprintf(stderr, "[Vulkan] Buffer memory bind failed (%d)\n", result);
+    goto fail;
+  }
 
-  buffer->size = size;
-  buffer->offset = offset;
-  buffer->heapType = heapType;
-  buffer->mapped = (char*)heapMappedBase + offset;
+  uint32_t allocationSize = (uint32_t)required->size;
+  if (cursor) {
+    *cursor = offset - sliceStart + allocationSize;
+  } else {
+    commit_managed_range(&ctx->managedHeap, managedIndex, offset, allocationSize);
+  }
+
+  void* mapped = (char*)heap->mapped + offset;
+  if (data)
+    memcpy(mapped, data, size);
+  ctx->buffers[index] = (SBGL_VulkanBuffer){
+    .handle = buffer,
+    .offset = offset,
+    .size = size,
+    .mapped = mapped,
+    .heapType = heapType,
+  };
   ctx->bufferActive[index] = true;
-
-  /* If initial data is provided, perform an immediate memory copy to the 
-     persistently mapped buffer address. */
-  if (data && buffer->mapped) {
-    memcpy(buffer->mapped, data, size);
-  }
-
+  ctx->bufferResult = SBGL_SUCCESS;
   return (sbgl_Buffer)(index + 1);
+
+fail:
+  ctx->vk.vkDestroyBuffer(ctx->device, buffer, NULL);
+  return SBGL_INVALID_HANDLE;
 }
 
 void sbgl_gfx_DestroyBuffer(sbgl_GfxContext* ctx, sbgl_Buffer handle) {
@@ -1492,9 +1520,10 @@ void sbgl_gfx_DestroyBuffer(sbgl_GfxContext* ctx, sbgl_Buffer handle) {
   ctx->vk.vkDestroyBuffer(ctx->device, buffer->handle, NULL);
 
   if (buffer->heapType == SBGL_HEAP_TYPE_MANAGED) {
-    managed_heap_free(ctx, buffer->offset);
+    managed_heap_free(&ctx->managedHeap, buffer->offset);
   }
 
+  *buffer = (SBGL_VulkanBuffer){ 0 };
   ctx->bufferActive[index] = false;
 }
 
@@ -2194,4 +2223,8 @@ float sbgl_gfx_GetGpuTime(sbgl_GfxContext* ctx) {
 int32_t sbgl_gfx_GetLastVkResult(sbgl_GfxContext* ctx) {
   if (!ctx) return 0;
   return ctx->backendResult;
+}
+
+sbgl_Result sbgl_gfx_GetLastBufferResult(sbgl_GfxContext* ctx) {
+  return ctx->bufferResult;
 }

@@ -1,169 +1,251 @@
-#include <stdio.h>
 #include "test_check.h"
-#include <stdint.h>
-#include <stdbool.h>
 
-/* Mocked definitions for standalone testing of the managed heap logic. */
-#define SBGL_INVALID_OFFSET ((uint32_t)-1)
-#define SBGL_ERROR_OUT_OF_MEMORY 4
-#define SBGL_MANAGED_HEAP_SIZE (256 * 1024 * 1024)
+/* Exercise the production backend with controlled Vulkan dispatch and no window. */
+#define SBL_ARENA_IMPLEMENTATION
+#include "backend/sbgl_backend_vulkan.c"
 
-typedef struct {
-  uint32_t offset;
-  uint32_t size;
-  uint32_t handle_index; // 0 if free
-  uint32_t _padding;
-} sbgl_GfxMemoryRange;
+enum { HEAP_SIZE = 2048, HEAP_TYPE_INDEX = 1, BUFFER_SLOTS = 4 };
 
-typedef struct {
-  uint32_t size;
-  sbgl_GfxMemoryRange ranges[1024];
-  uint32_t rangeCount;
-} sbgl_GfxManagedHeap;
+static VkMemoryRequirements bufferRequirements;
+static VkBool32 requiresDedicated;
+static VkResult bindResult;
+static uint32_t creates, binds, destroys;
+static VkDeviceSize boundOffset;
+static uint32_t allocations, mappings, unmaps, frees;
+static char staticBytes[HEAP_SIZE], managedBytes[HEAP_SIZE];
 
-typedef struct {
-  sbgl_GfxManagedHeap managedHeap;
-  int result;
-} sbgl_GfxContext;
+bool sbgl_os_WasWindowResized(sbgl_Window* window) {
+  (void)window;
+  return false;
+}
 
-/* The following functions are duplicated from the Vulkan backend to facilitate 
-   standalone logic verification without requiring a full Vulkan environment. */
+void sbgl_os_GetWindowSize(sbgl_Window* window, int* width, int* height) {
+  (void)window;
+  *width = *height = 0;
+}
 
-static uint32_t managed_heap_alloc(sbgl_GfxContext* ctx, size_t size) {
-  uint32_t alignedSize = (uint32_t)((size + 255) & ~255);
+void* sbgl_os_GetNativeWindowHandle(sbgl_Window* window) {
+  (void)window;
+  return NULL;
+}
 
-  for (uint32_t i = 0; i < ctx->managedHeap.rangeCount; i++) {
-    sbgl_GfxMemoryRange* range = &ctx->managedHeap.ranges[i];
+void* sbgl_os_GetNativeDisplayHandle(sbgl_Window* window) {
+  (void)window;
+  return NULL;
+}
 
-    if (range->handle_index == 0 && range->size >= alignedSize) {
-      uint32_t offset = range->offset;
+void* sbgl_os_GetNativeInstanceHandle(sbgl_Window* window) {
+  (void)window;
+  return NULL;
+}
 
-      if (range->size > alignedSize) {
-        if (ctx->managedHeap.rangeCount >= 1024) {
-          ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
-          return SBGL_INVALID_OFFSET;
-        }
+static VKAPI_ATTR VkResult VKAPI_CALL mock_create_buffer(
+  VkDevice device, const VkBufferCreateInfo* info, const VkAllocationCallbacks* allocator, VkBuffer* buffer
+) {
+  (void)device; (void)allocator;
+  TEST_CHECK(info->size > 0);
+  *buffer = (VkBuffer)(uintptr_t)++creates;
+  return VK_SUCCESS;
+}
 
-        for (uint32_t j = ctx->managedHeap.rangeCount; j > i + 1; j--) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j - 1];
-        }
+static VKAPI_ATTR void VKAPI_CALL mock_get_requirements(
+  VkDevice device, const VkBufferMemoryRequirementsInfo2* info, VkMemoryRequirements2* requirements
+) {
+  (void)device;
+  TEST_CHECK(info->buffer != VK_NULL_HANDLE);
+  VkMemoryDedicatedRequirements* dedicated = requirements->pNext;
+  TEST_CHECK(dedicated->sType == VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS);
+  dedicated->requiresDedicatedAllocation = requiresDedicated;
+  requirements->memoryRequirements = bufferRequirements;
+}
 
-        ctx->managedHeap.ranges[i + 1] = (sbgl_GfxMemoryRange){
-          .offset = offset + alignedSize,
-          .size = range->size - alignedSize,
-          .handle_index = 0
-        };
+static VKAPI_ATTR VkResult VKAPI_CALL mock_bind_buffer(
+  VkDevice device, VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize offset
+) {
+  (void)device; (void)buffer; (void)memory;
+  binds++;
+  boundOffset = offset;
+  TEST_CHECK(offset % bufferRequirements.alignment == 0);
+  TEST_CHECK(offset < HEAP_SIZE && bufferRequirements.size <= HEAP_SIZE - offset);
+  return bindResult;
+}
 
-        ctx->managedHeap.rangeCount++;
-        range->size = alignedSize;
-      }
+static VKAPI_ATTR void VKAPI_CALL mock_destroy_buffer(
+  VkDevice device, VkBuffer buffer, const VkAllocationCallbacks* allocator
+) {
+  (void)device; (void)allocator;
+  TEST_CHECK(buffer != VK_NULL_HANDLE);
+  destroys++;
+}
 
-      range->handle_index = 1;
-      return offset;
-    }
+static void init_buffers(sbgl_GfxContext* ctx, SBGL_VulkanBuffer* buffers, bool* active) {
+  *ctx = (sbgl_GfxContext){
+    .vk = {
+      .vkCreateBuffer = mock_create_buffer,
+      .vkGetBufferMemoryRequirements2 = mock_get_requirements,
+      .vkBindBufferMemory = mock_bind_buffer,
+      .vkDestroyBuffer = mock_destroy_buffer,
+    },
+    .limits.maxBuffers = BUFFER_SLOTS,
+    .buffers = buffers,
+    .bufferActive = active,
+    .staticHeap.allocation = { (VkDeviceMemory)(uintptr_t)1, staticBytes, HEAP_SIZE, HEAP_TYPE_INDEX },
+    .managedHeap = {
+      .allocation = { (VkDeviceMemory)(uintptr_t)2, managedBytes, HEAP_SIZE, HEAP_TYPE_INDEX },
+      .ranges = { { .size = HEAP_SIZE } },
+      .rangeCount = 1,
+    },
+  };
+  bufferRequirements = (VkMemoryRequirements){ 256, 16, 1u << HEAP_TYPE_INDEX };
+  bindResult = VK_SUCCESS;
+  requiresDedicated = VK_FALSE;
+  creates = binds = destroys = 0;
+  memset(staticBytes, 0, sizeof(staticBytes));
+  memset(managedBytes, 0, sizeof(managedBytes));
+}
+
+static void test_bind_failure_and_retry(sbgl_BufferUsage usage, char* bytes) {
+  sbgl_GfxContext ctx;
+  SBGL_VulkanBuffer buffers[BUFFER_SLOTS] = { 0 };
+  bool active[BUFFER_SLOTS] = { 0 };
+  init_buffers(&ctx, buffers, active);
+
+  sbgl_Buffer first = sbgl_gfx_CreateBuffer(&ctx, usage, 1, "x");
+  TEST_CHECK(first != SBGL_INVALID_HANDLE);
+  TEST_CHECK(boundOffset == 0 && bytes[0] == 'x');
+
+  bufferRequirements = (VkMemoryRequirements){ 1024, 1024, 1u << HEAP_TYPE_INDEX };
+  bindResult = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+  for (uint32_t attempt = 1; attempt <= 2; attempt++) {
+    sbgl_Buffer failed = sbgl_gfx_CreateBuffer(&ctx, usage, 1, "y");
+    TEST_CHECK(failed == SBGL_INVALID_HANDLE);
+    TEST_CHECK(sbgl_gfx_GetLastBufferResult(&ctx) == SBGL_ERROR_OUT_OF_MEMORY);
+    TEST_CHECK(sbgl_gfx_GetLastVkResult(&ctx) == VK_ERROR_OUT_OF_DEVICE_MEMORY);
+    TEST_CHECK(boundOffset == 1024 && bytes[1024] == 0);
+    TEST_CHECK(active[0] && !active[1] && bytes[0] == 'x');
+    TEST_CHECK(destroys == attempt);
   }
 
-  ctx->result = SBGL_ERROR_OUT_OF_MEMORY;
-  return SBGL_INVALID_OFFSET;
-}
+  bindResult = VK_SUCCESS;
+  sbgl_Buffer second = sbgl_gfx_CreateBuffer(&ctx, usage, 1, "z");
+  TEST_CHECK(second == 2 && boundOffset == 1024 && bytes[1024] == 'z');
+  TEST_CHECK(sbgl_gfx_GetLastBufferResult(&ctx) == SBGL_SUCCESS);
+  TEST_CHECK(sbgl_gfx_GetLastVkResult(&ctx) == VK_SUCCESS);
 
-static void managed_heap_free(sbgl_GfxContext* ctx, uint32_t offset) {
-  for (uint32_t i = 0; i < ctx->managedHeap.rangeCount; i++) {
-    if (ctx->managedHeap.ranges[i].offset == offset) {
-      ctx->managedHeap.ranges[i].handle_index = 0;
-
-      /* Merge with next neighbor if free. */
-      if (i + 1 < ctx->managedHeap.rangeCount && ctx->managedHeap.ranges[i + 1].handle_index == 0) {
-        ctx->managedHeap.ranges[i].size += ctx->managedHeap.ranges[i + 1].size;
-        for (uint32_t j = i + 1; j < ctx->managedHeap.rangeCount - 1; j++) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j + 1];
-        }
-        ctx->managedHeap.rangeCount--;
-      }
-
-      /* Merge with previous neighbor if free. */
-      if (i > 0 && ctx->managedHeap.ranges[i - 1].handle_index == 0) {
-        ctx->managedHeap.ranges[i - 1].size += ctx->managedHeap.ranges[i].size;
-        for (uint32_t j = i; j < ctx->managedHeap.rangeCount - 1; j++) {
-          ctx->managedHeap.ranges[j] = ctx->managedHeap.ranges[j + 1];
-        }
-        ctx->managedHeap.rangeCount--;
-      }
-
-      return;
-    }
+  if (usage == SBGL_BUFFER_USAGE_STORAGE) {
+    /* The alignment gap remains available to a smaller allocation. */
+    bufferRequirements = (VkMemoryRequirements){ 768, 256, 1u << HEAP_TYPE_INDEX };
+    sbgl_Buffer third = sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL);
+    TEST_CHECK(third != SBGL_INVALID_HANDLE && boundOffset == 256);
+    sbgl_gfx_DestroyBuffer(&ctx, third);
+    sbgl_gfx_DestroyBuffer(&ctx, first);
+    sbgl_gfx_DestroyBuffer(&ctx, second);
+    TEST_CHECK(ctx.managedHeap.rangeCount == 1);
+    TEST_CHECK(ctx.managedHeap.ranges[0].size == HEAP_SIZE && !ctx.managedHeap.ranges[0].used);
   }
 }
 
-static void test_managed_heap_basic(void) {
-  sbgl_GfxContext ctx = {0};
-  ctx.managedHeap.size = SBGL_MANAGED_HEAP_SIZE;
-  ctx.managedHeap.rangeCount = 1;
-  ctx.managedHeap.ranges[0] = (sbgl_GfxMemoryRange){ .offset = 0, .size = SBGL_MANAGED_HEAP_SIZE, .handle_index = 0 };
+static void test_rejected_requests(void) {
+  sbgl_GfxContext ctx;
+  SBGL_VulkanBuffer buffers[BUFFER_SLOTS] = { 0 };
+  bool active[BUFFER_SLOTS] = { 0 };
+  init_buffers(&ctx, buffers, active);
+  sbgl_BufferUsage usage = SBGL_BUFFER_USAGE_STORAGE;
 
-  /* Test basic allocation. */
-  uint32_t off1 = managed_heap_alloc(&ctx, 1024);
-  TEST_CHECK(off1 == 0);
-  TEST_CHECK(ctx.managedHeap.ranges[0].size == 1024);
-  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 1);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 2);
-  TEST_CHECK(ctx.managedHeap.ranges[1].offset == 1024);
-  TEST_CHECK(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 0, NULL) == SBGL_INVALID_HANDLE);
+  TEST_CHECK(sbgl_gfx_GetLastBufferResult(&ctx) == SBGL_ERROR_INVALID_ARGUMENT && creates == 0);
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, SIZE_MAX, NULL) == SBGL_INVALID_HANDLE);
+  TEST_CHECK(sbgl_gfx_GetLastBufferResult(&ctx) == SBGL_ERROR_OUT_OF_MEMORY && creates == 0);
+  bufferRequirements.memoryTypeBits = 1u;
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL) == SBGL_INVALID_HANDLE);
+  bufferRequirements.memoryTypeBits = 1u << HEAP_TYPE_INDEX;
+  requiresDedicated = VK_TRUE;
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL) == SBGL_INVALID_HANDLE);
+  requiresDedicated = VK_FALSE;
+  bufferRequirements.size = UINT64_MAX;
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL) == SBGL_INVALID_HANDLE);
+  TEST_CHECK(binds == 0 && destroys == 3 && !active[0]);
+  TEST_CHECK(ctx.managedHeap.rangeCount == 1 && ctx.managedHeap.ranges[0].size == HEAP_SIZE);
 
-  /* Test second allocation. */
-  uint32_t off2 = managed_heap_alloc(&ctx, 2048);
-  TEST_CHECK(off2 == 1024);
-  TEST_CHECK(ctx.managedHeap.ranges[1].size == 2048);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 3);
-
-  /* Test freeing and merging (next). */
-  managed_heap_free(&ctx, off2);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 2);
-  TEST_CHECK(ctx.managedHeap.ranges[1].offset == 1024);
-  TEST_CHECK(ctx.managedHeap.ranges[1].size == SBGL_MANAGED_HEAP_SIZE - 1024);
-  TEST_CHECK(ctx.managedHeap.ranges[1].handle_index == 0);
-
-  /* Test freeing and merging (previous). */
-  managed_heap_free(&ctx, off1);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 1);
-  TEST_CHECK(ctx.managedHeap.ranges[0].offset == 0);
-  TEST_CHECK(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
-  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 0);
-
-  printf("Managed Heap Basic Test: PASSED\n");
+  bufferRequirements.size = 1;
+  ctx.managedHeap.rangeCount = SBGL_MANAGED_RANGE_CAPACITY;
+  for (uint32_t i = 0; i < SBGL_MANAGED_RANGE_CAPACITY; i++) {
+    ctx.managedHeap.ranges[i] = (sbgl_GfxMemoryRange){ .offset = 2 * i, .size = 2, .used = true };
+  }
+  ctx.managedHeap.ranges[0].used = false;
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL) == SBGL_INVALID_HANDLE);
+  TEST_CHECK(binds == 0 && ctx.managedHeap.rangeCount == SBGL_MANAGED_RANGE_CAPACITY);
+  bufferRequirements.size = 2;
+  TEST_CHECK(sbgl_gfx_CreateBuffer(&ctx, usage, 1, NULL) == 1);
+  TEST_CHECK(binds == 1 && boundOffset == 0);
 }
 
-static void test_managed_heap_fragmentation(void) {
-  sbgl_GfxContext ctx = {0};
-  ctx.managedHeap.size = SBGL_MANAGED_HEAP_SIZE;
-  ctx.managedHeap.rangeCount = 1;
-  ctx.managedHeap.ranges[0] = (sbgl_GfxMemoryRange){ .offset = 0, .size = SBGL_MANAGED_HEAP_SIZE, .handle_index = 0 };
+static VKAPI_ATTR void VKAPI_CALL mock_memory_properties(
+  VkPhysicalDevice device, VkPhysicalDeviceMemoryProperties* properties
+) {
+  (void)device;
+  *properties = (VkPhysicalDeviceMemoryProperties){ .memoryTypeCount = HEAP_TYPE_INDEX + 1 };
+  properties->memoryTypes[HEAP_TYPE_INDEX].propertyFlags =
+    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+}
 
-  uint32_t a = managed_heap_alloc(&ctx, 1024);
-  uint32_t b = managed_heap_alloc(&ctx, 1024);
-  uint32_t c = managed_heap_alloc(&ctx, 1024);
+static VKAPI_ATTR VkResult VKAPI_CALL mock_allocate(
+  VkDevice device, const VkMemoryAllocateInfo* info, const VkAllocationCallbacks* allocator,
+  VkDeviceMemory* memory
+) {
+  (void)device; (void)allocator;
+  TEST_CHECK(info->memoryTypeIndex == HEAP_TYPE_INDEX);
+  *memory = (VkDeviceMemory)(uintptr_t)++allocations;
+  return VK_SUCCESS;
+}
 
-  /* Free middle block. */
-  managed_heap_free(&ctx, b);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 4);
-  TEST_CHECK(ctx.managedHeap.ranges[1].handle_index == 0);
+static VKAPI_ATTR VkResult VKAPI_CALL mock_map(
+  VkDevice device, VkDeviceMemory memory, VkDeviceSize offset, VkDeviceSize size,
+  VkMemoryMapFlags flags, void** data
+) {
+  (void)device; (void)memory; (void)offset; (void)size; (void)flags;
+  if (++mappings == 2)
+    return VK_ERROR_MEMORY_MAP_FAILED;
+  *data = staticBytes;
+  return VK_SUCCESS;
+}
 
-  /* Free first block (should merge with middle). */
-  managed_heap_free(&ctx, a);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 3);
-  TEST_CHECK(ctx.managedHeap.ranges[0].size == 2048);
-  TEST_CHECK(ctx.managedHeap.ranges[0].handle_index == 0);
+static VKAPI_ATTR void VKAPI_CALL mock_unmap(VkDevice device, VkDeviceMemory memory) {
+  (void)device;
+  TEST_CHECK(memory == (VkDeviceMemory)(uintptr_t)1);
+  unmaps++;
+}
 
-  /* Free last block (should merge all into one). */
-  managed_heap_free(&ctx, c);
-  TEST_CHECK(ctx.managedHeap.rangeCount == 1);
-  TEST_CHECK(ctx.managedHeap.ranges[0].size == SBGL_MANAGED_HEAP_SIZE);
+static VKAPI_ATTR void VKAPI_CALL mock_free(
+  VkDevice device, VkDeviceMemory memory, const VkAllocationCallbacks* allocator
+) {
+  (void)device; (void)allocator;
+  TEST_CHECK(memory == (VkDeviceMemory)(uintptr_t)(2 - frees));
+  frees++;
+}
 
-  printf("Managed Heap Fragmentation Test: PASSED\n");
+static void test_heap_map_failure(void) {
+  sbgl_GfxContext ctx = {
+    .vk = {
+      .vkAllocateMemory = mock_allocate,
+      .vkMapMemory = mock_map,
+      .vkUnmapMemory = mock_unmap,
+      .vkFreeMemory = mock_free,
+    },
+  };
+  vkGetPhysicalDeviceMemoryProperties = mock_memory_properties;
+  TEST_CHECK(!create_heaps(&ctx));
+  TEST_CHECK(sbgl_gfx_GetLastVkResult(&ctx) == VK_ERROR_MEMORY_MAP_FAILED);
+  TEST_CHECK(ctx.dynamicHeap.allocation.mapped == NULL && allocations == 2);
+  destroy_heaps(&ctx);
+  destroy_heaps(&ctx);
+  TEST_CHECK(frees == 2 && unmaps == 1);
 }
 
 int main(void) {
-  test_managed_heap_basic();
-  test_managed_heap_fragmentation();
+  test_bind_failure_and_retry(SBGL_BUFFER_USAGE_STORAGE, managedBytes);
+  test_bind_failure_and_retry(SBGL_BUFFER_USAGE_VERTEX, staticBytes);
+  test_rejected_requests();
+  test_heap_map_failure();
   return 0;
 }

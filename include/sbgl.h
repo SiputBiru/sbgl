@@ -269,7 +269,8 @@ sbgl_Telemetry sbgl_GetTelemetry(sbgl_Context* ctx);
  * @param usage Intended usage of the buffer (Vertex/Index).
  * @param size Size in bytes.
  * @param data Optional initial data. If NULL, the buffer is created empty.
- * @return A handle to the created buffer.
+ * @return A handle to the created buffer, or SBGL_INVALID_HANDLE on failure.
+ * Use sbgl_GetErrorDetail() to inspect the failure immediately after the call.
  */
 sbgl_Buffer
 sbgl_CreateBuffer(sbgl_Context* ctx, sbgl_BufferUsage usage, size_t size, const void* data);

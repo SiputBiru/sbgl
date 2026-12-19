@@ -95,3 +95,5 @@ else()
     add_example(voxel_main voxels/voxel_main.c)
     add_example(voxel3D_main voxels/voxel3D_main.c)
 endif()
+
+target_sources(voxel3D_main PRIVATE voxels/voxel_benchmark.c)

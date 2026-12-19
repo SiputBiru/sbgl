@@ -22,6 +22,7 @@
 #define SBGL_DYNAMIC_HEAP_SIZE (128 * 1024 * 1024)
 #define SBGL_MANAGED_HEAP_SIZE (512 * 1024 * 1024)
 #define SBGL_MANAGED_RANGE_CAPACITY 1024
+#define SBGL_TIMESTAMP_QUERIES_PER_FRAME 6
 
 // Default resource limits used when not explicitly configured
 static const sbgl_ResourceLimits sbgl_DefaultResourceLimits = {
@@ -165,6 +166,8 @@ struct sbgl_GfxContext {
 
   VkQueryPool queryPool;
   float timestampPeriod;
+  uint32_t timestampValidBits;
+  bool timestampsSupported;
 
   int32_t backendResult;  /**< Last VkResult from Vulkan calls. */
 };
@@ -579,6 +582,7 @@ static bool create_logical_device(sbgl_GfxContext* ctx) {
     vkGetPhysicalDeviceSurfaceSupportKHR(ctx->physicalDevice, i, ctx->surface, &presentSupport);
     if ((queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) && presentSupport) {
       graphicsFamily = i;
+      ctx->timestampValidBits = queueFamilies[i].timestampValidBits;
       break;
     }
   }
@@ -918,12 +922,11 @@ static bool create_sync_and_command(sbgl_GfxContext* ctx) {
 }
 
 static bool create_telemetry_resources(sbgl_GfxContext* ctx) {
-  /* The system initializes a query pool with two timestamp slots for each frame in flight
-     to track GPU execution time, enabling performance telemetry across the full pipeline. */
+  /* Two render timestamps plus four optional voxel benchmark markers per frame. */
   VkQueryPoolCreateInfo queryPoolInfo = {
     .sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
     .queryType = VK_QUERY_TYPE_TIMESTAMP,
-    .queryCount = SBGL_MAX_FRAMES_IN_FLIGHT * 2,
+    .queryCount = SBGL_MAX_FRAMES_IN_FLIGHT * SBGL_TIMESTAMP_QUERIES_PER_FRAME,
   };
 
   if (ctx->vk.vkCreateQueryPool(ctx->device, &queryPoolInfo, NULL, &ctx->queryPool) !=
@@ -936,6 +939,8 @@ static bool create_telemetry_resources(sbgl_GfxContext* ctx) {
   VkPhysicalDeviceProperties props;
   vkGetPhysicalDeviceProperties(ctx->physicalDevice, &props);
   ctx->timestampPeriod = props.limits.timestampPeriod;
+  ctx->timestampsSupported = ctx->timestampValidBits != 0 &&
+                             props.limits.timestampComputeAndGraphics;
 
   return true;
 }
@@ -1016,7 +1021,8 @@ sbgl_GfxContext* sbgl_gfx_Init(sbgl_Window* window, struct SblArena* arena, cons
 
   /* The query pool is reset on the host immediately after creation to ensure that all 
      queries are in a valid state before the first attempt to retrieve results. */
-  ctx->vk.vkResetQueryPool(ctx->device, ctx->queryPool, 0, SBGL_MAX_FRAMES_IN_FLIGHT * 2);
+  ctx->vk.vkResetQueryPool(ctx->device, ctx->queryPool, 0,
+                           SBGL_MAX_FRAMES_IN_FLIGHT * SBGL_TIMESTAMP_QUERIES_PER_FRAME);
 
   return ctx;
 }
@@ -1168,8 +1174,8 @@ sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
   ctx->vk.vkCmdResetQueryPool(
     ctx->commandBuffers[ctx->currentFrame],
     ctx->queryPool,
-    ctx->currentFrame * 2,
-    2
+    ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME,
+    SBGL_TIMESTAMP_QUERIES_PER_FRAME
   );
 
   ctx->frameRendered = false;
@@ -1177,14 +1183,6 @@ sbgl_GfxFrameResult sbgl_gfx_BeginFrame(sbgl_GfxContext* ctx) {
 }
 
 void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, float a) {
-  /* The system records the starting timestamp at the beginning of the graphics pass. */
-  ctx->vk.vkCmdWriteTimestamp(
-    ctx->commandBuffers[ctx->currentFrame],
-    VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-    ctx->queryPool,
-    ctx->currentFrame * 2
-  );
-
   VkImageMemoryBarrier barriers[2] = { 0 };
   barriers[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
   barriers[0].oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -1247,18 +1245,23 @@ void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, f
   };
 
   ctx->vk.vkCmdBeginRendering(ctx->commandBuffers[ctx->currentFrame], &renderingInfo);
+  if (ctx->timestampsSupported)
+    ctx->vk.vkCmdWriteTimestamp(
+      ctx->commandBuffers[ctx->currentFrame], VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+      ctx->queryPool, ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME
+    );
 }
 
 void sbgl_gfx_EndRenderPass(sbgl_GfxContext* ctx) {
   /* The system records the ending timestamp at the conclusion of the frame's rendering commands.
    */
-  ctx->vk.vkCmdWriteTimestamp(
-    ctx->commandBuffers[ctx->currentFrame],
-    VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-    ctx->queryPool,
-    ctx->currentFrame * 2 + 1
-  );
-
+  if (ctx->timestampsSupported)
+    ctx->vk.vkCmdWriteTimestamp(
+      ctx->commandBuffers[ctx->currentFrame],
+      VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
+      ctx->queryPool,
+      ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME + 1
+    );
   ctx->vk.vkCmdEndRendering(ctx->commandBuffers[ctx->currentFrame]);
   ctx->frameRendered = true;
 }
@@ -2196,14 +2199,32 @@ void sbgl_gfx_PushConstants(sbgl_GfxContext* ctx, size_t size, const void* data)
   }
 }
 
+static double timestamp_interval_ms(const sbgl_GfxContext* ctx, uint64_t start, uint64_t end) {
+  uint64_t delta = end - start;
+  if (ctx->timestampValidBits < 64)
+    delta &= (UINT64_C(1) << ctx->timestampValidBits) - 1;
+  return (double)delta * (double)ctx->timestampPeriod / 1e6;
+}
+
+static bool timestamp_interval_valid(const sbgl_GfxContext* ctx, uint64_t start, uint64_t end) {
+  if (ctx->timestampValidBits < 64) {
+    uint64_t mask = (UINT64_C(1) << ctx->timestampValidBits) - 1;
+    start &= mask;
+    end &= mask;
+  }
+  return start != 0 && end != 0 && start != end;
+}
+
 float sbgl_gfx_GetGpuTime(sbgl_GfxContext* ctx) {
   /* The system retrieves the recorded timestamps from the GPU and calculates the elapsed time
      in milliseconds, providing a non-blocking performance measurement. */
+  if (!ctx->timestampsSupported)
+    return 0.0f;
   uint64_t results[2] = { 0 };
   VkResult res = ctx->vk.vkGetQueryPoolResults(
     ctx->device,
     ctx->queryPool,
-    ctx->currentFrame * 2,
+    ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME,
     2,
     sizeof(results),
     results,
@@ -2211,13 +2232,54 @@ float sbgl_gfx_GetGpuTime(sbgl_GfxContext* ctx) {
     VK_QUERY_RESULT_64_BIT
   );
 
-  if (res == VK_SUCCESS) {
-    uint64_t start = results[0];
-    uint64_t end = results[1];
-    return (float)(end - start) * ctx->timestampPeriod / 1e6f;
+  if (res == VK_SUCCESS && timestamp_interval_valid(ctx, results[0], results[1])) {
+    return (float)timestamp_interval_ms(ctx, results[0], results[1]);
   }
 
   return 0.0f;
+}
+
+void sbgl_gfx_ProfileMark(sbgl_GfxContext* ctx, sbgl_GfxProfileMarker marker) {
+  if (!ctx || !ctx->timestampsSupported || (unsigned)marker > SBGL_GFX_PROFILE_CULL_END)
+    return;
+  ctx->vk.vkCmdWriteTimestamp(
+    ctx->commandBuffers[ctx->currentFrame], VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
+    ctx->queryPool, ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME + 2 + (uint32_t)marker
+  );
+}
+
+void sbgl_gfx_ProfileHostBarrier(sbgl_GfxContext* ctx) {
+  VkMemoryBarrier barrier = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+    .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT,
+    .dstAccessMask = VK_ACCESS_HOST_READ_BIT,
+  };
+  ctx->vk.vkCmdPipelineBarrier(
+    ctx->commandBuffers[ctx->currentFrame], VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+    VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &barrier, 0, NULL, 0, NULL
+  );
+}
+
+bool sbgl_gfx_ProfileRead(sbgl_GfxContext* ctx, uint32_t frame, sbgl_GfxProfileTimings* timings) {
+  if (!ctx || !timings || !ctx->timestampsSupported || frame >= SBGL_MAX_FRAMES_IN_FLIGHT)
+    return false;
+  uint64_t results[SBGL_TIMESTAMP_QUERIES_PER_FRAME] = { 0 };
+  VkResult result = ctx->vk.vkGetQueryPoolResults(
+    ctx->device, ctx->queryPool, frame * SBGL_TIMESTAMP_QUERIES_PER_FRAME,
+    SBGL_TIMESTAMP_QUERIES_PER_FRAME, sizeof(results), results, sizeof(uint64_t),
+    VK_QUERY_RESULT_64_BIT
+  );
+  if (result != VK_SUCCESS)
+    return false;
+  /* Some implementations collapse all timestamps in a compute encoder to the
+     same value. Equal endpoints cannot establish a meaningful duration. */
+  timings->render_valid = timestamp_interval_valid(ctx, results[0], results[1]);
+  timings->generation_valid = timestamp_interval_valid(ctx, results[2], results[3]);
+  timings->cull_valid = timestamp_interval_valid(ctx, results[4], results[5]);
+  timings->render_ms = timestamp_interval_ms(ctx, results[0], results[1]);
+  timings->generation_ms = timestamp_interval_ms(ctx, results[2], results[3]);
+  timings->cull_ms = timestamp_interval_ms(ctx, results[4], results[5]);
+  return true;
 }
 
 int32_t sbgl_gfx_GetLastVkResult(sbgl_GfxContext* ctx) {

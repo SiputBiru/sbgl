@@ -184,6 +184,27 @@ void sbgl_gfx_PushConstants(sbgl_GfxContext* ctx, size_t size, const void* data)
  */
 float sbgl_gfx_GetGpuTime(sbgl_GfxContext* ctx);
 
+/* Optional internal voxel benchmark markers, recorded once per frame. */
+typedef enum {
+  SBGL_GFX_PROFILE_GENERATION_BEGIN,
+  SBGL_GFX_PROFILE_GENERATION_END,
+  SBGL_GFX_PROFILE_CULL_BEGIN,
+  SBGL_GFX_PROFILE_CULL_END
+} sbgl_GfxProfileMarker;
+
+typedef struct {
+  bool generation_valid;
+  bool cull_valid;
+  bool render_valid;
+  double generation_ms;
+  double cull_ms;
+  double render_ms;
+} sbgl_GfxProfileTimings;
+
+void sbgl_gfx_ProfileMark(sbgl_GfxContext* ctx, sbgl_GfxProfileMarker marker);
+void sbgl_gfx_ProfileHostBarrier(sbgl_GfxContext* ctx);
+bool sbgl_gfx_ProfileRead(sbgl_GfxContext* ctx, uint32_t frame, sbgl_GfxProfileTimings* timings);
+
 /**
  * @brief Retrieves the last VkResult from the backend for error inspection.
  *

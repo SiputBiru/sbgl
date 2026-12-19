@@ -42,10 +42,10 @@ The sample is a completed snapshot from the most recently archived frame. It is 
 | Large `gpu_render_time` | Work between the timestamp markers took time or waited on dependencies | Fragment shading as the sole cause, or complete GPU frame duration |
 | Small `gpu_render_time` | A short measured interval | Low total GPU work; compute and presentation are not fully represented |
 
-The voxel example's printed visible-instance counts are read from a slot whose previous use has completed. They should be tagged with the producing frame if used for analysis. The timestamps and counters do not currently provide stage-level voxel profiling.
+The interactive voxel example's printed visible-instance counts are read from a slot whose previous use has completed and should not be paired with the current frame. For frame-attributed measurements, the opt-in [3D voxel benchmark](voxel_benchmark.md) records its own per-slot counters and timestamp intervals; availability and interpretation limits apply.
 
 ## Profiling beyond the public fields
 
-For bottleneck analysis, record CPU timings for chunk management, command recording, queue submission, fence waits, image acquisition, and presentation. Add timestamp ranges for generation, meshing, culling, and graphics, and associate all queries and counters with a frame serial. Read results only after their associated work completes and honor Vulkan timestamp support and visibility requirements.
+The voxel benchmark adds CPU wall-time intervals and GPU ranges for combined generation/meshing, culling, and rendering. It does not separate fence waits from acquisition or submission from presentation. More detailed profiling should separate those operations and, if possible, generation from meshing.
 
 Use platform GPU tools to verify the internal measurements. Validation and capture runs should be separated from representative timing runs because instrumentation can alter execution. On macOS through an Apple Vulkan implementation, verify actual query behavior and correlate Vulkan markers with the Metal timeline available in the installed Xcode toolchain.

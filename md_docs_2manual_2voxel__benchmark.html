@@ -130,6 +130,13 @@ Staging modes</h1>
 <div class="fragment"><div class="line">./build-release/examples/voxel3D_main --benchmark --voxel-staging batched \</div>
 <div class="line">  --csv voxel-batched.csv</div>
 </div><!-- fragment --><p>The mode is recorded in the CSV metadata and in the report line, so paired comparisons can confirm both variants came from the same binary. Because the two modes affect only the order in which identical instances are recorded, the rendered output can differ slightly at chunk seams from run to run. Compare rendered frames against repeat runs of the same mode before treating a difference as a mode-specific effect.</p>
+<h1><a class="anchor" id="generation-band-early-out"></a>
+Generation band early-out</h1>
+<p>The terrain is limited to a vertical band. The height taper is <code>smoothstep(-64, 64, y) * (1 - smoothstep(192, 320, y))</code>, so the taper is zero below <code>y = -64</code> and above <code>y = 320</code>. A voxel becomes solid when <code>noise * taper &gt; 0.45</code>, and the fractal noise is bounded by the sum of its octave weights, <code>0.5 + 0.25 + 0.125 = 0.875</code>. The product therefore cannot reach the threshold once <code>taper * 0.875 &lt;= 0.45</code>, and the generation shader skips the noise evaluation for those voxels.</p>
+<p>The early-out is a bound, not an approximation: a skipped voxel would have failed the density test anyway, so the occupancy mask is bit-identical to the mask of a build without the early-out. The saved work is the noise evaluation, which dominates the generation phase on chunks that lie mostly outside the band.</p>
+<p>Most chunks of the initial population are empty, because the band covers only a small part of the vertical chunk rows. The early-out removes that dead work from the GPU, which lowers the GPU completion interval of the startup frame and of the frames that cross a chunk boundary. It does not change the number of generated chunks, the visible chunks, or the instance counts.</p>
+<p>Use the same paired protocol as for any other change: run the pre-change and the post-change binary alternately, compare the per-frame counters of the CSV for mismatches, and compare rendered frames at identical poses against repeat runs of the same build.</p>
+<p>The <code>voxel_generation_band_test</code> test guards the early-out in CI. It compares the occupancy mask of the shader against a CPU implementation of the density test and fails when the shader drops voxels that the density test keeps.</p>
 <h1><a class="anchor" id="workload-and-interpretation"></a>
 Workload and interpretation</h1>
 <ul>

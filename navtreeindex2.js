@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"md_docs_2manual_2platform__abstraction.html#native-surface-integration":[13,3],
 "md_docs_2manual_2platform__abstraction.html#references":[13,4],
 "md_docs_2manual_2platform__abstraction.html#window-creation-interface":[13,0],
 "md_docs_2manual_2platform__abstraction.html#window-lifecycle":[13,2],
@@ -34,8 +35,9 @@ var NAVTREEINDEX2 =
 "md_docs_2manual_2telemetry.html#reading-telemetry":[15,1],
 "md_docs_2manual_2voxel__benchmark.html":[16],
 "md_docs_2manual_2voxel__benchmark.html#build-and-run":[16,0],
+"md_docs_2manual_2voxel__benchmark.html#generation-band-early-out":[16,2],
 "md_docs_2manual_2voxel__benchmark.html#staging-modes":[16,1],
-"md_docs_2manual_2voxel__benchmark.html#workload-and-interpretation":[16,2],
+"md_docs_2manual_2voxel__benchmark.html#workload-and-interpretation":[16,3],
 "md_docs_2manual_2voxel__rendering.html":[17],
 "md_docs_2manual_2voxel__rendering.html#autotoc_md3d-voxel-example":[17,1],
 "md_docs_2manual_2voxel__rendering.html#current-limits-and-correctness-notes":[17,1,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX2 =
 "sbgl__backend__vulkan_8c.html#a53983d753c232af02a907fdb6f8bc148":[22,0,3,0,0,38],
 "sbgl__backend__vulkan_8c.html#a547da89d3844a71c1ad8745916425924":[22,0,3,0,0,74],
 "sbgl__backend__vulkan_8c.html#a57e48dd40a8b39881a91a4674e6681ce":[22,0,3,0,0,15],
-"sbgl__backend__vulkan_8c.html#a5e540d1013f6d7e7a4542a23128ee605":[22,0,3,0,0,10],
-"sbgl__backend__vulkan_8c.html#a612d0a22cfd6df1c75a712b41e0b8447":[22,0,3,0,0,40],
-"sbgl__backend__vulkan_8c.html#a613f6a1baa1deb238984fc7a86ff87be":[22,0,3,0,0,39]
+"sbgl__backend__vulkan_8c.html#a5e540d1013f6d7e7a4542a23128ee605":[22,0,3,0,0,10]
 };

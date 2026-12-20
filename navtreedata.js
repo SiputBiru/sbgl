@@ -45,29 +45,30 @@ var NAVTREE =
     ] ],
     [ "Changelog", "md_CHANGELOG.html", [
       [ "[Unreleased] - 2026-12-20", "md_CHANGELOG.html#unreleased---2026-12-20", [
+        [ "Changed", "md_CHANGELOG.html#changed", null ],
         [ "Added", "md_CHANGELOG.html#added", null ]
       ] ],
       [ "[Unreleased] - 2026-05-14", "md_CHANGELOG.html#unreleased---2026-05-14", [
         [ "Added", "md_CHANGELOG.html#added-1", null ],
-        [ "Changed", "md_CHANGELOG.html#changed", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-1", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed", null ]
       ] ],
       [ "[Unreleased] - 2026-05-12", "md_CHANGELOG.html#unreleased---2026-05-12", [
-        [ "Changed", "md_CHANGELOG.html#changed-1", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-2", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-1", null ]
       ] ],
       [ "[Unreleased] - 2026-05-11", "md_CHANGELOG.html#unreleased---2026-05-11", [
         [ "Added", "md_CHANGELOG.html#added-2", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-2", null ]
+        [ "Changed", "md_CHANGELOG.html#changed-3", null ]
       ] ],
       [ "[Unreleased] - 2026-05-10", "md_CHANGELOG.html#unreleased---2026-05-10", [
         [ "Added", "md_CHANGELOG.html#added-3", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-3", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-4", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-2", null ]
       ] ],
       [ "[Unreleased] - 2026-05-09", "md_CHANGELOG.html#unreleased---2026-05-09", [
         [ "Added", "md_CHANGELOG.html#added-4", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-4", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-5", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-3", null ]
       ] ],
       [ "[Unreleased] - 2026-05-08", "md_CHANGELOG.html#unreleased---2026-05-08", [
@@ -77,11 +78,11 @@ var NAVTREE =
       [ "[Unreleased] - 2026-05-04", "md_CHANGELOG.html#unreleased---2026-05-04", [
         [ "Added", "md_CHANGELOG.html#added-6", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-5", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-5", null ]
+        [ "Changed", "md_CHANGELOG.html#changed-6", null ]
       ] ],
       [ "[Unreleased] - 2026-05-02", "md_CHANGELOG.html#unreleased---2026-05-02", [
         [ "Added", "md_CHANGELOG.html#added-7", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-6", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-7", null ],
         [ "Added", "md_CHANGELOG.html#added-8", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-6", null ]
       ] ]
@@ -298,6 +299,7 @@ var NAVTREE =
     [ "3D Voxel Benchmark", "md_docs_2manual_2voxel__benchmark.html", [
       [ "Build and run", "md_docs_2manual_2voxel__benchmark.html#build-and-run", null ],
       [ "Staging modes", "md_docs_2manual_2voxel__benchmark.html#staging-modes", null ],
+      [ "Generation band early-out", "md_docs_2manual_2voxel__benchmark.html#generation-band-early-out", null ],
       [ "Workload and interpretation", "md_docs_2manual_2voxel__benchmark.html#workload-and-interpretation", null ]
     ] ],
     [ "Voxel Rendering Examples", "md_docs_2manual_2voxel__rendering.html", [
@@ -440,11 +442,11 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "index.html#chapter-1-foundations",
-"md_docs_2manual_2platform__abstraction.html#references",
-"sbgl__backend__vulkan_8c.html#a6311a89b1b6976e449a5e12f825a1ce7",
-"sbgl__platform_8h.html#a7cffed9d793b672b0750734603df3f21",
-"structVoxelPushConstants.html#a1f50cf4269deb55d1f7ff09cf7414d5d",
-"structsbgl__VertexLayout.html"
+"md_docs_2manual_2platform__abstraction.html#native-surface-integration",
+"sbgl__backend__vulkan_8c.html#a612d0a22cfd6df1c75a712b41e0b8447",
+"sbgl__platform_8h.html#a60836aa52f476fb119210bfa945ffb98",
+"structVoxelPool.html#a4efc2c0345f5668d187a9cd85c5c7cdc",
+"structsbgl__VertexAttribute.html#a9a703c6b110176968fd72523b8bc7fae"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"sbgl__platform_8h.html#a60836aa52f476fb119210bfa945ffb98":[22,0,3,1,7,4],
+"sbgl__platform_8h.html#a6d0095fdb53d95e6148601bb3698365f":[22,0,3,1,7,11],
 "sbgl__platform_8h.html#a7cffed9d793b672b0750734603df3f21":[22,0,3,1,7,13],
 "sbgl__platform_8h.html#a888ed5936d94f2aca46d999a5a4b93ad":[22,0,3,1,7,7],
 "sbgl__platform_8h.html#a9c1b6a437ea040e2923c556a953eab20":[22,0,3,1,7,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "structVoxelPool.html#a31e9bb3f2d7ec67a5d6b930771ba2190":[21,0,58,3],
 "structVoxelPool.html#a38fcf4e9cdeb4e76f35051fad2f1ca30":[21,0,58,1],
 "structVoxelPool.html#a4131ef9845a8696b3c3fca2ce537cd88":[21,0,58,4],
-"structVoxelPool.html#a466bffb8f71c2af4c787a1201f3f5397":[21,0,58,2],
-"structVoxelPool.html#a4efc2c0345f5668d187a9cd85c5c7cdc":[21,0,58,0],
-"structVoxelPushConstants.html":[21,0,59]
+"structVoxelPool.html#a466bffb8f71c2af4c787a1201f3f5397":[21,0,58,2]
 };

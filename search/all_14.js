@@ -26,7 +26,8 @@ var searchData=
   ['ortho_5ftop_23',['ortho_top',['../structsbgl__Camera.html#a7f46367bed8853c26350d14e47bf341e',1,'sbgl_Camera']]],
   ['orthographic_20projection_24',['Orthographic Projection',['../md_docs_2manual_2camera__system.html#orthographic-projection',1,'']]],
   ['other_20applications_25',['Other Applications',['../md_docs_2COMPUTE.html#other-applications',1,'']]],
-  ['overview_26',['Overview',['../md_docs_2manual_2windows__specific.html#overview',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-1',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-2',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-3',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-4',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-5',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-6',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-7',1,'Overview']]],
-  ['ownership_27',['Core Hierarchy and Ownership',['../md_docs_2manual_2memory__management.html#core-hierarchy-and-ownership',1,'']]],
-  ['ownership_20transfer_28',['Ownership Transfer',['../md_docs_2manual_2memory__management.html#ownership-transfer',1,'']]]
+  ['out_26',['Generation band early-out',['../md_docs_2manual_2voxel__benchmark.html#generation-band-early-out',1,'']]],
+  ['overview_27',['Overview',['../md_docs_2manual_2windows__specific.html#overview',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-1',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-2',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-3',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-4',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-5',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-6',1,'Overview'],['../md_docs_2manual_2windows__specific.html#overview-7',1,'Overview']]],
+  ['ownership_28',['Core Hierarchy and Ownership',['../md_docs_2manual_2memory__management.html#core-hierarchy-and-ownership',1,'']]],
+  ['ownership_20transfer_29',['Ownership Transfer',['../md_docs_2manual_2memory__management.html#ownership-transfer',1,'']]]
 ];

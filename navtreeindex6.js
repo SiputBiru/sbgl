@@ -1,5 +1,7 @@
 var NAVTREEINDEX6 =
 {
+"structsbgl__VertexAttribute.html#a9a703c6b110176968fd72523b8bc7fae":[21,0,41,1],
+"structsbgl__VertexAttribute.html#af2d0e3ba6bf69549e85c434808af94aa":[21,0,41,0],
 "structsbgl__VertexLayout.html":[21,0,42],
 "structsbgl__VertexLayout.html#a4d9a059549d4e9df2efc1dc613529bac":[21,0,42,2],
 "structsbgl__VertexLayout.html#aa69ed279d85326a353914f2bd19f7d37":[21,0,42,1],

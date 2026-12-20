@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"structVoxelPool.html#a4efc2c0345f5668d187a9cd85c5c7cdc":[21,0,58,0],
+"structVoxelPushConstants.html":[21,0,59],
 "structVoxelPushConstants.html#a1f50cf4269deb55d1f7ff09cf7414d5d":[21,0,59,2],
 "structVoxelPushConstants.html#a481dbe035cf099d8893a162fe7e5f061":[21,0,59,1],
 "structVoxelPushConstants.html#a4acecdabbe76b0ce732cca697ad2ed74":[21,0,59,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "structsbgl__Vertex.html#ac73666e74a1a081dd98627a77790cc65":[21,0,40,0],
 "structsbgl__Vertex.html#ad236642de7f850ef5439cf5af7e00462":[21,0,40,2],
 "structsbgl__VertexAttribute.html":[21,0,41],
-"structsbgl__VertexAttribute.html#a83278db0e7f759b1f4b3894ee63d380a":[21,0,41,2],
-"structsbgl__VertexAttribute.html#a9a703c6b110176968fd72523b8bc7fae":[21,0,41,1],
-"structsbgl__VertexAttribute.html#af2d0e3ba6bf69549e85c434808af94aa":[21,0,41,0]
+"structsbgl__VertexAttribute.html#a83278db0e7f759b1f4b3894ee63d380a":[21,0,41,2]
 };

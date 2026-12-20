@@ -22,7 +22,7 @@ var searchData=
   ['categorymask_19',['categoryMask',['../structsbgl__LogConfig.html#abf3a56a5a342c5cc8e1a3d2c03558dca',1,'sbgl_LogConfig']]],
   ['center_20',['center',['../structsbgl__Sphere.html#a379b537b11de35ddffdf966186673140',1,'sbgl_Sphere']]],
   ['change_20handling_21',['DPI Change Handling',['../md_docs_2manual_2windows__specific.html#dpi-change-handling',1,'']]],
-  ['changed_22',['Changed',['../md_CHANGELOG.html#changed',1,'Changed'],['../md_CHANGELOG.html#changed-1',1,'Changed'],['../md_CHANGELOG.html#changed-2',1,'Changed'],['../md_CHANGELOG.html#changed-3',1,'Changed'],['../md_CHANGELOG.html#changed-4',1,'Changed'],['../md_CHANGELOG.html#changed-5',1,'Changed'],['../md_CHANGELOG.html#changed-6',1,'Changed']]],
+  ['changed_22',['Changed',['../md_CHANGELOG.html#changed',1,'Changed'],['../md_CHANGELOG.html#changed-1',1,'Changed'],['../md_CHANGELOG.html#changed-2',1,'Changed'],['../md_CHANGELOG.html#changed-3',1,'Changed'],['../md_CHANGELOG.html#changed-4',1,'Changed'],['../md_CHANGELOG.html#changed-5',1,'Changed'],['../md_CHANGELOG.html#changed-6',1,'Changed'],['../md_CHANGELOG.html#changed-7',1,'Changed']]],
   ['changelog_23',['Changelog',['../md_CHANGELOG.html',1,'']]],
   ['changelog_2emd_24',['CHANGELOG.md',['../CHANGELOG_8md.html',1,'']]],
   ['chapter_201_3a_20foundations_25',['Chapter 1: Foundations',['../index.html#chapter-1-foundations',1,'']]],

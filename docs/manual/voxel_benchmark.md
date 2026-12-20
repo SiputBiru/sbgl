@@ -67,6 +67,37 @@ rendered output can differ slightly at chunk seams from run to run. Compare
 rendered frames against repeat runs of the same mode before treating a
 difference as a mode-specific effect.
 
+## Generation band early-out
+
+The terrain is limited to a vertical band. The height taper is
+`smoothstep(-64, 64, y) * (1 - smoothstep(192, 320, y))`, so the taper is zero
+below `y = -64` and above `y = 320`. A voxel becomes solid when
+`noise * taper > 0.45`, and the fractal noise is bounded by the sum of its
+octave weights, `0.5 + 0.25 + 0.125 = 0.875`. The product therefore cannot
+reach the threshold once `taper * 0.875 <= 0.45`, and the generation shader
+skips the noise evaluation for those voxels.
+
+The early-out is a bound, not an approximation: a skipped voxel would have
+failed the density test anyway, so the occupancy mask is bit-identical to the
+mask of a build without the early-out. The saved work is the noise
+evaluation, which dominates the generation phase on chunks that lie mostly
+outside the band.
+
+Most chunks of the initial population are empty, because the band covers only
+a small part of the vertical chunk rows. The early-out removes that dead work
+from the GPU, which lowers the GPU completion interval of the startup frame
+and of the frames that cross a chunk boundary. It does not change the number
+of generated chunks, the visible chunks, or the instance counts.
+
+Use the same paired protocol as for any other change: run the pre-change and
+the post-change binary alternately, compare the per-frame counters of the CSV
+for mismatches, and compare rendered frames at identical poses against repeat
+runs of the same build.
+
+The `voxel_generation_band_test` test guards the early-out in CI. It compares
+the occupancy mask of the shader against a CPU implementation of the density
+test and fails when the shader drops voxels that the density test keeps.
+
 ## Workload and interpretation
 
 - The scene uses 256 slots, radius 3, seed 42, and requests a 1280×720 window.

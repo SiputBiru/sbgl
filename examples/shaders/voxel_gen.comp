@@ -46,16 +46,24 @@ void main() {
 
   uvec3 p = uvec3(gID & 63u, (gID >> 6u) & 63u, gID >> 12u);
   vec3 worldP = vec3(p) * 4.0 + pc.offset.xyz;
-  
-  /* Restore fractal noise generator. */
-  vec3 noiseP = (worldP + vec3(12345.0, 6789.0, 54321.0) + pc.seed) * 0.005;
-  float d = fbm(noiseP);
-  
+
   /* Height tapering is applied to restrict islands to a specific vertical band.
      Islands are most dense between Y=32 and Y=224. */
   float height = worldP.y;
   float taper = smoothstep(-64.0, 64.0, height) * (1.0 - smoothstep(192.0, 320.0, height));
-  
+
+  /* The fractal noise is bounded by the sum of its three octave weights,
+     0.5 + 0.25 + 0.125. Outside the taper band the product can therefore
+     never reach the density threshold, so the noise is not evaluated at all.
+     The bound carries a small margin to stay conservative with respect to
+     floating point rounding. */
+  const float maxFbm = 0.8751;
+  if (taper * maxFbm <= 0.45) return;
+
+  /* Restore fractal noise generator. */
+  vec3 noiseP = (worldP + vec3(12345.0, 6789.0, 54321.0) + pc.seed) * 0.005;
+  float d = fbm(noiseP);
+
   if (d * taper > 0.45) {
     VoxelMask mask = VoxelMask(pc.maskAddress);
     atomicOr(mask.words[gID >> 5u], (1u << (gID & 31u)));

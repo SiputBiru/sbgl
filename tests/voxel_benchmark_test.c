@@ -21,6 +21,19 @@ static void test_options(void) {
   TEST_CHECK(voxel_benchmark_camera_x(&options, 5) == 192.0f);
   TEST_CHECK(voxel_benchmark_camera_x(&options, 8) == 768.0f);
   TEST_CHECK(!options.view_first && options.scenario == VOXEL_ORIGINAL);
+  TEST_CHECK(options.staging == VOXEL_STAGING_INTERLEAVED);
+
+  char* batched[] = { "voxel3D_main", "--benchmark", "--voxel-staging", "batched" };
+  TEST_CHECK(voxel_benchmark_parse(4, batched, &options));
+  TEST_CHECK(options.staging == VOXEL_STAGING_BATCHED);
+  char* interleaved[] = { "voxel3D_main", "--benchmark", "--voxel-staging", "interleaved",
+                           "--generation-mode", "uncapped" };
+  TEST_CHECK(voxel_benchmark_parse(6, interleaved, &options));
+  TEST_CHECK(options.staging == VOXEL_STAGING_INTERLEAVED && !options.view_first);
+  char* bad_staging[] = { "voxel3D_main", "--benchmark", "--voxel-staging", "batched-stages" };
+  TEST_CHECK(!voxel_benchmark_parse(4, bad_staging, &options));
+  char* missing_staging[] = { "voxel3D_main", "--benchmark", "--voxel-staging" };
+  TEST_CHECK(!voxel_benchmark_parse(3, missing_staging, &options));
 
   char* reverse[] = { "voxel3D_main", "--benchmark", "--scenario", "reverse",
                       "--generation-mode", "view-first-16" };

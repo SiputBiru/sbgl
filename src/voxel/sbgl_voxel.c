@@ -126,6 +126,27 @@ struct sbgl_VoxelSystem {
   bool prioritize_view;
   sbgl_Vec4 view_planes[6];
 
+  /**
+   * @brief Stages chunk generation work in per-frame phases.
+   * When disabled (the default) every chunk is cleared, generated, and meshed
+   * before the next chunk starts. When enabled, all clears are recorded first,
+   * all generation dispatches follow, and all meshing dispatches come last,
+   * which removes the per-chunk barrier serialization.
+   */
+  bool batched_staging;
+
+  /** @brief Chunk positions staged for the current frame. */
+  sbgl_ivec3* stagedPos;
+
+  /** @brief Pool slots staged for the current frame. */
+  int32_t* stagedSlot;
+
+  /** @brief Reverse lookup from pool slot to staged index, or -1 when unstaged. */
+  int32_t* stagedIndex;
+
+  /** @brief Number of chunks staged for the current frame. */
+  uint32_t stagedCount;
+
   /** @brief Current world-space position of the camera. */
   sbgl_Vec3 camera_pos;
 
@@ -270,6 +291,7 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   sys->ctx = ctx;
   sys->chunk_radius = config->chunk_radius;
   sys->enable_telemetry = config->enable_telemetry;
+  sys->batched_staging = config->batched_staging;
   sys->last_update_time = sbgl_GetTime(ctx);
 
   /* 
@@ -294,6 +316,19 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
     sbl_arena_free(&sys->poolArena);
     return NULL;
   }
+
+  /*
+   * Allocate the scratch storage used by the batched staging path. The staging
+   * lists hold at most one entry per pool slot.
+   */
+  sys->stagedPos = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, sbgl_ivec3, config->max_slots);
+  sys->stagedSlot = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, int32_t, config->max_slots);
+  sys->stagedIndex = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, int32_t, config->max_slots);
+  if (!sys->stagedPos || !sys->stagedSlot || !sys->stagedIndex) {
+    sbl_arena_free(&sys->poolArena);
+    return NULL;
+  }
+  memset(sys->stagedIndex, 0xff, config->max_slots * sizeof(int32_t));
 
   /*
    * Initialize the camera tracking state to force an initial update.
@@ -397,6 +432,138 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   return sys;
 }
 
+/**
+ * @brief Writes the chunk bounds into the CPU mirror and the mapped GPU buffer.
+ */
+static void voxel_write_aabb(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 pos,
+                             sbgl_AABB* aabbPtr) {
+  sbgl_AABB aabb;
+  aabb.min = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
+                          (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 1.0f);
+  aabb.max = sbgl_Vec4Set(aabb.min.x + SBGL_VOXEL_CHUNK_SIZE, aabb.min.y + SBGL_VOXEL_CHUNK_SIZE,
+                          aabb.min.z + SBGL_VOXEL_CHUNK_SIZE, 1.0f);
+  if (aabbPtr) memcpy(aabbPtr + slot, &aabb, sizeof(sbgl_AABB));
+  sys->cpuAABB[slot] = aabb;
+}
+
+/**
+ * @brief Records the clear, generation, and meshing work for a single chunk.
+ * The stages are separated by barriers, so each chunk completes before the next
+ * one starts. This is the default, interleaved behaviour.
+ */
+static void voxel_stage_interleaved(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 pos,
+                                    uint64_t maskBaseAddr, uint64_t instBaseAddr,
+                                    uint64_t shellCountsBaseAddr) {
+  uint64_t maskAddr = maskBaseAddr + ((uint64_t)slot * 65536);
+  uint64_t instAddr = instBaseAddr + ((uint64_t)slot * 65536 * 8);
+  uint64_t countAddr = shellCountsBaseAddr + ((uint64_t)slot * 4);
+
+  /* Clear the presence mask and instance counts using GPU-side commands
+     to avoid expensive host-to-device synchronization. */
+  sbgl_FillBuffer(sys->ctx, sys->maskBuf, (size_t)slot * 65536, 65536, 0);
+  sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, (size_t)slot * 4, 4, 0);
+
+  /* Ensure the GPU-side clears are visible before the compute shaders start.
+     SBGL_BARRIER_COMPUTE_TO_COMPUTE now includes TRANSFER synchronization. */
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  sbgl_BindComputePipeline(sys->ctx, sys->genPipe);
+  sbgl_GenPushConstants gpc = {
+    .maskAddress = maskAddr,
+    .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
+                           (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f),
+    .seed = 42.0f
+  };
+  sbgl_PushConstants(sys->ctx, sizeof(gpc), &gpc);
+  sbgl_DispatchCompute(sys->ctx, 4096, 1, 1);
+
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  sbgl_BindComputePipeline(sys->ctx, sys->shellPipe);
+  sbgl_ShellPushConstants spc = {
+    .maskAddress = maskAddr,
+    .instanceAddress = instAddr,
+    .counterAddress = countAddr,
+    .offset = gpc.offset
+  };
+  sbgl_PushConstants(sys->ctx, sizeof(spc), &spc);
+  sbgl_DispatchCompute(sys->ctx, 1, 64, 1);
+}
+
+/**
+ * @brief Records a newly created chunk for the batched staging path.
+ * If the pool hands out the same slot twice within one frame, the later chunk
+ * replaces the earlier one. That matches the interleaved path, where the later
+ * clear overwrites the earlier chunk's mask and instance count.
+ */
+static void voxel_stage_record(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 pos) {
+  if (slot < 0 || (uint32_t)slot >= sys->pool->capacity) return;
+  int32_t existing = sys->stagedIndex[slot];
+  if (existing >= 0) {
+    sys->stagedPos[existing] = pos;
+    return;
+  }
+  if (sys->stagedCount >= sys->pool->capacity) return;
+  uint32_t index = sys->stagedCount++;
+  sys->stagedPos[index] = pos;
+  sys->stagedSlot[index] = slot;
+  sys->stagedIndex[slot] = (int32_t)index;
+}
+
+/**
+ * @brief Records the staged chunks as three per-frame phases.
+ * Phase one clears every new chunk, phase two generates every new chunk, and
+ * phase three meshes every new chunk. Chunks only depend on their own slot, so
+ * a single barrier between the phases is sufficient.
+ */
+static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, uint64_t instBaseAddr,
+                                uint64_t shellCountsBaseAddr, sbgl_AABB* aabbPtr) {
+  /* Phase one: clear the presence mask and instance counts of every new chunk. */
+  for (uint32_t i = 0; i < sys->stagedCount; i++) {
+    int32_t slot = sys->stagedSlot[i];
+    sbgl_FillBuffer(sys->ctx, sys->maskBuf, (size_t)slot * 65536, 65536, 0);
+    sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, (size_t)slot * 4, 4, 0);
+  }
+
+  /* Make the clears visible to the generation kernel. */
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  /* Phase two: generate every new chunk with a single pipeline bind. */
+  sbgl_BindComputePipeline(sys->ctx, sys->genPipe);
+  for (uint32_t i = 0; i < sys->stagedCount; i++) {
+    int32_t slot = sys->stagedSlot[i];
+    sbgl_ivec3 pos = sys->stagedPos[i];
+    sbgl_GenPushConstants gpc = {
+      .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
+      .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
+                             (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f),
+      .seed = 42.0f
+    };
+    sbgl_PushConstants(sys->ctx, sizeof(gpc), &gpc);
+    sbgl_DispatchCompute(sys->ctx, 4096, 1, 1);
+  }
+
+  /* Make the generated masks visible to the meshing kernel. */
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  /* Phase three: mesh every new chunk with a single pipeline bind. */
+  sbgl_BindComputePipeline(sys->ctx, sys->shellPipe);
+  for (uint32_t i = 0; i < sys->stagedCount; i++) {
+    int32_t slot = sys->stagedSlot[i];
+    sbgl_ivec3 pos = sys->stagedPos[i];
+    sbgl_ShellPushConstants spc = {
+      .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
+      .instanceAddress = instBaseAddr + ((uint64_t)slot * 65536 * 8),
+      .counterAddress = shellCountsBaseAddr + ((uint64_t)slot * 4),
+      .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
+                             (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f)
+    };
+    sbgl_PushConstants(sys->ctx, sizeof(spc), &spc);
+    sbgl_DispatchCompute(sys->ctx, 1, 64, 1);
+    voxel_write_aabb(sys, slot, pos, aabbPtr);
+  }
+}
+
 void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
   if (sys->prioritize_view) {
     sbgl_BeginCompute(sys->ctx);
@@ -464,6 +631,12 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
 
     /* On the experimental path, spend the budget on frustum candidates first. */
     unsigned passes = sys->prioritize_view && sys->total_frames != 0 ? 2 : 1;
+
+    if (sys->batched_staging) {
+      sys->stagedCount = 0;
+      memset(sys->stagedIndex, 0xff, sys->pool->capacity * sizeof(int32_t));
+    }
+
     for (unsigned pass = 0; pass < passes && budget; pass++) {
     for (int dz = -radius; dz <= radius && budget; dz++) {
       for (int dx = -radius; dx <= radius && budget; dx++) {
@@ -478,49 +651,22 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
           if (is_new) {
             budget--;
             if (profileGfx) sys->profile[sys->frame_idx].sample.generated_chunks++;
-            uint64_t maskAddr = maskBaseAddr + (slot * 65536);
-            uint64_t instAddr = instBaseAddr + (slot * 65536 * 8);
-            uint64_t countAddr = shellCountsBaseAddr + (slot * 4);
-
-            /* Clear the presence mask and instance counts using GPU-side commands
-               to avoid expensive host-to-device synchronization. */
-            sbgl_FillBuffer(sys->ctx, sys->maskBuf, slot * 65536, 65536, 0);
-            sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, slot * 4, 4, 0);
-
-            /* Ensure the GPU-side clears are visible before the compute shaders start.
-               SBGL_BARRIER_COMPUTE_TO_COMPUTE now includes TRANSFER synchronization. */
-            sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
-
-            sbgl_BindComputePipeline(sys->ctx, sys->genPipe);
-            sbgl_GenPushConstants gpc = {
-              .maskAddress = maskAddr,
-              .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE, (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f),
-              .seed = 42.0f
-            };
-            sbgl_PushConstants(sys->ctx, sizeof(gpc), &gpc);
-            sbgl_DispatchCompute(sys->ctx, 4096, 1, 1);
-            
-            sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
-
-            sbgl_BindComputePipeline(sys->ctx, sys->shellPipe);
-            sbgl_ShellPushConstants spc = {
-              .maskAddress = maskAddr,
-              .instanceAddress = instAddr,
-              .counterAddress = countAddr,
-              .offset = gpc.offset
-            };
-            sbgl_PushConstants(sys->ctx, sizeof(spc), &spc);
-            sbgl_DispatchCompute(sys->ctx, 1, 64, 1);
-
-            sbgl_AABB aabb;
-            aabb.min = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE, (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 1.0f);
-            aabb.max = sbgl_Vec4Set(aabb.min.x + SBGL_VOXEL_CHUNK_SIZE, aabb.min.y + SBGL_VOXEL_CHUNK_SIZE, aabb.min.z + SBGL_VOXEL_CHUNK_SIZE, 1.0f);
-            if (aabbPtr) memcpy(aabbPtr + slot, &aabb, sizeof(sbgl_AABB));
-            sys->cpuAABB[slot] = aabb;
+            if (sys->batched_staging) {
+              /* Defer the GPU work so every chunk can share the frame's barriers. */
+              voxel_stage_record(sys, slot, pos);
+            } else {
+              voxel_stage_interleaved(sys, slot, pos, maskBaseAddr, instBaseAddr, shellCountsBaseAddr);
+              voxel_write_aabb(sys, slot, pos, aabbPtr);
+            }
           }
         }
       }
     }
+    }
+
+    /* Record the staged chunks as three per-frame phases. */
+    if (sys->batched_staging && sys->stagedCount) {
+      voxel_stage_batched(sys, maskBaseAddr, instBaseAddr, shellCountsBaseAddr, aabbPtr);
     }
 
     sys->generation_pending = budget == 0;

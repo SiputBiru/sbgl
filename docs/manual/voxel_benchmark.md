@@ -40,6 +40,33 @@ Debug builds, because it can materially affect timings. A short smoke run is:
   --warmup 4 --stationary 6 --moving 12 --validation --csv smoke.csv
 ```
 
+## Staging modes
+
+`--voxel-staging interleaved|batched` selects how newly generated chunks are
+recorded into the GPU command stream. The default is `interleaved`, which
+processes every chunk completely (clear, generate, mesh) before moving to the
+next one. `batched` groups the work into three per-frame phases: all clears,
+then all generation dispatches, then all meshing dispatches, with one barrier
+between the phases. Chunks only depend on their own slot, so a single barrier
+per phase is sufficient.
+
+Both modes produce the same voxel data. The batched mode reduces the number
+of recorded barriers and pipeline binds, which lowers the CPU recording cost
+and the GPU completion interval on frames that generate chunks. Frames that
+generate no chunks are unaffected.
+
+```sh
+./build-release/examples/voxel3D_main --benchmark --voxel-staging batched \
+  --csv voxel-batched.csv
+```
+
+The mode is recorded in the CSV metadata and in the report line, so paired
+comparisons can confirm both variants came from the same binary. Because the
+two modes affect only the order in which identical instances are recorded, the
+rendered output can differ slightly at chunk seams from run to run. Compare
+rendered frames against repeat runs of the same mode before treating a
+difference as a mode-specific effect.
+
 ## Workload and interpretation
 
 - The scene uses 256 slots, radius 3, seed 42, and requests a 1280×720 window.

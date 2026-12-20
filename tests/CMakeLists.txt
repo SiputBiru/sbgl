@@ -109,17 +109,22 @@ add_test(NAME compute_test COMMAND compute_test)
 add_engine_test(voxel_compute_test voxel_compute_test.c)
 add_test(NAME voxel_compute_test COMMAND voxel_compute_test)
 
+add_engine_test(voxel_generation_band_test voxel_generation_band_test.c)
+add_test(NAME voxel_generation_band_test COMMAND voxel_generation_band_test)
+
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
 
 add_engine_test(voxel_profile_test voxel_profile_test.c)
 add_test(NAME voxel_profile_test COMMAND voxel_profile_test)
 
-set_tests_properties(compute_test voxel_compute_test voxel_visibility_test voxel_profile_test
+set_tests_properties(compute_test voxel_compute_test voxel_generation_band_test
+    voxel_visibility_test voxel_profile_test
     PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
                FAIL_REGULAR_EXPRESSION "Validation Error")
 if(APPLE)
-    set_property(TEST compute_test voxel_compute_test voxel_visibility_test voxel_profile_test
+    set_property(TEST compute_test voxel_compute_test voxel_generation_band_test
+        voxel_visibility_test voxel_profile_test
         APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
 endif()
 

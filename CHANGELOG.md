@@ -4,9 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - 2026-12-20
 
+### Changed
+- **Generation Band Early-Out**: The voxel generation shader now evaluates the height taper before the fractal noise and returns early when `taper * 0.875 <= 0.45`. The fractal noise is bounded by the sum of its octave weights, so a voxel in that range could never have passed the density test. The occupancy mask stays bit-identical; the generated chunk, visible chunk, and instance counts are unchanged. Chunks that lie mostly outside the terrain band, which is the common case for the initial chunk population, are generated noticeably faster: the GPU completion interval of the startup frame drops by roughly a third and the generation phase of a chunk-boundary frame by roughly half.
+
 ### Added
 - **Batched Voxel Staging (opt-in)**: Added `sbgl_VoxelConfig.batched_staging`, which records newly generated chunks as three per-frame GPU phases (clear, generate, mesh) with one barrier between the phases instead of two barriers per chunk. Chunks only depend on their own slot, so a single barrier per phase is sufficient. The default is unchanged: the interleaved path remains the default and `batched` is opt-in.
 - **`--voxel-staging` Benchmark Option**: The voxel benchmark accepts `--voxel-staging interleaved|batched`. The selected mode is recorded in the CSV metadata and in the report line so that paired comparisons can confirm both variants came from the same binary.
+- **Voxel Generation Band Test**: New `voxel_generation_band_test` compares the occupancy mask of the generation shader against a CPU implementation of the density test. It fails when the shader drops voxels that the density test keeps, for example when the bound of the band early-out is tightened too far.
 
 ## [Unreleased] - 2026-05-14
 

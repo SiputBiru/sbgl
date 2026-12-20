@@ -1,5 +1,12 @@
 var NAVTREEINDEX5 =
 {
+"structsbgl__Camera.html":[21,0,3],
+"structsbgl__Camera.html#a14d1ac6a5b188c2c3025d608f9d5384e":[21,0,3,10],
+"structsbgl__Camera.html#a45caab18f1fa73d5be8a294698e81b30":[21,0,3,1],
+"structsbgl__Camera.html#a47e664d2dfa8c64c83478b14ae986450":[21,0,3,2],
+"structsbgl__Camera.html#a54c5eceebad7014aa89a75f3ed970b46":[21,0,3,9],
+"structsbgl__Camera.html#a713095c012ed1dc743efb392fbc33fa9":[21,0,3,11],
+"structsbgl__Camera.html#a7f46367bed8853c26350d14e47bf341e":[21,0,3,7],
 "structsbgl__Camera.html#a95d90d29f1d5d591bbab7777420e431d":[21,0,3,0],
 "structsbgl__Camera.html#a99167da0d5021a770c9c92cbdc658da1":[21,0,3,4],
 "structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f":[21,0,3,8],
@@ -242,12 +249,5 @@ var NAVTREEINDEX5 =
 "structsbgl__VoxelConfig.html":[21,0,43],
 "structsbgl__VoxelConfig.html#a1a84b037ad399abaaa83cc8da8dd1532":[21,0,43,1],
 "structsbgl__VoxelConfig.html#aaaee6bd961db5128fcbef82fa7c06641":[21,0,43,2],
-"structsbgl__VoxelConfig.html#ab65425fe7435e443bfc5f55822cc39be":[21,0,43,0],
-"structsbgl__VoxelProfileSample.html":[21,0,44],
-"structsbgl__VoxelProfileSample.html#a1fce332b6244f1b0fc8a651c15631bb9":[21,0,44,10],
-"structsbgl__VoxelProfileSample.html#a224f5005c582bee4d1ec1493f7e48021":[21,0,44,9],
-"structsbgl__VoxelProfileSample.html#a3b4870eb9e02bf649e7ddada734609b1":[21,0,44,5],
-"structsbgl__VoxelProfileSample.html#a47294c1f344910b9784ba1302ed334a2":[21,0,44,11],
-"structsbgl__VoxelProfileSample.html#a5b7a0b90fcc57648c241d253581ea7ec":[21,0,44,6],
-"structsbgl__VoxelProfileSample.html#a614bff8ad4221930e5103295f4816883":[21,0,44,7]
+"structsbgl__VoxelConfig.html#ab65425fe7435e443bfc5f55822cc39be":[21,0,43,0]
 };

@@ -177,6 +177,8 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:aafdc1d76dddd39caacf363afa6492881" id="r_aafdc1d76dddd39caacf363afa6492881"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel_profile_enable</a> (<a class="el" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *sys)</td></tr>
 <tr class="separator:aafdc1d76dddd39caacf363afa6492881"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a970fa282b99fc56b6143480407040559" id="r_a970fa282b99fc56b6143480407040559"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a970fa282b99fc56b6143480407040559">sbgl_voxel_set_generation_view</a> (<a class="el" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *sys, <a class="el" href="structsbgl__Mat4.html">sbgl_Mat4</a> view_proj)</td></tr>
+<tr class="separator:a970fa282b99fc56b6143480407040559"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad86c19a9f16aa83a064ab61ef8f5305f" id="r_ad86c19a9f16aa83a064ab61ef8f5305f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel_profile_begin</a> (<a class="el" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *sys, uint64_t frame, <a class="el" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> *completed, bool *has_completed)</td></tr>
 <tr class="separator:ad86c19a9f16aa83a064ab61ef8f5305f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aefc55fbf251fb34630709aa3547afb39" id="r_aefc55fbf251fb34630709aa3547afb39"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefc55fbf251fb34630709aa3547afb39">sbgl_voxel_profile_submitted</a> (<a class="el" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *sys)</td></tr>
@@ -231,34 +233,34 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00182">182</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  183</span>                                                                                       {</div>
-<div class="line"><span class="lineno">  184</span>  <span class="keywordflow">if</span> (!sys || !sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">profiling</a> || !completed || !has_completed ||</div>
-<div class="line"><span class="lineno">  185</span>      !<a class="code hl_function" href="sbgl__context__internal_8h.html#ab3291f05ec238d36673c442816067a28">sbgl_GetActiveGraphicsContext</a>(sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6557905d35e29f16d614a797c8bcdc40">ctx</a>))</div>
-<div class="line"><span class="lineno">  186</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  187</span>  uint32_t slot = <a class="code hl_function" href="sbgl_8h.html#adc63bd353c8f707f91bfa8e9f6371aff">sbgl_GetFrameIndex</a>(sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6557905d35e29f16d614a797c8bcdc40">ctx</a>);</div>
-<div class="line"><span class="lineno">  188</span>  <span class="keywordflow">if</span> (slot &gt;= <a class="code hl_define" href="#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>)</div>
-<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  190</span>  *has_completed = sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[slot].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a>;</div>
-<div class="line"><span class="lineno">  191</span>  <span class="keywordflow">if</span> (*has_completed)</div>
-<div class="line"><span class="lineno">  192</span>    *completed = <a class="code hl_function" href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a>(sys, slot);</div>
-<div class="line"><span class="lineno">  193</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[slot].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aab74a477abe237ad09205c3144de1603">sample</a> = (<a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a>){ .frame = frame };</div>
-<div class="line"><span class="lineno">  194</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">frame_idx</a> = slot;</div>
-<div class="line"><span class="lineno">  195</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  196</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  197</span>}</div>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00223">223</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  224</span>                                                                                       {</div>
+<div class="line"><span class="lineno">  225</span>  <span class="keywordflow">if</span> (!sys || !sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">profiling</a> || !completed || !has_completed ||</div>
+<div class="line"><span class="lineno">  226</span>      !<a class="code hl_function" href="sbgl__context__internal_8h.html#ab3291f05ec238d36673c442816067a28">sbgl_GetActiveGraphicsContext</a>(sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6557905d35e29f16d614a797c8bcdc40">ctx</a>))</div>
+<div class="line"><span class="lineno">  227</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  228</span>  uint32_t slot = <a class="code hl_function" href="sbgl_8h.html#adc63bd353c8f707f91bfa8e9f6371aff">sbgl_GetFrameIndex</a>(sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6557905d35e29f16d614a797c8bcdc40">ctx</a>);</div>
+<div class="line"><span class="lineno">  229</span>  <span class="keywordflow">if</span> (slot &gt;= <a class="code hl_define" href="#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>)</div>
+<div class="line"><span class="lineno">  230</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  231</span>  *has_completed = sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[slot].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a>;</div>
+<div class="line"><span class="lineno">  232</span>  <span class="keywordflow">if</span> (*has_completed)</div>
+<div class="line"><span class="lineno">  233</span>    *completed = <a class="code hl_function" href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a>(sys, slot);</div>
+<div class="line"><span class="lineno">  234</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[slot].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aab74a477abe237ad09205c3144de1603">sample</a> = (<a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a>){ .frame = frame };</div>
+<div class="line"><span class="lineno">  235</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">frame_idx</a> = slot;</div>
+<div class="line"><span class="lineno">  236</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  237</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  238</span>}</div>
 <div class="ttc" id="asbgl_8h_html_adc63bd353c8f707f91bfa8e9f6371aff"><div class="ttname"><a href="sbgl_8h.html#adc63bd353c8f707f91bfa8e9f6371aff">sbgl_GetFrameIndex</a></div><div class="ttdeci">uint32_t sbgl_GetFrameIndex(sbgl_Context *ctx)</div><div class="ttdoc">Retrieves the current frame index for double/triple buffering.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00526">sbgl_core.c:526</a></div></div>
 <div class="ttc" id="asbgl__context__internal_8h_html_ab3291f05ec238d36673c442816067a28"><div class="ttname"><a href="sbgl__context__internal_8h.html#ab3291f05ec238d36673c442816067a28">sbgl_GetActiveGraphicsContext</a></div><div class="ttdeci">struct sbgl_GfxContext * sbgl_GetActiveGraphicsContext(sbgl_Context *ctx)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00077">sbgl_core.c:77</a></div></div>
-<div class="ttc" id="asbgl__voxel_8c_html_ad553d80016f069936c9651de5fa64a41"><div class="ttname"><a href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a></div><div class="ttdeci">static sbgl_VoxelProfileSample profile_collect(sbgl_VoxelSystem *sys, uint32_t frame)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00152">sbgl_voxel.c:152</a></div></div>
+<div class="ttc" id="asbgl__voxel_8c_html_ad553d80016f069936c9651de5fa64a41"><div class="ttname"><a href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a></div><div class="ttdeci">static sbgl_VoxelProfileSample profile_collect(sbgl_VoxelSystem *sys, uint32_t frame)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00155">sbgl_voxel.c:155</a></div></div>
 <div class="ttc" id="asbgl__voxel__profile_8h_html_adfdc98b2ccf4a9b44cf5061768c07106"><div class="ttname"><a href="#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a></div><div class="ttdeci">#define SBGL_VOXEL_PROFILE_SLOTS</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel__profile_8h_source.html#l00007">sbgl_voxel_profile.h:7</a></div></div>
 <div class="ttc" id="astructsbgl__VoxelProfileSample_html"><div class="ttname"><a href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a></div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel__profile_8h_source.html#l00009">sbgl_voxel_profile.h:9</a></div></div>
-<div class="ttc" id="astructsbgl__VoxelSystem_html_a08c51fb87c46db0dc44a61283348bf92"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">sbgl_VoxelSystem::profiling</a></div><div class="ttdeci">bool profiling</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00144">sbgl_voxel.c:144</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_a08c51fb87c46db0dc44a61283348bf92"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">sbgl_VoxelSystem::profiling</a></div><div class="ttdeci">bool profiling</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00147">sbgl_voxel.c:147</a></div></div>
 <div class="ttc" id="astructsbgl__VoxelSystem_html_a27bec47f633bdc0ef641c850987d3618"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">sbgl_VoxelSystem::profile</a></div><div class="ttdeci">struct sbgl_VoxelSystem::@9 profile[SBGL_VOXEL_PROFILE_SLOTS]</div></div>
-<div class="ttc" id="astructsbgl__VoxelSystem_html_a442558bb4b3778b1cef0b08036c228d1"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">sbgl_VoxelSystem::frame_idx</a></div><div class="ttdeci">uint32_t frame_idx</div><div class="ttdoc">Monotonically increasing index for double-buffer rotation.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00130">sbgl_voxel.c:130</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_a442558bb4b3778b1cef0b08036c228d1"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">sbgl_VoxelSystem::frame_idx</a></div><div class="ttdeci">uint32_t frame_idx</div><div class="ttdoc">Monotonically increasing index for double-buffer rotation.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00133">sbgl_voxel.c:133</a></div></div>
 <div class="ttc" id="astructsbgl__VoxelSystem_html_a6557905d35e29f16d614a797c8bcdc40"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a6557905d35e29f16d614a797c8bcdc40">sbgl_VoxelSystem::ctx</a></div><div class="ttdeci">sbgl_Context * ctx</div><div class="ttdoc">Pointer to the active engine context.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00074">sbgl_voxel.c:74</a></div></div>
-<div class="ttc" id="astructsbgl__VoxelSystem_html_a6ad55c13f5366311446f72226a8eff3b"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">sbgl_VoxelSystem::profile_recording</a></div><div class="ttdeci">bool profile_recording</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00145">sbgl_voxel.c:145</a></div></div>
-<div class="ttc" id="astructsbgl__VoxelSystem_html_aab74a477abe237ad09205c3144de1603"><div class="ttname"><a href="structsbgl__VoxelSystem.html#aab74a477abe237ad09205c3144de1603">sbgl_VoxelSystem::sample</a></div><div class="ttdeci">sbgl_VoxelProfileSample sample</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00148">sbgl_voxel.c:148</a></div></div>
-<div class="ttc" id="astructsbgl__VoxelSystem_html_aea7307cd5ad3f82ef380e49bf058acb3"><div class="ttname"><a href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">sbgl_VoxelSystem::pending</a></div><div class="ttdeci">bool pending</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00147">sbgl_voxel.c:147</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_a6ad55c13f5366311446f72226a8eff3b"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">sbgl_VoxelSystem::profile_recording</a></div><div class="ttdeci">bool profile_recording</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00148">sbgl_voxel.c:148</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_aab74a477abe237ad09205c3144de1603"><div class="ttname"><a href="structsbgl__VoxelSystem.html#aab74a477abe237ad09205c3144de1603">sbgl_VoxelSystem::sample</a></div><div class="ttdeci">sbgl_VoxelProfileSample sample</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00151">sbgl_voxel.c:151</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_aea7307cd5ad3f82ef380e49bf058acb3"><div class="ttname"><a href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">sbgl_VoxelSystem::pending</a></div><div class="ttdeci">bool pending</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00150">sbgl_voxel.c:150</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -281,15 +283,15 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00206">206</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  207</span>                                                                                               {</div>
-<div class="line"><span class="lineno">  208</span>  <span class="keywordflow">if</span> (!sys || !completed) <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno">  209</span>  uint32_t count = 0;</div>
-<div class="line"><span class="lineno">  210</span>  <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; <a class="code hl_define" href="#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>; i++)</div>
-<div class="line"><span class="lineno">  211</span>    <span class="keywordflow">if</span> (sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[i].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a>)</div>
-<div class="line"><span class="lineno">  212</span>      completed[count++] = <a class="code hl_function" href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a>(sys, i);</div>
-<div class="line"><span class="lineno">  213</span>  <span class="keywordflow">return</span> count;</div>
-<div class="line"><span class="lineno">  214</span>}</div>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00247">247</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  248</span>                                                                                               {</div>
+<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">if</span> (!sys || !completed) <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno">  250</span>  uint32_t count = 0;</div>
+<div class="line"><span class="lineno">  251</span>  <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; <a class="code hl_define" href="#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>; i++)</div>
+<div class="line"><span class="lineno">  252</span>    <span class="keywordflow">if</span> (sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[i].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a>)</div>
+<div class="line"><span class="lineno">  253</span>      completed[count++] = <a class="code hl_function" href="sbgl__voxel_8c.html#ad553d80016f069936c9651de5fa64a41">profile_collect</a>(sys, i);</div>
+<div class="line"><span class="lineno">  254</span>  <span class="keywordflow">return</span> count;</div>
+<div class="line"><span class="lineno">  255</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -308,10 +310,10 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00178">178</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  178</span>                                                      {</div>
-<div class="line"><span class="lineno">  179</span>  <span class="keywordflow">if</span> (sys) sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">profiling</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  180</span>}</div>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00181">181</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  181</span>                                                      {</div>
+<div class="line"><span class="lineno">  182</span>  <span class="keywordflow">if</span> (sys) sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92">profiling</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  183</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -330,13 +332,64 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00199">199</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  199</span>                                                         {</div>
-<div class="line"><span class="lineno">  200</span>  <span class="keywordflow">if</span> (sys &amp;&amp; sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a>) {</div>
-<div class="line"><span class="lineno">  201</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">frame_idx</a>].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  202</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a> = <span class="keyword">false</span>;</div>
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00240">240</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  240</span>                                                         {</div>
+<div class="line"><span class="lineno">  241</span>  <span class="keywordflow">if</span> (sys &amp;&amp; sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a>) {</div>
+<div class="line"><span class="lineno">  242</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618">profile</a>[sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1">frame_idx</a>].<a class="code hl_variable" href="structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3">pending</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  243</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b">profile_recording</a> = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  244</span>  }</div>
+<div class="line"><span class="lineno">  245</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a970fa282b99fc56b6143480407040559" name="a970fa282b99fc56b6143480407040559"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a970fa282b99fc56b6143480407040559">&#9670;&#160;</a></span>sbgl_voxel_set_generation_view()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sbgl_voxel_set_generation_view </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *</td>          <td class="paramname"><span class="paramname"><em>sys</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structsbgl__Mat4.html">sbgl_Mat4</a></td>          <td class="paramname"><span class="paramname"><em>view_proj</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8c_source.html#l00185">185</a> of file <a class="el" href="sbgl__voxel_8c_source.html">sbgl_voxel.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  185</span>                                                                                {</div>
+<div class="line"><span class="lineno">  186</span>  sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#af9162196c18a41d8a8727636db92ab58">prioritize_view</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  187</span>  <span class="comment">/* Match voxel_cull.comp&#39;s clip-space planes, including Vulkan&#39;s near plane. */</span></div>
+<div class="line"><span class="lineno">  188</span>  <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> column = 0; column &lt; 4; column++) {</div>
+<div class="line"><span class="lineno">  189</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[0].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][3] + view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][0];</div>
+<div class="line"><span class="lineno">  190</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[1].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][3] - view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][0];</div>
+<div class="line"><span class="lineno">  191</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[2].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][3] + view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][1];</div>
+<div class="line"><span class="lineno">  192</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[3].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][3] - view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][1];</div>
+<div class="line"><span class="lineno">  193</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[4].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][2];</div>
+<div class="line"><span class="lineno">  194</span>    sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[5].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[column] = view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][3] - view_proj.<a class="code hl_variable" href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">m</a>[column][2];</div>
+<div class="line"><span class="lineno">  195</span>  }</div>
+<div class="line"><span class="lineno">  196</span>  <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; 6; i++) {</div>
+<div class="line"><span class="lineno">  197</span>    <a class="code hl_union" href="unionsbgl__Vec4.html">sbgl_Vec4</a> plane = sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[i];</div>
+<div class="line"><span class="lineno">  198</span>    <span class="keywordtype">float</span> length = sqrtf(plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#a227738bf9d1035c18b5797c2e62c0c99">x</a> * plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#a227738bf9d1035c18b5797c2e62c0c99">x</a> + plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#aed8304264fc926f266542714cfd1a532">y</a> * plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#aed8304264fc926f266542714cfd1a532">y</a> + plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#ae840e91dcd8305be21875d7d26fa426b">z</a> * plane.<a class="code hl_variable" href="unionsbgl__Vec4.html#ae840e91dcd8305be21875d7d26fa426b">z</a>);</div>
+<div class="line"><span class="lineno">  199</span>    <span class="keywordflow">if</span> (length &gt; 0.0001f) {</div>
+<div class="line"><span class="lineno">  200</span>      <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; 4; j++)</div>
+<div class="line"><span class="lineno">  201</span>        sys-&gt;<a class="code hl_variable" href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">view_planes</a>[i].<a class="code hl_variable" href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">v</a>[j] /= length;</div>
+<div class="line"><span class="lineno">  202</span>    }</div>
 <div class="line"><span class="lineno">  203</span>  }</div>
 <div class="line"><span class="lineno">  204</span>}</div>
+<div class="ttc" id="astructsbgl__Mat4_html_a1433bd237b3f75adc2a17d60de61895f"><div class="ttname"><a href="structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f">sbgl_Mat4::m</a></div><div class="ttdeci">float m[4][4]</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00084">sbgl_math.h:84</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_a89f8fd47514468c61d9addaf6edb5183"><div class="ttname"><a href="structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183">sbgl_VoxelSystem::view_planes</a></div><div class="ttdeci">sbgl_Vec4 view_planes[6]</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00127">sbgl_voxel.c:127</a></div></div>
+<div class="ttc" id="astructsbgl__VoxelSystem_html_af9162196c18a41d8a8727636db92ab58"><div class="ttname"><a href="structsbgl__VoxelSystem.html#af9162196c18a41d8a8727636db92ab58">sbgl_VoxelSystem::prioritize_view</a></div><div class="ttdeci">bool prioritize_view</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00126">sbgl_voxel.c:126</a></div></div>
+<div class="ttc" id="aunionsbgl__Vec4_html"><div class="ttname"><a href="unionsbgl__Vec4.html">sbgl_Vec4</a></div><div class="ttdoc">4D Vector, 16-byte aligned.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00061">sbgl_math.h:61</a></div></div>
+<div class="ttc" id="aunionsbgl__Vec4_html_a010668985caa5415227948443729d5f9"><div class="ttname"><a href="unionsbgl__Vec4.html#a010668985caa5415227948443729d5f9">sbgl_Vec4::v</a></div><div class="ttdeci">float v[4]</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00066">sbgl_math.h:66</a></div></div>
+<div class="ttc" id="aunionsbgl__Vec4_html_a227738bf9d1035c18b5797c2e62c0c99"><div class="ttname"><a href="unionsbgl__Vec4.html#a227738bf9d1035c18b5797c2e62c0c99">sbgl_Vec4::x</a></div><div class="ttdeci">float x</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00064">sbgl_math.h:64</a></div></div>
+<div class="ttc" id="aunionsbgl__Vec4_html_ae840e91dcd8305be21875d7d26fa426b"><div class="ttname"><a href="unionsbgl__Vec4.html#ae840e91dcd8305be21875d7d26fa426b">sbgl_Vec4::z</a></div><div class="ttdeci">float z</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00064">sbgl_math.h:64</a></div></div>
+<div class="ttc" id="aunionsbgl__Vec4_html_aed8304264fc926f266542714cfd1a532"><div class="ttname"><a href="unionsbgl__Vec4.html#aed8304264fc926f266542714cfd1a532">sbgl_Vec4::y</a></div><div class="ttdeci">float y</div><div class="ttdef"><b>Definition</b> <a href="sbgl__math_8h_source.html#l00064">sbgl_math.h:64</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>

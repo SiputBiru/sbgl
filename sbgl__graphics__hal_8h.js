@@ -50,5 +50,6 @@ var sbgl__graphics__hal_8h =
     [ "sbgl_gfx_ProfileRead", "sbgl__graphics__hal_8h.html#a547da89d3844a71c1ad8745916425924", null ],
     [ "sbgl_gfx_PushConstants", "sbgl__graphics__hal_8h.html#a848c58bd9048758ea6af96d4631ff537", null ],
     [ "sbgl_gfx_Shutdown", "sbgl__graphics__hal_8h.html#a0479c120e9bee08a47469c2392277149", null ],
-    [ "sbgl_gfx_UnmapBuffer", "sbgl__graphics__hal_8h.html#a57c017245228d0184dcb81b3c666bdd0", null ]
+    [ "sbgl_gfx_UnmapBuffer", "sbgl__graphics__hal_8h.html#a57c017245228d0184dcb81b3c666bdd0", null ],
+    [ "sbgl_gfx_VoxelUpdateBarrier", "sbgl__graphics__hal_8h.html#a116e1673f0ca136300ef16f175526d3a", null ]
 ];

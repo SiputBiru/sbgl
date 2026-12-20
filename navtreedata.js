@@ -437,10 +437,10 @@ var NAVTREEINDEX =
 "annotated.html",
 "index.html#chapter-1-foundations",
 "md_docs_2manual_2platform__abstraction.html#window-lifecycle",
-"sbgl__backend__vulkan_8c.html#a665f6328526161833c6550d44deef823a7cfa14b85fff58d86b435148f94ae263",
-"sbgl__platform_8h.html#acdbcacdf0da5cc0623384487f1182258",
-"structsbgl__Camera.html#a95d90d29f1d5d591bbab7777420e431d",
-"structsbgl__VoxelProfileSample.html#a6e9fe066892bf8678c78203a726d659e"
+"sbgl__backend__vulkan_8c.html#a665f6328526161833c6550d44deef823a02cbab8462001b08ffaf29dd61e00268",
+"sbgl__platform_8h.html#ab1fd6d9462818687da9ed7979e41087b",
+"structsbgl__Camera.html",
+"structsbgl__VoxelProfileSample.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

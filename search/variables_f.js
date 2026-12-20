@@ -12,8 +12,9 @@ var searchData=
   ['poolarena_9',['poolArena',['../structsbgl__VoxelSystem.html#a583bc90259ab6516e19fe85241b5ce3b',1,'sbgl_VoxelSystem']]],
   ['position_10',['position',['../structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f',1,'sbgl_Camera::position'],['../structsbgl__Vertex.html#ad236642de7f850ef5439cf5af7e00462',1,'sbgl_Vertex::position']]],
   ['positions_11',['positions',['../structVoxelPool.html#a4131ef9845a8696b3c3fca2ce537cd88',1,'VoxelPool']]],
-  ['profile_12',['profile',['../structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618',1,'sbgl_VoxelSystem::profile'],['../structVoxelBenchmarkFrame.html#a9a22ef0469b90190d1983c7f19b48166',1,'VoxelBenchmarkFrame::profile']]],
-  ['profile_5freceived_13',['profile_received',['../structVoxelBenchmarkFrame.html#af6b2199bdaa024a096b09e0b7782b22a',1,'VoxelBenchmarkFrame']]],
-  ['profile_5frecording_14',['profile_recording',['../structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b',1,'sbgl_VoxelSystem']]],
-  ['profiling_15',['profiling',['../structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92',1,'sbgl_VoxelSystem']]]
+  ['prioritize_5fview_12',['prioritize_view',['../structsbgl__VoxelSystem.html#af9162196c18a41d8a8727636db92ab58',1,'sbgl_VoxelSystem']]],
+  ['profile_13',['profile',['../structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618',1,'sbgl_VoxelSystem::profile'],['../structVoxelBenchmarkFrame.html#a9a22ef0469b90190d1983c7f19b48166',1,'VoxelBenchmarkFrame::profile']]],
+  ['profile_5freceived_14',['profile_received',['../structVoxelBenchmarkFrame.html#af6b2199bdaa024a096b09e0b7782b22a',1,'VoxelBenchmarkFrame']]],
+  ['profile_5frecording_15',['profile_recording',['../structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b',1,'sbgl_VoxelSystem']]],
+  ['profiling_16',['profiling',['../structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92',1,'sbgl_VoxelSystem']]]
 ];

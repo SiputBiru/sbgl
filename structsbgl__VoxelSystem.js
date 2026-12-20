@@ -9,6 +9,7 @@ var structsbgl__VoxelSystem =
     [ "enable_telemetry", "structsbgl__VoxelSystem.html#af58e63dbe521629a3115328aaa1d3d31", null ],
     [ "fps_frames", "structsbgl__VoxelSystem.html#afee969cbd83048d6b6b4e87ec36638c0", null ],
     [ "frame_idx", "structsbgl__VoxelSystem.html#a442558bb4b3778b1cef0b08036c228d1", null ],
+    [ "generation_pending", "structsbgl__VoxelSystem.html#afed32c79739bccec39b16cf396444a1f", null ],
     [ "genPipe", "structsbgl__VoxelSystem.html#a912750ea0eef95b8d227358f506f3b05", null ],
     [ "indirectCmdBuf", "structsbgl__VoxelSystem.html#a6e003597196148980535941fadfb5bae", null ],
     [ "instBuf", "structsbgl__VoxelSystem.html#a8129c4129c13f1e419abe54790e8fbc3", null ],
@@ -19,6 +20,7 @@ var structsbgl__VoxelSystem =
     [ "pending", "structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3", null ],
     [ "pool", "structsbgl__VoxelSystem.html#ae712564db0049fa72effe2057ee64481", null ],
     [ "poolArena", "structsbgl__VoxelSystem.html#a583bc90259ab6516e19fe85241b5ce3b", null ],
+    [ "prioritize_view", "structsbgl__VoxelSystem.html#af9162196c18a41d8a8727636db92ab58", null ],
     [ "profile", "structsbgl__VoxelSystem.html#a27bec47f633bdc0ef641c850987d3618", null ],
     [ "profile_recording", "structsbgl__VoxelSystem.html#a6ad55c13f5366311446f72226a8eff3b", null ],
     [ "profiling", "structsbgl__VoxelSystem.html#a08c51fb87c46db0dc44a61283348bf92", null ],
@@ -26,5 +28,6 @@ var structsbgl__VoxelSystem =
     [ "shellCountsBuf", "structsbgl__VoxelSystem.html#a38d4664bf6dba320cdf60a3fb0a54214", null ],
     [ "shellPipe", "structsbgl__VoxelSystem.html#a355c30c62669d9b481a9b85c457a5887", null ],
     [ "telemetry_timer", "structsbgl__VoxelSystem.html#ab81325e49c33a9465ff20145a6f5cc90", null ],
-    [ "total_frames", "structsbgl__VoxelSystem.html#af52cb7db096c8e756544261c614f68a6", null ]
+    [ "total_frames", "structsbgl__VoxelSystem.html#af52cb7db096c8e756544261c614f68a6", null ],
+    [ "view_planes", "structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183", null ]
 ];

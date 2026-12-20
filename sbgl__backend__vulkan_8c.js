@@ -82,6 +82,7 @@ var sbgl__backend__vulkan_8c =
     [ "sbgl_gfx_PushConstants", "sbgl__backend__vulkan_8c.html#a848c58bd9048758ea6af96d4631ff537", null ],
     [ "sbgl_gfx_Shutdown", "sbgl__backend__vulkan_8c.html#a0479c120e9bee08a47469c2392277149", null ],
     [ "sbgl_gfx_UnmapBuffer", "sbgl__backend__vulkan_8c.html#a686d2c58ed58a15dc76677057d3935b5", null ],
+    [ "sbgl_gfx_VoxelUpdateBarrier", "sbgl__backend__vulkan_8c.html#a116e1673f0ca136300ef16f175526d3a", null ],
     [ "sbgl_setup_debug_utils", "sbgl__backend__vulkan_8c.html#a69f5629191e5be08c4bdfb2ffac928b5", null ],
     [ "sbgl_to_vk_format", "sbgl__backend__vulkan_8c.html#a492f1ec2cecb61ac8438b16470231012", null ],
     [ "sbgl_vk_debug_callback", "sbgl__backend__vulkan_8c.html#a31c830f5455eb06ea21c3721292e633e", null ],

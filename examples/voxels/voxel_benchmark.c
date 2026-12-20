@@ -18,7 +18,8 @@ static bool parse_count(const char* text, uint32_t* value) {
 }
 
 bool voxel_benchmark_parse(int argc, char** argv, VoxelBenchmarkOptions* options) {
-  *options = (VoxelBenchmarkOptions){ .warmup = 90, .stationary = 180, .moving = 240 };
+  *options = (VoxelBenchmarkOptions){ .warmup = 90, .stationary = 180, .moving = 240,
+                                     .staging = VOXEL_STAGING_INTERLEAVED };
   if (argc == 1) return true;
   if (strcmp(argv[1], "--benchmark") != 0) return false;
   options->enabled = true;
@@ -29,6 +30,11 @@ bool voxel_benchmark_parse(int argc, char** argv, VoxelBenchmarkOptions* options
       const char* mode = argv[++i];
       if (strcmp(mode, "view-first-16") == 0) options->view_first = true;
       else if (strcmp(mode, "uncapped") == 0) options->view_first = false;
+      else return false;
+    } else if (strcmp(argv[i], "--voxel-staging") == 0 && i + 1 < argc) {
+      const char* staging = argv[++i];
+      if (strcmp(staging, "interleaved") == 0) options->staging = VOXEL_STAGING_INTERLEAVED;
+      else if (strcmp(staging, "batched") == 0) options->staging = VOXEL_STAGING_BATCHED;
       else return false;
     } else if (strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
       const char* scenario = argv[++i];
@@ -181,6 +187,10 @@ static void print_phase(const VoxelBenchmark* benchmark, uint32_t start, uint32_
     printf("  chunks: unavailable (0/%u samples)\n", count);
 }
 
+static const char* staging_name(VoxelStaging staging) {
+  return staging == VOXEL_STAGING_BATCHED ? "batched" : "interleaved";
+}
+
 static bool write_csv(const VoxelBenchmark* benchmark, double init_ms, double setup_ms) {
   if (!benchmark->options.csv_path) return true;
   FILE* file = fopen(benchmark->options.csv_path, "w");
@@ -192,8 +202,9 @@ static bool write_csv(const VoxelBenchmark* benchmark, double init_ms, double se
           benchmark->options.warmup, benchmark->options.stationary, benchmark->options.moving,
           benchmark->options.validation ? "on" : "off");
   const char* scenarios[] = { "original", "forward", "reverse" };
-  fprintf(file, "# scenario=%s; generation_mode=%s\n", scenarios[benchmark->options.scenario],
-          benchmark->options.view_first ? "view-first-16" : "uncapped");
+  fprintf(file, "# scenario=%s; generation_mode=%s; staging=%s\n", scenarios[benchmark->options.scenario],
+          benchmark->options.view_first ? "view-first-16" : "uncapped",
+          staging_name(benchmark->options.staging));
   fprintf(file, "# context_init_ms=%.6f; setup_after_context_ms=%.6f; drawable=%dx%d; slots=256; radius=3; seed=42\n",
           init_ms, setup_ms, benchmark->frames[0].width, benchmark->frames[0].height);
   fprintf(file, "frame,phase,camera_x,width,height,cpu_frame_ms,cpu_begin_ms,cpu_update_ms,cpu_cull_ms,"
@@ -238,8 +249,9 @@ bool voxel_benchmark_report(const VoxelBenchmark* benchmark, double init_ms, dou
   }
   double* scratch = malloc((size_t)benchmark->count * sizeof(*scratch));
   if (!scratch) return false;
-  printf("\nVoxel benchmark: validation=%s, drawable=%dx%d, 256 slots, radius 3, seed 42\n",
+  printf("\nVoxel benchmark: validation=%s, staging=%s, drawable=%dx%d, 256 slots, radius 3, seed 42\n",
          benchmark->options.validation ? "on" : "off",
+         staging_name(benchmark->options.staging),
          benchmark->frames[0].width, benchmark->frames[0].height);
   printf("Context initialization: %.3f ms; setup after context: %.3f ms\n", init_ms, setup_ms);
   printf("GPU intervals are timestamp ranges, not isolated stage execution times.\n");

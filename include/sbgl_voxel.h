@@ -35,6 +35,15 @@ typedef struct {
    * @brief Enables console output for performance metrics and visible chunk counts.
    */
   bool enable_telemetry;
+
+  /**
+   * @brief Stages chunk generation work in per-frame phases.
+   * When disabled (the default) each chunk is cleared, generated, and meshed
+   * before the next chunk starts. When enabled, all clears are recorded first,
+   * then all generation dispatches, then all meshing dispatches, which removes
+   * the per-chunk barrier serialization. The rendered result is unchanged.
+   */
+  bool batched_staging;
 } sbgl_VoxelConfig;
 
 typedef struct {

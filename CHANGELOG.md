@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-20
+
+### Added
+- **Batched Voxel Staging (opt-in)**: Added `sbgl_VoxelConfig.batched_staging`, which records newly generated chunks as three per-frame GPU phases (clear, generate, mesh) with one barrier between the phases instead of two barriers per chunk. Chunks only depend on their own slot, so a single barrier per phase is sufficient. The default is unchanged: the interleaved path remains the default and `batched` is opt-in.
+- **`--voxel-staging` Benchmark Option**: The voxel benchmark accepts `--voxel-staging interleaved|batched`. The selected mode is recorded in the CSV metadata and in the report line so that paired comparisons can confirm both variants came from the same binary.
+
 ## [Unreleased] - 2026-05-14
 
 ### Added

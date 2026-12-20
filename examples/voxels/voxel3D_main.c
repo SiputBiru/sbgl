@@ -29,7 +29,8 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "Usage: %s [--benchmark [--warmup N] [--stationary N] "
 		        "[--moving N] [--csv FILE] [--validation] "
 		        "[--scenario original|forward|reverse] "
-		        "[--generation-mode uncapped|view-first-16]]\n", argv[0]);
+		        "[--generation-mode uncapped|view-first-16] "
+		        "[--voxel-staging interleaved|batched]]\n", argv[0]);
 		return 2;
 	}
 	/*
@@ -58,7 +59,8 @@ int main(int argc, char** argv) {
 	 * compute pipelines, and chunk management logic.
 	 */
 	sbgl_VoxelConfig vConfig = { .max_slots = 256, .chunk_radius = 3,
-	                             .enable_telemetry = !benchmarkOptions.enabled };
+	                             .enable_telemetry = !benchmarkOptions.enabled,
+	                             .batched_staging = benchmarkOptions.staging == VOXEL_STAGING_BATCHED };
 	sbgl_VoxelSystem* voxelSys = sbgl_Voxel_Create(ctx, &vConfig);
 
 	if (!voxelSys) {

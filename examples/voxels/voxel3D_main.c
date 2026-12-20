@@ -27,7 +27,9 @@ int main(int argc, char** argv) {
 	VoxelBenchmarkOptions benchmarkOptions;
 	if (!voxel_benchmark_parse(argc, argv, &benchmarkOptions)) {
 		fprintf(stderr, "Usage: %s [--benchmark [--warmup N] [--stationary N] "
-		        "[--moving N] [--csv FILE] [--validation]]\n", argv[0]);
+		        "[--moving N] [--csv FILE] [--validation] "
+		        "[--scenario original|forward|reverse] "
+		        "[--generation-mode uncapped|view-first-16]]\n", argv[0]);
 		return 2;
 	}
 	/*
@@ -139,6 +141,7 @@ int main(int argc, char** argv) {
 	camera.target = sbgl_Vec3Set(0.0f, 128.0f, 0.0f);
 
 	float pitch = -0.4f, yaw = SBGL_PI / 2.0f;
+	uint32_t movementStart = benchmarkOptions.warmup + benchmarkOptions.stationary;
 	bool mouseLocked = false;
 	float moveSpeed = 400.0f, sensitivity = 0.005f;
 	double lastTime = sbgl_GetTime(ctx);
@@ -204,6 +207,11 @@ int main(int argc, char** argv) {
 				pitch = -1.5f;
 		}
 
+		if (benchmarkOptions.enabled && benchmarkOptions.scenario != VOXEL_ORIGINAL &&
+		    benchmarkFrame >= movementStart) {
+			uint32_t step = benchmarkFrame - movementStart;
+			yaw = benchmarkOptions.scenario == VOXEL_REVERSE && step >= 3 ? SBGL_PI : 0.0f;
+		}
 		sbgl_Vec3 front = sbgl_Vec3Normalize(
 			sbgl_Vec3Set(cosf(yaw) * cosf(pitch), sinf(pitch), sinf(yaw) * cosf(pitch))
 		);
@@ -247,6 +255,8 @@ int main(int argc, char** argv) {
 		 * This dispatches compute shaders only if the camera crosses a chunk boundary.
 		 */
 		double updateStart = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
+		if (benchmarkOptions.view_first)
+			sbgl_voxel_set_generation_view(voxelSys, viewProj);
 		sbgl_Voxel_Update(voxelSys, camera.position);
 		double updateEnd = benchmarkOptions.enabled ? sbgl_GetTime(ctx) : 0.0;
 

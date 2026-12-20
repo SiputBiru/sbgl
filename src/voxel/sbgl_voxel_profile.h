@@ -22,6 +22,7 @@ typedef struct {
 } sbgl_VoxelProfileSample;
 
 void sbgl_voxel_profile_enable(sbgl_VoxelSystem* sys);
+void sbgl_voxel_set_generation_view(sbgl_VoxelSystem* sys, sbgl_Mat4 view_proj);
 
 /* Call after BeginCompute. An older sample, if present, has completed its fence. */
 bool sbgl_voxel_profile_begin(sbgl_VoxelSystem* sys, uint64_t frame,

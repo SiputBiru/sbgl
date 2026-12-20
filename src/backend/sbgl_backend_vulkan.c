@@ -1203,11 +1203,17 @@ void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, f
                    .levelCount = 1,
                    .layerCount = 1 };
   barriers[1].dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+  barriers[1].srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
+  /* The color transition must follow the acquire semaphore wait. The shared
+     depth attachment must also finish its previous frame's writes before
+     this frame discards its contents and transitions it again. */
   ctx->vk.vkCmdPipelineBarrier(
     ctx->commandBuffers[ctx->currentFrame],
-    VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
+    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+      VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
+    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+      VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
     0,
     0,
     NULL,
@@ -2245,6 +2251,22 @@ void sbgl_gfx_ProfileMark(sbgl_GfxContext* ctx, sbgl_GfxProfileMarker marker) {
   ctx->vk.vkCmdWriteTimestamp(
     ctx->commandBuffers[ctx->currentFrame], VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
     ctx->queryPool, ctx->currentFrame * SBGL_TIMESTAMP_QUERIES_PER_FRAME + 2 + (uint32_t)marker
+  );
+}
+
+void sbgl_gfx_VoxelUpdateBarrier(sbgl_GfxContext* ctx) {
+  /* Voxel storage is shared between submissions; a slot fence alone does not
+     protect reads from the other in-flight frame when overwriting a chunk. */
+  VkMemoryBarrier barrier = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+    .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+    .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+  };
+  ctx->vk.vkCmdPipelineBarrier(
+    ctx->commandBuffers[ctx->currentFrame],
+    VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+    0, 1, &barrier, 0, NULL, 0, NULL
   );
 }
 

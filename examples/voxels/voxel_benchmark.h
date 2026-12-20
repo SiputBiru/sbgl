@@ -3,9 +3,13 @@
 
 #include "voxel/sbgl_voxel_profile.h"
 
+typedef enum { VOXEL_ORIGINAL, VOXEL_FORWARD, VOXEL_REVERSE } VoxelScenario;
+
 typedef struct {
   bool enabled;
   bool validation;
+  bool view_first;
+  VoxelScenario scenario;
   uint32_t warmup;
   uint32_t stationary;
   uint32_t moving;

@@ -1203,11 +1203,17 @@ void sbgl_gfx_BeginRenderPass(sbgl_GfxContext* ctx, float r, float g, float b, f
                    .levelCount = 1,
                    .layerCount = 1 };
   barriers[1].dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+  barriers[1].srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
+  /* The color transition must follow the acquire semaphore wait. The shared
+     depth attachment must also finish its previous frame's writes before
+     this frame discards its contents and transitions it again. */
   ctx->vk.vkCmdPipelineBarrier(
     ctx->commandBuffers[ctx->currentFrame],
-    VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
+    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+      VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
+    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+      VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
     0,
     0,
     NULL,

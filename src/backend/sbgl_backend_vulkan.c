@@ -2248,6 +2248,22 @@ void sbgl_gfx_ProfileMark(sbgl_GfxContext* ctx, sbgl_GfxProfileMarker marker) {
   );
 }
 
+void sbgl_gfx_VoxelUpdateBarrier(sbgl_GfxContext* ctx) {
+  /* Voxel storage is shared between submissions; a slot fence alone does not
+     protect reads from the other in-flight frame when overwriting a chunk. */
+  VkMemoryBarrier barrier = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+    .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+    .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+  };
+  ctx->vk.vkCmdPipelineBarrier(
+    ctx->commandBuffers[ctx->currentFrame],
+    VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+    0, 1, &barrier, 0, NULL, 0, NULL
+  );
+}
+
 void sbgl_gfx_ProfileHostBarrier(sbgl_GfxContext* ctx) {
   VkMemoryBarrier barrier = {
     .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,

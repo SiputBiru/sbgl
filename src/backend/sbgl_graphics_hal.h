@@ -203,6 +203,7 @@ typedef struct {
 
 void sbgl_gfx_ProfileMark(sbgl_GfxContext* ctx, sbgl_GfxProfileMarker marker);
 void sbgl_gfx_ProfileHostBarrier(sbgl_GfxContext* ctx);
+void sbgl_gfx_VoxelUpdateBarrier(sbgl_GfxContext* ctx);
 bool sbgl_gfx_ProfileRead(sbgl_GfxContext* ctx, uint32_t frame, sbgl_GfxProfileTimings* timings);
 
 /**

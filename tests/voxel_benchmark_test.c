@@ -20,6 +20,23 @@ static void test_options(void) {
   TEST_CHECK(voxel_benchmark_camera_x(&options, 4) == 0.0f);
   TEST_CHECK(voxel_benchmark_camera_x(&options, 5) == 192.0f);
   TEST_CHECK(voxel_benchmark_camera_x(&options, 8) == 768.0f);
+  TEST_CHECK(!options.view_first && options.scenario == VOXEL_ORIGINAL);
+
+  char* reverse[] = { "voxel3D_main", "--benchmark", "--scenario", "reverse",
+                      "--generation-mode", "view-first-16" };
+  TEST_CHECK(voxel_benchmark_parse(6, reverse, &options));
+  TEST_CHECK(options.view_first && options.scenario == VOXEL_REVERSE);
+  uint32_t start = options.warmup + options.stationary;
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start) == 256.0f);
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 2) == 768.0f);
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 3) == 512.0f);
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 6) == 0.0f);
+  char* forward[] = { "voxel3D_main", "--benchmark", "--scenario", "forward", "--moving", "60" };
+  TEST_CHECK(voxel_benchmark_parse(6, forward, &options));
+  start = options.warmup + options.stationary;
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 15) == 256.0f);
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 47) == 768.0f);
+  TEST_CHECK(voxel_benchmark_camera_x(&options, start + 59) == 768.0f);
 
   char* bad_zero[] = { "voxel3D_main", "--benchmark", "--warmup", "0" };
   char* bad_negative[] = { "voxel3D_main", "--benchmark", "--moving", "-1" };

@@ -25,6 +25,17 @@ bool voxel_benchmark_parse(int argc, char** argv, VoxelBenchmarkOptions* options
   for (int i = 2; i < argc; i++) {
     if (strcmp(argv[i], "--validation") == 0) {
       options->validation = true;
+    } else if (strcmp(argv[i], "--generation-mode") == 0 && i + 1 < argc) {
+      const char* mode = argv[++i];
+      if (strcmp(mode, "view-first-16") == 0) options->view_first = true;
+      else if (strcmp(mode, "uncapped") == 0) options->view_first = false;
+      else return false;
+    } else if (strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
+      const char* scenario = argv[++i];
+      if (strcmp(scenario, "forward") == 0) options->scenario = VOXEL_FORWARD;
+      else if (strcmp(scenario, "reverse") == 0) options->scenario = VOXEL_REVERSE;
+      else if (strcmp(scenario, "original") == 0) options->scenario = VOXEL_ORIGINAL;
+      else return false;
     } else if (strcmp(argv[i], "--warmup") == 0 && i + 1 < argc) {
       if (!parse_count(argv[++i], &options->warmup)) return false;
     } else if (strcmp(argv[i], "--stationary") == 0 && i + 1 < argc) {
@@ -37,7 +48,7 @@ bool voxel_benchmark_parse(int argc, char** argv, VoxelBenchmarkOptions* options
       return false;
     }
   }
-  return options->moving >= 3 &&
+  return options->moving >= (options->scenario == VOXEL_ORIGINAL ? 3u : 18u) &&
          (uint64_t)options->warmup + options->stationary + options->moving <= MAX_BENCHMARK_FRAMES;
 }
 
@@ -61,8 +72,15 @@ float voxel_benchmark_camera_x(const VoxelBenchmarkOptions* options, uint32_t fr
   uint32_t start = options->warmup + options->stationary;
   if (frame < start) return 0.0f;
   uint32_t moving_frame = frame - start + 1;
-  if (moving_frame > options->moving) moving_frame = options->moving;
-  return 768.0f * (float)moving_frame / (float)options->moving;
+  if (options->scenario == VOXEL_REVERSE) {
+    const float positions[] = { 256, 512, 768, 512, 256, 0 };
+    return moving_frame <= sizeof(positions) / sizeof(positions[0])
+      ? positions[moving_frame - 1] : 0.0f;
+  }
+  uint32_t travel_frames = options->scenario == VOXEL_FORWARD
+    ? options->moving - 12 : options->moving;
+  if (moving_frame > travel_frames) moving_frame = travel_frames;
+  return 768.0f * (float)moving_frame / (float)travel_frames;
 }
 
 const char* voxel_benchmark_phase(const VoxelBenchmarkOptions* options, uint32_t frame) {
@@ -173,6 +191,9 @@ static bool write_csv(const VoxelBenchmark* benchmark, double init_ms, double se
   fprintf(file, "# voxel benchmark v1; warmup=%u; stationary=%u; moving=%u; validation=%s\n",
           benchmark->options.warmup, benchmark->options.stationary, benchmark->options.moving,
           benchmark->options.validation ? "on" : "off");
+  const char* scenarios[] = { "original", "forward", "reverse" };
+  fprintf(file, "# scenario=%s; generation_mode=%s\n", scenarios[benchmark->options.scenario],
+          benchmark->options.view_first ? "view-first-16" : "uncapped");
   fprintf(file, "# context_init_ms=%.6f; setup_after_context_ms=%.6f; drawable=%dx%d; slots=256; radius=3; seed=42\n",
           init_ms, setup_ms, benchmark->frames[0].width, benchmark->frames[0].height);
   fprintf(file, "frame,phase,camera_x,width,height,cpu_frame_ms,cpu_begin_ms,cpu_update_ms,cpu_cull_ms,"

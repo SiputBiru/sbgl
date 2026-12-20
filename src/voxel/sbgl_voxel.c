@@ -122,6 +122,9 @@ struct sbgl_VoxelSystem {
 
   /** @brief World-space chunk coordinates of the camera in the previous frame. */
   sbgl_ivec3 last_cam_chunk;
+  bool generation_pending;
+  bool prioritize_view;
+  sbgl_Vec4 view_planes[6];
 
   /** @brief Current world-space position of the camera. */
   sbgl_Vec3 camera_pos;
@@ -177,6 +180,44 @@ static sbgl_VoxelProfileSample profile_collect(sbgl_VoxelSystem* sys, uint32_t f
 
 void sbgl_voxel_profile_enable(sbgl_VoxelSystem* sys) {
   if (sys) sys->profiling = true;
+}
+
+void sbgl_voxel_set_generation_view(sbgl_VoxelSystem* sys, sbgl_Mat4 view_proj) {
+  sys->prioritize_view = true;
+  /* Match voxel_cull.comp's clip-space planes, including Vulkan's near plane. */
+  for (unsigned column = 0; column < 4; column++) {
+    sys->view_planes[0].v[column] = view_proj.m[column][3] + view_proj.m[column][0];
+    sys->view_planes[1].v[column] = view_proj.m[column][3] - view_proj.m[column][0];
+    sys->view_planes[2].v[column] = view_proj.m[column][3] + view_proj.m[column][1];
+    sys->view_planes[3].v[column] = view_proj.m[column][3] - view_proj.m[column][1];
+    sys->view_planes[4].v[column] = view_proj.m[column][2];
+    sys->view_planes[5].v[column] = view_proj.m[column][3] - view_proj.m[column][2];
+  }
+  for (unsigned i = 0; i < 6; i++) {
+    sbgl_Vec4 plane = sys->view_planes[i];
+    float length = sqrtf(plane.x * plane.x + plane.y * plane.y + plane.z * plane.z);
+    if (length > 0.0001f) {
+      for (unsigned j = 0; j < 4; j++)
+        sys->view_planes[i].v[j] /= length;
+    }
+  }
+}
+
+static bool chunk_in_view(const sbgl_VoxelSystem* sys, sbgl_ivec3 chunk) {
+  const float size = SBGL_VOXEL_CHUNK_SIZE;
+  const float radius = 0.5f * sqrtf(3.0f) * size;
+  sbgl_Vec3 center = sbgl_Vec3Set((chunk.x + 0.5f) * size, (chunk.y + 0.5f) * size,
+                                 (chunk.z + 0.5f) * size);
+  float max_distance = (sys->chunk_radius + 1) * size * 1.5f + radius;
+  sbgl_Vec3 delta = sbgl_Vec3Sub(center, sys->camera_pos);
+  if (sbgl_Vec3Dot(delta, delta) > max_distance * max_distance)
+    return false;
+  for (unsigned i = 0; i < 6; i++) {
+    sbgl_Vec4 plane = sys->view_planes[i];
+    if (plane.x * center.x + plane.y * center.y + plane.z * center.z + plane.w < -radius)
+      return false;
+  }
+  return true;
 }
 
 bool sbgl_voxel_profile_begin(sbgl_VoxelSystem* sys, uint64_t frame,
@@ -357,6 +398,11 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
 }
 
 void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
+  if (sys->prioritize_view) {
+    sbgl_BeginCompute(sys->ctx);
+    if (!sbgl_GetActiveGraphicsContext(sys->ctx))
+      return;
+  }
   /*
    * The update phase performs camera-relative chunk management.
    * It identifies chunks that have entered the visibility radius and 
@@ -397,8 +443,13 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
 
   /* Update logic is triggered only when the camera crosses a chunk boundary
      to minimize unnecessary CPU/GPU overhead. */
-  if (camCX != sys->last_cam_chunk.x || camCY != sys->last_cam_chunk.y || camCZ != sys->last_cam_chunk.z) {
+  bool changed_chunk = camCX != sys->last_cam_chunk.x ||
+                       camCY != sys->last_cam_chunk.y || camCZ != sys->last_cam_chunk.z;
+  if (changed_chunk || sys->generation_pending) {
+    uint32_t budget = sys->prioritize_view && sys->total_frames != 0 ? 16 : UINT32_MAX;
     sbgl_BeginCompute(sys->ctx);
+    sbgl_GfxContext* gfx = sbgl_GetActiveGraphicsContext(sys->ctx);
+    if (gfx) sbgl_gfx_VoxelUpdateBarrier(gfx);
 
     uint64_t maskBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->maskBuf);
     uint64_t instBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->instBuf);
@@ -411,16 +462,21 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
       memcpy(aabbPtr, sys->cpuAABB, sys->pool->capacity * sizeof(sbgl_AABB));
     }
 
-    /* First pass: Acquire and generate new chunks in the radius. */
-    for (int dz = -radius; dz <= radius; dz++) {
-      for (int dx = -radius; dx <= radius; dx++) {
-        for (int dy = -1; dy <= 2; dy++) {
+    /* On the experimental path, spend the budget on frustum candidates first. */
+    unsigned passes = sys->prioritize_view && sys->total_frames != 0 ? 2 : 1;
+    for (unsigned pass = 0; pass < passes && budget; pass++) {
+    for (int dz = -radius; dz <= radius && budget; dz++) {
+      for (int dx = -radius; dx <= radius && budget; dx++) {
+        for (int dy = -1; dy <= 2 && budget; dy++) {
           sbgl_ivec3 pos = { camCX + dx, camCY + dy, camCZ + dz };
+          if (passes == 2 && chunk_in_view(sys, pos) != (pass == 0))
+            continue;
 
           bool is_new = false;
           int32_t slot = VoxelPool_AcquireSlot(sys->pool, pos, &is_new);
 
           if (is_new) {
+            budget--;
             if (profileGfx) sys->profile[sys->frame_idx].sample.generated_chunks++;
             uint64_t maskAddr = maskBaseAddr + (slot * 65536);
             uint64_t instAddr = instBaseAddr + (slot * 65536 * 8);
@@ -465,6 +521,9 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
         }
       }
     }
+    }
+
+    sys->generation_pending = budget == 0;
 
     /* Second pass: Deactivate slots that have left the visibility radius. 
        This prevents orphaned chunks from flickering or appearing in the wrong location. */

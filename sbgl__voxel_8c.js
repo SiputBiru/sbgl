@@ -20,5 +20,9 @@ var sbgl__voxel_8c =
     [ "sbgl_voxel_profile_submitted", "sbgl__voxel_8c.html#aefc55fbf251fb34630709aa3547afb39", null ],
     [ "sbgl_Voxel_Render", "sbgl__voxel_8c.html#a4f5ec98662308e420f74ca7b45f49b54", null ],
     [ "sbgl_voxel_set_generation_view", "sbgl__voxel_8c.html#a970fa282b99fc56b6143480407040559", null ],
-    [ "sbgl_Voxel_Update", "sbgl__voxel_8c.html#a44fc66e40e2b8b50395d489b6bd55913", null ]
+    [ "sbgl_Voxel_Update", "sbgl__voxel_8c.html#a44fc66e40e2b8b50395d489b6bd55913", null ],
+    [ "voxel_stage_batched", "sbgl__voxel_8c.html#a342602ca6c12210788518178b4c1fc8d", null ],
+    [ "voxel_stage_interleaved", "sbgl__voxel_8c.html#a449037f07695d78a72d36decb75866b9", null ],
+    [ "voxel_stage_record", "sbgl__voxel_8c.html#a5a70d3c8826282abff482400d2ab36c4", null ],
+    [ "voxel_write_aabb", "sbgl__voxel_8c.html#a38f00639ee138cec331fb7ff4059d11b", null ]
 ];

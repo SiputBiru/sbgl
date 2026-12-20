@@ -8,6 +8,10 @@ var voxel__benchmark_8h =
       [ "VOXEL_FORWARD", "voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a45972c8ce21b7f247c0e239d889ace0f", null ],
       [ "VOXEL_REVERSE", "voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a0c09ca1f9796c51bf055e2865633c322", null ]
     ] ],
+    [ "VoxelStaging", "voxel__benchmark_8h.html#a9967a5ed8454a188f5a0926ac59524a6", [
+      [ "VOXEL_STAGING_INTERLEAVED", "voxel__benchmark_8h.html#a9967a5ed8454a188f5a0926ac59524a6ac947d3f32a5456334e54033b89a4ac41", null ],
+      [ "VOXEL_STAGING_BATCHED", "voxel__benchmark_8h.html#a9967a5ed8454a188f5a0926ac59524a6a8d9152843bd2f350d052c738fe781f13", null ]
+    ] ],
     [ "voxel_benchmark_camera_x", "voxel__benchmark_8h.html#ab61ab35f7a9d801ebb090ef736eb87b7", null ],
     [ "voxel_benchmark_complete", "voxel__benchmark_8h.html#a0409c28ecd61b0f43da91431d2284abe", null ],
     [ "voxel_benchmark_destroy", "voxel__benchmark_8h.html#ac9615c085337b81fd00b5699420f90c2", null ],

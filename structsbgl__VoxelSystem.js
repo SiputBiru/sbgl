@@ -1,6 +1,7 @@
 var structsbgl__VoxelSystem =
 [
     [ "aabbBuf", "structsbgl__VoxelSystem.html#a7aac72da414377288c88873ee2b7c293", null ],
+    [ "batched_staging", "structsbgl__VoxelSystem.html#a361de130a6e122d8447ebc4291fe6d5e", null ],
     [ "camera_pos", "structsbgl__VoxelSystem.html#a38cfd51adf751b70792b34d97a9a0bc0", null ],
     [ "chunk_radius", "structsbgl__VoxelSystem.html#a4364da8771594660d4c14094e402c32c", null ],
     [ "cpuAABB", "structsbgl__VoxelSystem.html#a28c301e4c91c0fb77b07c7852b5c08b2", null ],
@@ -27,6 +28,10 @@ var structsbgl__VoxelSystem =
     [ "sample", "structsbgl__VoxelSystem.html#aab74a477abe237ad09205c3144de1603", null ],
     [ "shellCountsBuf", "structsbgl__VoxelSystem.html#a38d4664bf6dba320cdf60a3fb0a54214", null ],
     [ "shellPipe", "structsbgl__VoxelSystem.html#a355c30c62669d9b481a9b85c457a5887", null ],
+    [ "stagedCount", "structsbgl__VoxelSystem.html#a491bd64d14bb825269715aeb72cfcd7a", null ],
+    [ "stagedIndex", "structsbgl__VoxelSystem.html#ae021dece65bef25d0ffecc864c0b2dbd", null ],
+    [ "stagedPos", "structsbgl__VoxelSystem.html#ae25c3e6dc9b41510d30244e283dce5ab", null ],
+    [ "stagedSlot", "structsbgl__VoxelSystem.html#abf8a70eb33428e7cdd63becf8ce9c109", null ],
     [ "telemetry_timer", "structsbgl__VoxelSystem.html#ab81325e49c33a9465ff20145a6f5cc90", null ],
     [ "total_frames", "structsbgl__VoxelSystem.html#af52cb7db096c8e756544261c614f68a6", null ],
     [ "view_planes", "structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183", null ]

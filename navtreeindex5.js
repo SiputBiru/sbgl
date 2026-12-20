@@ -1,5 +1,13 @@
 var NAVTREEINDEX5 =
 {
+"structVoxelPushConstants.html#a1f50cf4269deb55d1f7ff09cf7414d5d":[21,0,59,2],
+"structVoxelPushConstants.html#a481dbe035cf099d8893a162fe7e5f061":[21,0,59,1],
+"structVoxelPushConstants.html#a4acecdabbe76b0ce732cca697ad2ed74":[21,0,59,0],
+"structsbgl__AABB.html":[21,0,2],
+"structsbgl__AABB.html#a2ee020da77de566ad375c9e3906ec853":[21,0,2,0],
+"structsbgl__AABB.html#a36e285035807ba43b500086b0255ced2":[21,0,2,2],
+"structsbgl__AABB.html#a927e298bc2f05bb4ecc60cf0c5c47e72":[21,0,2,1],
+"structsbgl__AABB.html#afb91388847e63b04c2defe6e2b3f3189":[21,0,2,3],
 "structsbgl__Camera.html":[21,0,3],
 "structsbgl__Camera.html#a14d1ac6a5b188c2c3025d608f9d5384e":[21,0,3,10],
 "structsbgl__Camera.html#a45caab18f1fa73d5be8a294698e81b30":[21,0,3,1],
@@ -241,13 +249,5 @@ var NAVTREEINDEX5 =
 "structsbgl__VertexAttribute.html":[21,0,41],
 "structsbgl__VertexAttribute.html#a83278db0e7f759b1f4b3894ee63d380a":[21,0,41,2],
 "structsbgl__VertexAttribute.html#a9a703c6b110176968fd72523b8bc7fae":[21,0,41,1],
-"structsbgl__VertexAttribute.html#af2d0e3ba6bf69549e85c434808af94aa":[21,0,41,0],
-"structsbgl__VertexLayout.html":[21,0,42],
-"structsbgl__VertexLayout.html#a4d9a059549d4e9df2efc1dc613529bac":[21,0,42,2],
-"structsbgl__VertexLayout.html#aa69ed279d85326a353914f2bd19f7d37":[21,0,42,1],
-"structsbgl__VertexLayout.html#add8e0b16c2179a83b93a104d78fea448":[21,0,42,0],
-"structsbgl__VoxelConfig.html":[21,0,43],
-"structsbgl__VoxelConfig.html#a1a84b037ad399abaaa83cc8da8dd1532":[21,0,43,1],
-"structsbgl__VoxelConfig.html#aaaee6bd961db5128fcbef82fa7c06641":[21,0,43,2],
-"structsbgl__VoxelConfig.html#ab65425fe7435e443bfc5f55822cc39be":[21,0,43,0]
+"structsbgl__VertexAttribute.html#af2d0e3ba6bf69549e85c434808af94aa":[21,0,41,0]
 };

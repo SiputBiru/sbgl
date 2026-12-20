@@ -16,6 +16,7 @@ var voxel__benchmark_8c =
     [ "parse_count", "voxel__benchmark_8c.html#a14258e5cf141fb41470bac3cf4d67e69", null ],
     [ "print_metric", "voxel__benchmark_8c.html#aa4b32fda14ff550f4db0c634f2c58bc8", null ],
     [ "print_phase", "voxel__benchmark_8c.html#a45a22c697c19a4d9a03f03100ba27795", null ],
+    [ "staging_name", "voxel__benchmark_8c.html#ad550222a6e93f355259ee7ca57ceaff0", null ],
     [ "voxel_benchmark_camera_x", "voxel__benchmark_8c.html#ab61ab35f7a9d801ebb090ef736eb87b7", null ],
     [ "voxel_benchmark_complete", "voxel__benchmark_8c.html#a0409c28ecd61b0f43da91431d2284abe", null ],
     [ "voxel_benchmark_destroy", "voxel__benchmark_8c.html#ac9615c085337b81fd00b5699420f90c2", null ],

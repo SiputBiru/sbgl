@@ -126,12 +126,33 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a1a84b037ad399abaaa83cc8da8dd1532" id="r_a1a84b037ad399abaaa83cc8da8dd1532"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a84b037ad399abaaa83cc8da8dd1532">enable_telemetry</a></td></tr>
 <tr class="memdesc:a1a84b037ad399abaaa83cc8da8dd1532"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables console output for performance metrics and visible chunk counts.  <br /></td></tr>
 <tr class="separator:a1a84b037ad399abaaa83cc8da8dd1532"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd191c0ffafda53e995a13941caf259f" id="r_acd191c0ffafda53e995a13941caf259f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd191c0ffafda53e995a13941caf259f">batched_staging</a></td></tr>
+<tr class="memdesc:acd191c0ffafda53e995a13941caf259f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stages chunk generation work in per-frame phases. When disabled (the default) each chunk is cleared, generated, and meshed before the next chunk starts. When enabled, all clears are recorded first, then all generation dispatches, then all meshing dispatches, which removes the per-chunk barrier serialization. The rendered result is unchanged.  <br /></td></tr>
+<tr class="separator:acd191c0ffafda53e995a13941caf259f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Configuration parameters for initializing the voxel system. </p>
 
 <p class="definition">Definition at line <a class="el" href="sbgl__voxel_8h_source.html#l00021">21</a> of file <a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
+<a id="acd191c0ffafda53e995a13941caf259f" name="acd191c0ffafda53e995a13941caf259f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd191c0ffafda53e995a13941caf259f">&#9670;&#160;</a></span>batched_staging</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelConfig::batched_staging</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Stages chunk generation work in per-frame phases. When disabled (the default) each chunk is cleared, generated, and meshed before the next chunk starts. When enabled, all clears are recorded first, then all generation dispatches, then all meshing dispatches, which removes the per-chunk barrier serialization. The rendered result is unchanged. </p>
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8h_source.html#l00046">46</a> of file <a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>.</p>
+
+</div>
+</div>
 <a id="ab65425fe7435e443bfc5f55822cc39be" name="ab65425fe7435e443bfc5f55822cc39be"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab65425fe7435e443bfc5f55822cc39be">&#9670;&#160;</a></span>chunk_radius</h2>
 

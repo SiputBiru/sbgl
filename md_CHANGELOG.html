@@ -109,9 +109,17 @@ $(function(){initNavTree('md_CHANGELOG.html',''); initResizable(true); });
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="changelog"></a></p>
 <p>All notable changes to this project will be documented in this file.</p>
+<h1><a class="anchor" id="unreleased---2026-12-20"></a>
+[Unreleased] - 2026-12-20</h1>
+<h2><a class="anchor" id="added"></a>
+Added</h2>
+<ul>
+<li><b>Batched Voxel Staging (opt-in)</b>: Added <code><a class="el" href="structsbgl__VoxelConfig.html#acd191c0ffafda53e995a13941caf259f" title="Stages chunk generation work in per-frame phases. When disabled (the default) each chunk is cleared,...">sbgl_VoxelConfig.batched_staging</a></code>, which records newly generated chunks as three per-frame GPU phases (clear, generate, mesh) with one barrier between the phases instead of two barriers per chunk. Chunks only depend on their own slot, so a single barrier per phase is sufficient. The default is unchanged: the interleaved path remains the default and <code>batched</code> is opt-in.</li>
+<li><b><code>--voxel-staging</code> Benchmark Option</b>: The voxel benchmark accepts <code>--voxel-staging interleaved|batched</code>. The selected mode is recorded in the CSV metadata and in the report line so that paired comparisons can confirm both variants came from the same binary.</li>
+</ul>
 <h1><a class="anchor" id="unreleased---2026-05-14"></a>
 [Unreleased] - 2026-05-14</h1>
-<h2><a class="anchor" id="added"></a>
+<h2><a class="anchor" id="added-1"></a>
 Added</h2>
 <ul>
 <li><b><code><a class="el" href="sbgl__context__internal_8h.html" title="Internal helpers for accessing context state from library subsystems.">sbgl_context_internal.h</a></code></b>: New internal header exposing <code><a class="el" href="sbgl__context__internal_8h.html#ab8569d3d792af645ec289779fd2db3de" title="Retrieves the persistent arena associated with a context.">sbgl_GetContextArena()</a></code> to allow subsystems (e.g., voxel engine) to allocate from the context's persistent arena instead of <code>malloc</code>.</li>
@@ -157,7 +165,7 @@ Fixed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-11"></a>
 [Unreleased] - 2026-05-11</h1>
-<h2><a class="anchor" id="added-1"></a>
+<h2><a class="anchor" id="added-2"></a>
 Added</h2>
 <ul>
 <li><b>Hybrid GPU Memory Manager</b>: Implemented a specialized sub-allocation system in the Vulkan backend to eliminate the overhead of individual <code>vkAllocateMemory</code> calls.<ul>
@@ -181,7 +189,7 @@ Changed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-10"></a>
 [Unreleased] - 2026-05-10</h1>
-<h2><a class="anchor" id="added-2"></a>
+<h2><a class="anchor" id="added-3"></a>
 Added</h2>
 <ul>
 <li><b>Compute API Support</b>: Implemented a general-purpose compute pipeline system in the Vulkan backend.<ul>
@@ -213,7 +221,7 @@ Fixed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-09"></a>
 [Unreleased] - 2026-05-09</h1>
-<h2><a class="anchor" id="added-3"></a>
+<h2><a class="anchor" id="added-4"></a>
 Added</h2>
 <ul>
 <li><b>Transient GPU Buffer System</b>: Implemented a persistent, per-frame transient buffer pool in the Vulkan backend (16MB per frame in flight). This eliminates per-frame Vulkan buffer allocations, memory mappings, and deallocations for dynamic data like instances and indirect commands.</li>
@@ -238,7 +246,7 @@ Fixed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-08"></a>
 [Unreleased] - 2026-05-08</h1>
-<h2><a class="anchor" id="added-4"></a>
+<h2><a class="anchor" id="added-5"></a>
 Added</h2>
 <ul>
 <li><b>Bit-Field Optimization</b>: Reduced <code><a class="el" href="structsbgl__DrawPacket.html" title="Encapsulates all data required to submit a single draw call. Optimized for cache density (16 bytes).">sbgl_DrawPacket</a></code> from 24 bytes to 16 bytes by packing MeshID, MaterialID, and rendering flags into a 32-bit header. This increases CPU cache density by 50% during sorting and batching.</li>
@@ -257,7 +265,7 @@ Fixed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-04"></a>
 [Unreleased] - 2026-05-04</h1>
-<h2><a class="anchor" id="added-5"></a>
+<h2><a class="anchor" id="added-6"></a>
 Added</h2>
 <ul>
 <li><b>Vulkan Backend</b>:<ul>
@@ -342,7 +350,7 @@ Changed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-02"></a>
 [Unreleased] - 2026-05-02</h1>
-<h2><a class="anchor" id="added-6"></a>
+<h2><a class="anchor" id="added-7"></a>
 Added</h2>
 <ul>
 <li><b>Window Resizing</b>:<ul>
@@ -376,7 +384,7 @@ Changed</h2>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="added-7"></a>
+<h2><a class="anchor" id="added-8"></a>
 Added</h2>
 <ul>
 <li><b>Core Architecture</b>: Implemented a modular HAL (Hardware Abstraction Layer) separating Core, Platform, and Graphics Backend.</li>

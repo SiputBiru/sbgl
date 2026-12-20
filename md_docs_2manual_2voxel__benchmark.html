@@ -123,7 +123,14 @@ Build and run</h1>
 <p>Defaults are 90 warmup frames, 180 stationary samples, and 240 moving samples. They can be changed with <code>--warmup N</code>, <code>--stationary N</code>, and <code>--moving N</code> (warmup and stationary must be positive; moving must be at least 3, so no chunk boundary is skipped). <code>--validation</code> enables Vulkan validation for a correctness run. Validation is <b>off by default in benchmark mode</b>, including Debug builds, because it can materially affect timings. A short smoke run is:</p>
 <div class="fragment"><div class="line">./build-release/examples/voxel3D_main --benchmark \</div>
 <div class="line">  --warmup 4 --stationary 6 --moving 12 --validation --csv smoke.csv</div>
-</div><!-- fragment --><h1><a class="anchor" id="workload-and-interpretation"></a>
+</div><!-- fragment --><h1><a class="anchor" id="staging-modes"></a>
+Staging modes</h1>
+<p><code>--voxel-staging interleaved|batched</code> selects how newly generated chunks are recorded into the GPU command stream. The default is <code>interleaved</code>, which processes every chunk completely (clear, generate, mesh) before moving to the next one. <code>batched</code> groups the work into three per-frame phases: all clears, then all generation dispatches, then all meshing dispatches, with one barrier between the phases. Chunks only depend on their own slot, so a single barrier per phase is sufficient.</p>
+<p>Both modes produce the same voxel data. The batched mode reduces the number of recorded barriers and pipeline binds, which lowers the CPU recording cost and the GPU completion interval on frames that generate chunks. Frames that generate no chunks are unaffected.</p>
+<div class="fragment"><div class="line">./build-release/examples/voxel3D_main --benchmark --voxel-staging batched \</div>
+<div class="line">  --csv voxel-batched.csv</div>
+</div><!-- fragment --><p>The mode is recorded in the CSV metadata and in the report line, so paired comparisons can confirm both variants came from the same binary. Because the two modes affect only the order in which identical instances are recorded, the rendered output can differ slightly at chunk seams from run to run. Compare rendered frames against repeat runs of the same mode before treating a difference as a mode-specific effect.</p>
+<h1><a class="anchor" id="workload-and-interpretation"></a>
 Workload and interpretation</h1>
 <ul>
 <li>The scene uses 256 slots, radius 3, seed 42, and requests a 1280×720 window. The report and each CSV row record the actual drawable dimensions, which can be larger on high-DPI displays. Presentation and synchronization can affect results.</li>

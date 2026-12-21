@@ -4,7 +4,7 @@ var searchData=
   ['padding_1',['padding',['../structPushData.html#ad988f711746685b67e8065a4b25d5150',1,'PushData']]],
   ['paletteaddress_2',['paletteAddress',['../structRenderPushConstants.html#acd0a3bf2fd9979bbe02e21ea7a2134bb',1,'RenderPushConstants']]],
   ['pending_3',['pending',['../structsbgl__VoxelSystem.html#aea7307cd5ad3f82ef380e49bf058acb3',1,'sbgl_VoxelSystem']]],
-  ['phase_4',['phase',['../structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b',1,'sbgl_ShellPushConstants']]],
+  ['phase_4',['phase',['../structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b',1,'sbgl_ShellPushConstants::phase'],['../structsbgl__CachedMeshConstants.html#a02b0676aa25690862cf5f63d669dc6d2',1,'sbgl_CachedMeshConstants::phase']]],
   ['physicaldevice_5',['physicalDevice',['../structsbgl__GfxContext.html#aff4d49561ac70647afa4ee041a6b91fd',1,'sbgl_GfxContext']]],
   ['pipelines_6',['pipelines',['../structsbgl__GfxContext.html#abaad6f31aab67b595939daa2c83f7597',1,'sbgl_GfxContext']]],
   ['point_7',['point',['../structsbgl__HitResult.html#a41d58b4d4059b4e288cff9443060b664',1,'sbgl_HitResult']]],

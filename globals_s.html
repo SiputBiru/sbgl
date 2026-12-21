@@ -136,6 +136,7 @@ $(function(){initNavTree('globals_s.html',''); initResizable(true); });
 <li>SBGL_BUFFER_USAGE_TRANSFER_DST&#160;:&#160;<a class="el" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda5ba165dd4c1444bddc3e210dfffde00e">sbgl_types.h</a></li>
 <li>SBGL_BUFFER_USAGE_VERTEX&#160;:&#160;<a class="el" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cddaa660f973c6645080032e9a11d47fc10f">sbgl_types.h</a></li>
 <li>sbgl_BufferUsage&#160;:&#160;<a class="el" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdd">sbgl_types.h</a></li>
+<li>sbgl_CachedMeshLayoutCheck&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#a36afe88158499437bdb451fa65f5f632">sbgl_voxel.c</a></li>
 <li>SBGL_CAMERA_ORTHOGRAPHIC&#160;:&#160;<a class="el" href="sbgl__camera_8h.html#acd82bd5db04002e8eda405eeb31f5bb1a18e3c2584abcdb1ba42d4858a0e32bd8">sbgl_camera.h</a></li>
 <li>SBGL_CAMERA_PERSPECTIVE&#160;:&#160;<a class="el" href="sbgl__camera_8h.html#acd82bd5db04002e8eda405eeb31f5bb1a57f523714e86e0225ce127640370d691">sbgl_camera.h</a></li>
 <li>sbgl_CameraGetProjection()&#160;:&#160;<a class="el" href="sbgl__camera_8h.html#ab66e35465ab07245d196e917bf02e494">sbgl_camera.h</a></li>
@@ -537,17 +538,25 @@ $(function(){initNavTree('globals_s.html',''); initResizable(true); });
 <li>sbgl_vk_debug_callback()&#160;:&#160;<a class="el" href="sbgl__backend__vulkan_8c.html#a31c830f5455eb06ea21c3721292e633e">sbgl_backend_vulkan.c</a></li>
 <li>SBGL_VK_PUSH_CONSTANT_SIZE&#160;:&#160;<a class="el" href="sbgl__backend__vulkan_8c.html#a264c12e54aab1808370e7ef4f6a24299">sbgl_backend_vulkan.c</a></li>
 <li>sbgl_VkResultToString()&#160;:&#160;<a class="el" href="sbgl__internal__log_8h.html#aff1891eb64cee1317ceade0f1c929c90">sbgl_internal_log.h</a>, <a class="el" href="sbgl__log_8c.html#aff1891eb64cee1317ceade0f1c929c90">sbgl_log.c</a></li>
+<li>SBGL_VOXEL_BORDER_CAPACITY&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#afc629dc80d142ec0ec105a52bc91801b">sbgl_voxel_cached.h</a></li>
+<li>SBGL_VOXEL_CACHED_STRIDE&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#a4992dc2f63ae71c868fa7c13cf9cc3e8">sbgl_voxel_cached.h</a></li>
+<li>sbgl_voxel_chunk_can_have_solid()&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#ad283e80ea263f675a3c658b312954bf7">sbgl_voxel.c</a>, <a class="el" href="sbgl__voxel__cached_8h.html#ad283e80ea263f675a3c658b312954bf7">sbgl_voxel_cached.h</a></li>
 <li>SBGL_VOXEL_CHUNK_SIZE&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#a5bfdff925e22e499c006a9b7b674ccee">sbgl_voxel.c</a></li>
-<li>SBGL_VOXEL_COLUMN_BYTES&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#a5045844962afa2ace7da7b0c3b2e88db">sbgl_voxel.c</a></li>
+<li>SBGL_VOXEL_COLUMN_BYTES&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#a5045844962afa2ace7da7b0c3b2e88db">sbgl_voxel_cached.h</a></li>
 <li>sbgl_Voxel_Create()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#ac8f9c1b283a72e4bcf80d87d4f1f9752">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#ac8f9c1b283a72e4bcf80d87d4f1f9752">sbgl_voxel.c</a></li>
 <li>sbgl_Voxel_Cull()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_voxel.c</a></li>
 <li>sbgl_Voxel_Destroy()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_voxel.c</a></li>
 <li>sbgl_Voxel_GetAABBAddress()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#a41809a1af58095efc6533b5c694e7a79">sbgl_voxel.c</a></li>
 <li>sbgl_Voxel_GetInstanceAddress()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#a1768bbe2f3c920865d243813614a9937">sbgl_voxel.c</a></li>
+<li>sbgl_Voxel_GetInstanceStride()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#a6c125b0c97ac1ed52de495c0d5a3f013">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#a6c125b0c97ac1ed52de495c0d5a3f013">sbgl_voxel.c</a></li>
 <li>sbgl_Voxel_GetPaletteAddress()&#160;:&#160;<a class="el" href="sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_voxel.h</a>, <a class="el" href="sbgl__voxel_8c.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_voxel.c</a></li>
 <li>SBGL_VOXEL_ID_MASK&#160;:&#160;<a class="el" href="sbgl__types_8h.html#adcff199924abcb9ac60bac53fea26619">sbgl_types.h</a></li>
+<li>SBGL_VOXEL_MASK_STRIDE&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#afee8bcc92600d0e819e50bc626445935">sbgl_voxel_cached.h</a></li>
 <li>SBGL_VOXEL_MAT_MASK&#160;:&#160;<a class="el" href="sbgl__types_8h.html#af8bc89cfe619e35b43a6b3e9658c8c58">sbgl_types.h</a></li>
 <li>SBGL_VOXEL_MAT_SHIFT&#160;:&#160;<a class="el" href="sbgl__types_8h.html#a666ecab53d80bfa75401e8417c218244">sbgl_types.h</a></li>
+<li>sbgl_voxel_mesh_cached()&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#a6b5b443776cefbcce3e9ad6cde9b3796">sbgl_voxel.c</a>, <a class="el" href="sbgl__voxel__cached_8h.html#a6b5b443776cefbcce3e9ad6cde9b3796">sbgl_voxel_cached.h</a></li>
+<li>SBGL_VOXEL_MESH_CAPACITY&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#a1b7df047fd9dfe24fbe2338f8557e8a8">sbgl_voxel_cached.h</a></li>
+<li>SBGL_VOXEL_OCCUPANCY_BYTES&#160;:&#160;<a class="el" href="sbgl__voxel__cached_8h.html#a83af41a6b1c8bc7ecb254d77aefacf79">sbgl_voxel_cached.h</a></li>
 <li>sbgl_voxel_profile_begin()&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel.c</a>, <a class="el" href="sbgl__voxel__profile_8h.html#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel_profile.h</a></li>
 <li>sbgl_voxel_profile_drain()&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#a689ef33a1c938b2eb35d46a41e88f11e">sbgl_voxel.c</a>, <a class="el" href="sbgl__voxel__profile_8h.html#a689ef33a1c938b2eb35d46a41e88f11e">sbgl_voxel_profile.h</a></li>
 <li>sbgl_voxel_profile_enable()&#160;:&#160;<a class="el" href="sbgl__voxel_8c.html#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel.c</a>, <a class="el" href="sbgl__voxel__profile_8h.html#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel_profile.h</a></li>

@@ -8,7 +8,7 @@ var searchData=
   ['view_5',['view',['../structsbgl__Window.html#add0166def54230bc2531e49c352fd35b',1,'sbgl_Window']]],
   ['view_5ffirst_6',['view_first',['../structVoxelBenchmarkOptions.html#a982d7f72fa4a655df0b4fcaafcbbaa32',1,'VoxelBenchmarkOptions']]],
   ['view_5fplanes_7',['view_planes',['../structsbgl__VoxelSystem.html#a89f8fd47514468c61d9addaf6edb5183',1,'sbgl_VoxelSystem']]],
-  ['viewproj_8',['viewProj',['../structsbgl__CullPushConstants.html#a76c5b00e97cef4c2b7fe286fca51964b',1,'sbgl_CullPushConstants::viewProj'],['../structPushData.html#a600d9bf773b3f462513f7b13f545bdbd',1,'PushData::viewProj'],['../structRenderPushConstants.html#a7f231bb7609615490d2c00123104059f',1,'RenderPushConstants::viewProj'],['../structVoxelPushConstants.html#a1f50cf4269deb55d1f7ff09cf7414d5d',1,'VoxelPushConstants::viewProj']]],
+  ['viewproj_8',['viewProj',['../structsbgl__VoxelCullConstants.html#ac2ba6720d46bce7bbbadd04c8729d1e5',1,'sbgl_VoxelCullConstants::viewProj'],['../structPushData.html#a600d9bf773b3f462513f7b13f545bdbd',1,'PushData::viewProj'],['../structRenderPushConstants.html#a7f231bb7609615490d2c00123104059f',1,'RenderPushConstants::viewProj'],['../structVoxelPushConstants.html#a1f50cf4269deb55d1f7ff09cf7414d5d',1,'VoxelPushConstants::viewProj']]],
   ['visible_5fchunks_9',['visible_chunks',['../structsbgl__VoxelProfileSample.html#a47294c1f344910b9784ba1302ed334a2',1,'sbgl_VoxelProfileSample']]],
   ['vk_10',['vk',['../structsbgl__GfxContext.html#a83985bc8f893f1aaa6b71b3767bedfdf',1,'sbgl_GfxContext']]],
   ['vk_5fresult_5fcodes_11',['VK_RESULT_CODES',['../sbgl__log_8c.html#a0956bee2f9726ed266b69b177bf30f66',1,'sbgl_log.c']]],

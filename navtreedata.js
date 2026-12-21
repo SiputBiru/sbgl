@@ -90,6 +90,11 @@ var NAVTREE =
         [ "Fixed", "md_CHANGELOG.html#fixed-6", null ]
       ] ]
     ] ],
+    [ "Opt-in cached-column voxel meshing", "md_docs_2benchmarks_2voxel-cached-column-meshing.html", [
+      [ "Correctness", "md_docs_2benchmarks_2voxel-cached-column-meshing.html#correctness", null ],
+      [ "Release A/B", "md_docs_2benchmarks_2voxel-cached-column-meshing.html#release-ab", null ],
+      [ "Exposed spans for terrain fly-throughs", "md_docs_2benchmarks_2voxel-cached-column-meshing.html#exposed-spans-for-terrain-fly-throughs", null ]
+    ] ],
     [ "Deterministic voxel instance ordering", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html", [
       [ "Why the rendered image changes", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#why-the-rendered-image-changes", null ],
       [ "Paired performance", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#paired-performance", [
@@ -455,12 +460,12 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "index.html#chapter-1-foundations",
-"md_docs_2manual_2memory__management.html#memory-properties-and-requirements",
-"sbgl__backend__vulkan_8c.html#a36cc5b21fbcbbf34ed31ee337ae3d6e6",
-"sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1",
-"structVoxelBenchmarkOptions.html#a1d27a038849b6dd7842761eb84e4a9fd",
-"structsbgl__Sphere.html",
-"window__x11_8c.html#a785147a0a26609dfa77914c215b60a81"
+"md_docs_2manual_2memory__management.html#context-encapsulated-lifecycles",
+"sbgl__backend__vulkan_8c.html#a27a1d66d387c341163fe5b5d44a33a78",
+"sbgl__math_8h.html#aa8fd266b341fc545316231a7671de695",
+"structSblArenaMark.html",
+"structsbgl__PipelineConfig.html#a2f36a5caf035fe18d6a1912cd8817080",
+"window_8c.html#a19b2c191eb7bfa61836076f4df2546b4"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

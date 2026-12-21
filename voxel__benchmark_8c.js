@@ -25,5 +25,6 @@ var voxel__benchmark_8c =
     [ "voxel_benchmark_percentile", "voxel__benchmark_8c.html#a7179b758b1c483ad41fd512131071d64", null ],
     [ "voxel_benchmark_phase", "voxel__benchmark_8c.html#ab20231a0a6d76b97686a7bea044a76b7", null ],
     [ "voxel_benchmark_report", "voxel__benchmark_8c.html#a31980018df4d5727f9a137e68c43b247", null ],
-    [ "write_csv", "voxel__benchmark_8c.html#a5aa8aa51c12a44029447b3b1fd80b5a3", null ]
+    [ "write_csv", "voxel__benchmark_8c.html#a5aa8aa51c12a44029447b3b1fd80b5a3", null ],
+    [ "meshing_names", "voxel__benchmark_8c.html#a6382dc6785de7445d6de7cd7f8271301", null ]
 ];

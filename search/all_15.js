@@ -15,7 +15,7 @@ var searchData=
   ['performance_20telemetry_12',['Performance Telemetry',['../md_docs_2manual_2telemetry.html',1,'']]],
   ['persistent_20mapping_13',['Persistent Mapping',['../md_docs_2manual_2rendering__pipeline.html#persistent-mapping',1,'']]],
   ['perspective_20projection_14',['Perspective Projection',['../md_docs_2manual_2camera__system.html#perspective-projection',1,'']]],
-  ['phase_15',['phase',['../structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b',1,'sbgl_ShellPushConstants']]],
+  ['phase_15',['phase',['../structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b',1,'sbgl_ShellPushConstants::phase'],['../structsbgl__CachedMeshConstants.html#a02b0676aa25690862cf5f63d669dc6d2',1,'sbgl_CachedMeshConstants::phase']]],
   ['phase_20diagnostic_16',['Serialized phase diagnostic',['../md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#serialized-phase-diagnostic',1,'']]],
   ['physical_20device_20selection_17',['Physical Device Selection',['../md_docs_2manual_2vulkan__backend.html#physical-device-selection',1,'']]],
   ['physicaldevice_18',['physicalDevice',['../structsbgl__GfxContext.html#aff4d49561ac70647afa4ee041a6b91fd',1,'sbgl_GfxContext']]],

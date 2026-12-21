@@ -9,5 +9,6 @@ var searchData=
   ['windowtitle_6',['windowTitle',['../structsbgl__InitConfig.html#a72b6858cc9a42c4dd74d072d5e31eeb5',1,'sbgl_InitConfig']]],
   ['windowwidth_7',['windowWidth',['../structsbgl__InitConfig.html#a43f46f49f33b17003e7ef14726e006c0',1,'sbgl_InitConfig']]],
   ['wm_5fbase_5flistener_8',['wm_base_listener',['../window__wayland_8c.html#a1de4f76bcc4ac63dbf78737f89c56d50',1,'window_wayland.c']]],
-  ['wmdeletemessage_9',['wmDeleteMessage',['../structsbgl__Window.html#a63f2c30e910bbb7d514f9f9ce6bd8530',1,'sbgl_Window']]]
+  ['wmdeletemessage_9',['wmDeleteMessage',['../structsbgl__Window.html#a63f2c30e910bbb7d514f9f9ce6bd8530',1,'sbgl_Window']]],
+  ['worldy_10',['worldY',['../structsbgl__CachedMeshConstants.html#aab7e5bfc4db53202e2b62e9687da7c94',1,'sbgl_CachedMeshConstants']]]
 ];

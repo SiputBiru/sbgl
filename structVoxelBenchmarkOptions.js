@@ -2,6 +2,7 @@ var structVoxelBenchmarkOptions =
 [
     [ "csv_path", "structVoxelBenchmarkOptions.html#a26e4e25eeca87c5f4f992a35042d0fa9", null ],
     [ "enabled", "structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d", null ],
+    [ "meshing", "structVoxelBenchmarkOptions.html#a3fcd9b19128ee44b246b14118f8f7cbf", null ],
     [ "moving", "structVoxelBenchmarkOptions.html#a285bc584c5a81b41264531338ba26af8", null ],
     [ "scenario", "structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296", null ],
     [ "staging", "structVoxelBenchmarkOptions.html#a3bb7df89716c642d68ca76a3dd6daccc", null ],

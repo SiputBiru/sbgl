@@ -51,5 +51,6 @@ var searchData=
   ['wmdeletemessage_48',['wmDeleteMessage',['../structsbgl__Window.html#a63f2c30e910bbb7d514f9f9ce6bd8530',1,'sbgl_Window']]],
   ['work_49',['Dispatching Work',['../md_docs_2COMPUTE.html#dispatching-work',1,'']]],
   ['workload_20and_20interpretation_50',['Workload and interpretation',['../md_docs_2manual_2voxel__benchmark.html#workload-and-interpretation',1,'']]],
-  ['write_5fcsv_51',['write_csv',['../voxel__benchmark_8c.html#a5aa8aa51c12a44029447b3b1fd80b5a3',1,'voxel_benchmark.c']]]
+  ['worldy_51',['worldY',['../structsbgl__CachedMeshConstants.html#aab7e5bfc4db53202e2b62e9687da7c94',1,'sbgl_CachedMeshConstants']]],
+  ['write_5fcsv_52',['write_csv',['../voxel__benchmark_8c.html#a5aa8aa51c12a44029447b3b1fd80b5a3',1,'voxel_benchmark.c']]]
 ];

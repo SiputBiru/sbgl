@@ -26,6 +26,8 @@ var searchData=
   ['execution_20pipeline_23',['Frame Execution Pipeline',['../md_docs_2manual_2vulkan__backend.html#frame-execution-pipeline',1,'']]],
   ['explicit_20pipeline_20state_20objects_20pso_24',['Explicit Pipeline State Objects (PSO)',['../md_docs_2manual_2rendering__pipeline.html#explicit-pipeline-state-objects-pso',1,'']]],
   ['exposed_20face_20meshing_25',['Next: exposed-face meshing',['../md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#next-exposed-face-meshing',1,'']]],
-  ['extension_26',['extension',['../structsbgl__ErrorDetail.html#a4a25d233a326f5b2ac7c16bb30852c94',1,'sbgl_ErrorDetail']]],
-  ['external_20symbol_20with_20mingw_27',['&quot;LNK2019: unresolved external symbol&quot; with MinGW',['../md_docs_2getting__started_2installation.html#lnk2019-unresolved-external-symbol-with-mingw',1,'']]]
+  ['exposed_20spans_20for_20terrain_20fly_20throughs_26',['Exposed spans for terrain fly-throughs',['../md_docs_2benchmarks_2voxel-cached-column-meshing.html#exposed-spans-for-terrain-fly-throughs',1,'']]],
+  ['exposedspans_27',['exposedSpans',['../structsbgl__CachedMeshConstants.html#a9daa42494bd9162d1f0de32880c86efe',1,'sbgl_CachedMeshConstants']]],
+  ['extension_28',['extension',['../structsbgl__ErrorDetail.html#a4a25d233a326f5b2ac7c16bb30852c94',1,'sbgl_ErrorDetail']]],
+  ['external_20symbol_20with_20mingw_29',['&quot;LNK2019: unresolved external symbol&quot; with MinGW',['../md_docs_2getting__started_2installation.html#lnk2019-unresolved-external-symbol-with-mingw',1,'']]]
 ];

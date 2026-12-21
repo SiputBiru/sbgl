@@ -8,6 +8,7 @@ var sbgl__voxel_8h =
     [ "sbgl_Voxel_Destroy", "sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f", null ],
     [ "sbgl_Voxel_GetAABBAddress", "sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79", null ],
     [ "sbgl_Voxel_GetInstanceAddress", "sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937", null ],
+    [ "sbgl_Voxel_GetInstanceStride", "sbgl__voxel_8h.html#a6c125b0c97ac1ed52de495c0d5a3f013", null ],
     [ "sbgl_Voxel_GetPaletteAddress", "sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b", null ],
     [ "sbgl_Voxel_Render", "sbgl__voxel_8h.html#a4f5ec98662308e420f74ca7b45f49b54", null ],
     [ "sbgl_Voxel_Update", "sbgl__voxel_8h.html#a44fc66e40e2b8b50395d489b6bd55913", null ]

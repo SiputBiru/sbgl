@@ -20,7 +20,8 @@ var searchData=
   ['sbgl_5ftypes_2eh_17',['sbgl_types.h',['../sbgl__types_8h.html',1,'']]],
   ['sbgl_5fvoxel_2ec_18',['sbgl_voxel.c',['../sbgl__voxel_8c.html',1,'']]],
   ['sbgl_5fvoxel_2eh_19',['sbgl_voxel.h',['../sbgl__voxel_8h.html',1,'']]],
-  ['sbgl_5fvoxel_5fprofile_2eh_20',['sbgl_voxel_profile.h',['../sbgl__voxel__profile_8h.html',1,'']]],
-  ['sbl_5farena_2eh_21',['sbl_arena.h',['../sbl__arena_8h.html',1,'']]],
-  ['stb_5fperlin_2eh_22',['stb_perlin.h',['../stb__perlin_8h.html',1,'']]]
+  ['sbgl_5fvoxel_5fcached_2eh_20',['sbgl_voxel_cached.h',['../sbgl__voxel__cached_8h.html',1,'']]],
+  ['sbgl_5fvoxel_5fprofile_2eh_21',['sbgl_voxel_profile.h',['../sbgl__voxel__profile_8h.html',1,'']]],
+  ['sbl_5farena_2eh_22',['sbl_arena.h',['../sbl__arena_8h.html',1,'']]],
+  ['stb_5fperlin_2eh_23',['stb_perlin.h',['../stb__perlin_8h.html',1,'']]]
 ];

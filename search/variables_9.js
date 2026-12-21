@@ -13,8 +13,9 @@ var searchData=
   ['instance_5fcount_10',['instance_count',['../structsbgl__Telemetry.html#ac036b852b22e5006d993d80cba94e65b',1,'sbgl_Telemetry']]],
   ['instanceaddress_11',['instanceAddress',['../structsbgl__ShellPushConstants.html#ac592575be2952505b009a7bfa52125f6',1,'sbgl_ShellPushConstants::instanceAddress'],['../structVoxelPushConstants.html#a481dbe035cf099d8893a162fe7e5f061',1,'VoxelPushConstants::instanceAddress']]],
   ['instancecount_12',['instanceCount',['../structsbgl__IndirectCommand.html#a7b41e918432996863648020d63695ed0',1,'sbgl_IndirectCommand']]],
-  ['instances_13',['instances',['../structsbgl__RenderQueue.html#ad26c0eef18ee6d021a5fde2a41cca7b3',1,'sbgl_RenderQueue::instances'],['../structsbgl__VoxelProfileSample.html#ab23f25e09d56815b423e6369aad2306c',1,'sbgl_VoxelProfileSample::instances']]],
-  ['instbuf_14',['instBuf',['../structsbgl__VoxelSystem.html#a8129c4129c13f1e419abe54790e8fbc3',1,'sbgl_VoxelSystem']]],
-  ['isdrawing_15',['isDrawing',['../structsbgl__InternalContext.html#abc16dc0c73bd37ca89d96b9e1a4c8e47',1,'sbgl_InternalContext']]],
-  ['isidle_16',['isIdle',['../structsbgl__InternalContext.html#a8f4bb66682ae8f8b1645d1c068d1e113',1,'sbgl_InternalContext']]]
+  ['instances_13',['instances',['../structsbgl__RenderQueue.html#ad26c0eef18ee6d021a5fde2a41cca7b3',1,'sbgl_RenderQueue::instances'],['../structsbgl__CachedMeshConstants.html#a4a2a59594e4a88f89ad072fa4e97b1f1',1,'sbgl_CachedMeshConstants::instances'],['../structsbgl__VoxelMeshAddresses.html#a376f49b99d40da82927bcdeb07360ede',1,'sbgl_VoxelMeshAddresses::instances'],['../structsbgl__VoxelProfileSample.html#ab23f25e09d56815b423e6369aad2306c',1,'sbgl_VoxelProfileSample::instances']]],
+  ['instancestride_14',['instanceStride',['../structsbgl__VoxelCullConstants.html#a1d0c2accf861462148996889e42c46cb',1,'sbgl_VoxelCullConstants::instanceStride'],['../structRenderPushConstants.html#a7cae0b1b53cc3ea8aec2c34fe8b6a611',1,'RenderPushConstants::instanceStride']]],
+  ['instbuf_15',['instBuf',['../structsbgl__VoxelSystem.html#a8129c4129c13f1e419abe54790e8fbc3',1,'sbgl_VoxelSystem']]],
+  ['isdrawing_16',['isDrawing',['../structsbgl__InternalContext.html#abc16dc0c73bd37ca89d96b9e1a4c8e47',1,'sbgl_InternalContext']]],
+  ['isidle_17',['isIdle',['../structsbgl__InternalContext.html#a8f4bb66682ae8f8b1645d1c068d1e113',1,'sbgl_InternalContext']]]
 ];

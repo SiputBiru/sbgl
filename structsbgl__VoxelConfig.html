@@ -129,6 +129,12 @@ Data Fields</h2></td></tr>
 <tr class="memitem:acd191c0ffafda53e995a13941caf259f" id="r_acd191c0ffafda53e995a13941caf259f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd191c0ffafda53e995a13941caf259f">batched_staging</a></td></tr>
 <tr class="memdesc:acd191c0ffafda53e995a13941caf259f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stages chunk generation work in per-frame phases. When disabled (the default) each chunk is cleared, generated, and meshed before the next chunk starts. When enabled, all clears are recorded first, then all generation dispatches, then all meshing dispatches, which removes the per-chunk barrier serialization. The rendered result is unchanged.  <br /></td></tr>
 <tr class="separator:acd191c0ffafda53e995a13941caf259f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aefdbf5572749a5ea7f403dbae673bf23" id="r_aefdbf5572749a5ea7f403dbae673bf23"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefdbf5572749a5ea7f403dbae673bf23">cached_column_meshing</a></td></tr>
+<tr class="memdesc:aefdbf5572749a5ea7f403dbae673bf23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opt into cached-column face meshing and batched generation. The draw pipeline must support tagged face records and use sbgl_Voxel_GetInstanceStride for chunk indexing (see voxel3D.vert).  <br /></td></tr>
+<tr class="separator:aefdbf5572749a5ea7f403dbae673bf23"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a986e11e04af8bfbbaadab19b3da5118f" id="r_a986e11e04af8bfbbaadab19b3da5118f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a986e11e04af8bfbbaadab19b3da5118f">cached_exposed_spans</a></td></tr>
+<tr class="memdesc:a986e11e04af8bfbbaadab19b3da5118f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Split partly covered sides into exposed spans in cached-column mode.  <br /></td></tr>
+<tr class="separator:a986e11e04af8bfbbaadab19b3da5118f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Configuration parameters for initializing the voxel system. </p>
@@ -150,6 +156,42 @@ Data Fields</h2></td></tr>
 <p>Stages chunk generation work in per-frame phases. When disabled (the default) each chunk is cleared, generated, and meshed before the next chunk starts. When enabled, all clears are recorded first, then all generation dispatches, then all meshing dispatches, which removes the per-chunk barrier serialization. The rendered result is unchanged. </p>
 
 <p class="definition">Definition at line <a class="el" href="sbgl__voxel_8h_source.html#l00046">46</a> of file <a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>.</p>
+
+</div>
+</div>
+<a id="aefdbf5572749a5ea7f403dbae673bf23" name="aefdbf5572749a5ea7f403dbae673bf23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefdbf5572749a5ea7f403dbae673bf23">&#9670;&#160;</a></span>cached_column_meshing</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelConfig::cached_column_meshing</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opt into cached-column face meshing and batched generation. The draw pipeline must support tagged face records and use sbgl_Voxel_GetInstanceStride for chunk indexing (see voxel3D.vert). </p>
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8h_source.html#l00053">53</a> of file <a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>.</p>
+
+</div>
+</div>
+<a id="a986e11e04af8bfbbaadab19b3da5118f" name="a986e11e04af8bfbbaadab19b3da5118f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a986e11e04af8bfbbaadab19b3da5118f">&#9670;&#160;</a></span>cached_exposed_spans</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sbgl_VoxelConfig::cached_exposed_spans</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Split partly covered sides into exposed spans in cached-column mode. </p>
+
+<p class="definition">Definition at line <a class="el" href="sbgl__voxel_8h_source.html#l00056">56</a> of file <a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>.</p>
 
 </div>
 </div>

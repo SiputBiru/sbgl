@@ -3,6 +3,11 @@ var voxel__benchmark_8h =
     [ "VoxelBenchmarkOptions", "structVoxelBenchmarkOptions.html", "structVoxelBenchmarkOptions" ],
     [ "VoxelBenchmarkFrame", "structVoxelBenchmarkFrame.html", "structVoxelBenchmarkFrame" ],
     [ "VoxelBenchmark", "structVoxelBenchmark.html", "structVoxelBenchmark" ],
+    [ "VoxelMeshing", "voxel__benchmark_8h.html#ad134e761880140f3146fddee1fab2c91", [
+      [ "VOXEL_MESH_CUBES", "voxel__benchmark_8h.html#ad134e761880140f3146fddee1fab2c91a39de01df26d52bfafbbfa1841334218a", null ],
+      [ "VOXEL_MESH_CACHED_COLUMNS", "voxel__benchmark_8h.html#ad134e761880140f3146fddee1fab2c91a451f2331e4f539167374089517a12695", null ],
+      [ "VOXEL_MESH_CACHED_SPANS", "voxel__benchmark_8h.html#ad134e761880140f3146fddee1fab2c91a2cef23ab1f2c4f7bdb9fbfd453ebd6b3", null ]
+    ] ],
     [ "VoxelScenario", "voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5", [
       [ "VOXEL_ORIGINAL", "voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a092f97d2cadab8c3448b4ce640d3f907", null ],
       [ "VOXEL_FORWARD", "voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a45972c8ce21b7f247c0e239d889ace0f", null ],

@@ -1,25 +1,27 @@
 <map id="sbgl_VoxelSystem" name="sbgl_VoxelSystem">
-<area shape="rect" id="Node000001" title="Internal state for the voxel system. This structure adheres to Data&#45;Oriented Design principles by mai..." alt="" coords="489,209,617,235"/>
-<area shape="rect" id="Node000002" href="$structsbgl__Context.html" title="Engine context." alt="" coords="250,5,346,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="362,23,416,37,442,50,467,65,499,100,524,140,541,178,551,208,546,210,536,180,519,143,495,103,463,70,440,54,414,42,361,28"/>
-<area shape="rect" id="Node000003" href="$structSblArena.html" title="Arena allocator." alt="" coords="261,55,335,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="351,72,409,86,439,98,466,113,493,135,516,161,547,207,542,210,512,165,490,139,464,118,436,103,407,91,350,77"/>
-<area shape="rect" id="Node000004" href="$structSblArenaBlock.html" title="A single block of memory in the arena." alt="" coords="5,55,113,80"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="128,65,260,65,260,70,128,70"/>
-<area shape="poly" id="edge4_Node000004_Node000004" title=" " alt="" coords="38,38,45,31,59,28,72,30,79,37,81,46,78,55,73,53,76,46,75,40,69,35,59,33,48,35,42,41"/>
-<area shape="rect" id="Node000005" href="$structVoxelPool.html" title="VoxelPool manages a fixed number of slots for voxel chunks. It uses a flat array layout to maintain c..." alt="" coords="258,183,338,208"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="353,199,489,213,488,218,353,204"/>
-<area shape="rect" id="Node000006" href="$structsbgl__ivec3.html" title="3D integer vector for chunk coordinates." alt="" coords="17,145,101,171"/>
-<area shape="poly" id="edge10_Node000001_Node000006" title=" " alt="" coords="116,151,137,150,230,148,303,150,376,161,466,185,523,206,521,211,464,190,374,166,303,155,230,153,137,155,116,156"/>
-<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="116,164,258,187,257,192,115,170"/>
-<area shape="rect" id="Node000007" href="$structsbgl__AABB.html" title="Axis&#45;Aligned Bounding Box (AABB)." alt="" coords="254,296,342,322"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="357,303,410,294,464,279,504,257,535,233,539,237,507,261,466,284,411,300,358,308"/>
-<area shape="rect" id="Node000008" href="$unionsbgl__Vec3.html" title="3D Vector, 16&#45;byte aligned and padded for SIMD safety." alt="" coords="18,260,100,286"/>
-<area shape="poly" id="edge12_Node000001_Node000008" title=" " alt="" coords="115,264,488,226,489,231,116,270"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="114,288,137,294,198,302,253,305,253,311,197,307,136,299,112,293"/>
-<area shape="rect" id="Node000009" href="$unionsbgl__Vec4.html" title="4D Vector, 16&#45;byte aligned." alt="" coords="18,368,100,394"/>
-<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="116,379,238,373,309,363,379,347,430,324,475,293,512,260,538,234,542,237,516,264,478,297,432,329,381,352,310,368,239,378,116,385"/>
-<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="114,362,252,320,254,325,115,367"/>
-<area shape="rect" id="Node000010" href="$structsbgl__VoxelProfileSample.html" title=" " alt="" coords="216,452,380,478"/>
-<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="395,463,431,453,463,435,485,413,503,387,529,330,543,275,548,235,553,236,548,276,534,332,508,390,490,417,467,439,433,458,396,468"/>
+<area shape="rect" id="Node000001" title="Internal state for the voxel system. This structure adheres to Data&#45;Oriented Design principles by mai..." alt="" coords="536,238,664,264"/>
+<area shape="rect" id="Node000002" href="$structsbgl__Context.html" title="Engine context." alt="" coords="250,9,346,34"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="362,15,399,17,439,23,478,36,514,57,535,77,552,100,577,151,593,201,600,237,594,238,587,202,572,153,548,103,531,80,510,61,476,41,437,29,398,22,361,20"/>
+<area shape="rect" id="Node000003" href="$structSblArena.html" title="Arena allocator." alt="" coords="261,58,335,84"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="351,69,389,73,431,82,474,96,514,117,544,145,568,178,596,236,592,239,563,181,540,148,510,121,472,100,430,87,388,79,351,75"/>
+<area shape="rect" id="Node000004" href="$structSblArenaBlock.html" title="A single block of memory in the arena." alt="" coords="5,58,113,84"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="128,68,260,68,260,74,128,74"/>
+<area shape="poly" id="edge4_Node000004_Node000004" title=" " alt="" coords="38,41,45,34,59,31,72,34,79,40,81,49,78,59,73,57,76,49,75,43,69,39,59,37,48,39,42,45"/>
+<area shape="rect" id="Node000005" href="$structVoxelPool.html" title="VoxelPool manages a fixed number of slots for voxel chunks. It uses a flat array layout to maintain c..." alt="" coords="258,186,338,212"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="354,204,512,230,539,235,538,240,512,235,353,209"/>
+<area shape="rect" id="Node000006" href="$structsbgl__ivec3.html" title="3D integer vector for chunk coordinates." alt="" coords="17,149,101,174"/>
+<area shape="poly" id="edge10_Node000001_Node000006" title=" " alt="" coords="116,153,196,149,297,151,406,163,461,176,513,192,553,213,584,235,581,240,550,217,511,197,459,181,405,169,296,156,196,154,116,158"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="116,168,258,190,257,195,115,173"/>
+<area shape="rect" id="Node000007" href="$structsbgl__AABB.html" title="Axis&#45;Aligned Bounding Box (AABB)." alt="" coords="254,299,342,325"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="357,306,431,297,511,282,569,262,571,267,513,287,432,303,358,311"/>
+<area shape="rect" id="Node000008" href="$unionsbgl__Vec3.html" title="3D Vector, 16&#45;byte aligned and padded for SIMD safety." alt="" coords="18,263,100,289"/>
+<area shape="poly" id="edge13_Node000001_Node000008" title=" " alt="" coords="116,268,137,267,356,256,536,250,536,255,356,261,137,272,116,274"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="114,291,137,297,198,305,253,309,253,314,197,310,136,302,112,297"/>
+<area shape="rect" id="Node000009" href="$unionsbgl__Vec4.html" title="4D Vector, 16&#45;byte aligned." alt="" coords="18,371,100,397"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="115,382,196,379,297,368,406,345,460,327,511,306,549,284,580,262,583,266,552,289,513,311,462,332,408,350,298,373,196,384,116,387"/>
+<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="114,365,252,323,254,328,115,370"/>
+<area shape="rect" id="Node000010" href="$structsbgl__VoxelNeighbors.html" title=" " alt="" coords="226,455,370,481"/>
+<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="385,473,417,471,450,465,482,455,510,438,531,420,548,398,573,348,588,300,595,264,600,265,593,301,578,350,552,401,535,423,514,443,484,460,451,470,418,476,385,478"/>
+<area shape="rect" id="Node000011" href="$structsbgl__VoxelProfileSample.html" title=" " alt="" coords="216,505,380,530"/>
+<area shape="poly" id="edge14_Node000001_Node000011" title=" " alt="" coords="395,526,426,524,456,519,485,509,510,493,535,468,555,439,570,406,581,373,593,309,596,264,601,264,598,310,586,374,575,408,559,441,539,472,514,497,487,514,457,524,426,530,396,531"/>
 </map>

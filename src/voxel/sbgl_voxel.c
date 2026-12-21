@@ -19,6 +19,7 @@
 
 /** @brief World-space size of a single voxel chunk in meters. */
 #define SBGL_VOXEL_CHUNK_SIZE 256.0f
+#define SBGL_VOXEL_COLUMN_BYTES (64u * 64u * sizeof(uint32_t))
 
 /**
  * @brief Axis-Aligned Bounding Box for frustum culling.
@@ -46,8 +47,9 @@ typedef struct {
   uint64_t maskAddress;
   uint64_t instanceAddress;
   uint64_t counterAddress;
-  uint64_t _pad;
+  uint64_t columnAddress;
   sbgl_Vec4 offset;
+  uint32_t phase;
 } sbgl_ShellPushConstants;
 
 /**
@@ -99,6 +101,7 @@ struct sbgl_VoxelSystem {
 
   /** @brief GPU buffer containing per-instance data for visible chunks. */
   sbgl_Buffer instBuf;
+  sbgl_Buffer columnBuf;
 
   /** @brief GPU buffer storing the material palette attributes. */
   sbgl_Buffer materialPaletteBuf;
@@ -368,6 +371,12 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
    */
   sys->maskBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_TRANSFER_DST, config->max_slots * 65536, NULL);
   sys->instBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE, config->max_slots * 65536 * sizeof(uint32_t) * 2, NULL);
+  sys->columnBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE,
+                                    config->max_slots * SBGL_VOXEL_COLUMN_BYTES, NULL);
+  if (!sys->columnBuf) {
+    sbgl_Voxel_Destroy(sys);
+    return NULL;
+  }
   for (int i = 0; i < 2; ++i) {
     sys->aabbBuf[i] = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE, config->max_slots * sizeof(sbgl_AABB), NULL);
     void* mappedAABB = sbgl_MapBuffer(ctx, sys->aabbBuf[i]);
@@ -446,14 +455,22 @@ static void voxel_write_aabb(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 pos
   sys->cpuAABB[slot] = aabb;
 }
 
+enum { VOXEL_MESH_COUNT, VOXEL_MESH_PREFIX, VOXEL_MESH_EMIT };
+
+static void voxel_dispatch_mesh(sbgl_Context* ctx, sbgl_ShellPushConstants* constants,
+                                uint32_t phase) {
+  constants->phase = phase;
+  sbgl_PushConstants(ctx, sizeof(*constants), constants);
+  sbgl_DispatchCompute(ctx, 1, phase == VOXEL_MESH_PREFIX ? 1 : 64, 1);
+}
+
 /**
  * @brief Records the clear, generation, and meshing work for a single chunk.
- * The stages are separated by barriers, so each chunk completes before the next
- * one starts. This is the default, interleaved behaviour.
+ * This is the default interleaved staging path.
  */
 static void voxel_stage_interleaved(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 pos,
-                                    uint64_t maskBaseAddr, uint64_t instBaseAddr,
-                                    uint64_t shellCountsBaseAddr) {
+                                     uint64_t maskBaseAddr, uint64_t instBaseAddr,
+                                     uint64_t shellCountsBaseAddr, uint64_t columnBaseAddr) {
   uint64_t maskAddr = maskBaseAddr + ((uint64_t)slot * 65536);
   uint64_t instAddr = instBaseAddr + ((uint64_t)slot * 65536 * 8);
   uint64_t countAddr = shellCountsBaseAddr + ((uint64_t)slot * 4);
@@ -484,10 +501,14 @@ static void voxel_stage_interleaved(sbgl_VoxelSystem* sys, int32_t slot, sbgl_iv
     .maskAddress = maskAddr,
     .instanceAddress = instAddr,
     .counterAddress = countAddr,
+    .columnAddress = columnBaseAddr + slot * SBGL_VOXEL_COLUMN_BYTES,
     .offset = gpc.offset
   };
-  sbgl_PushConstants(sys->ctx, sizeof(spc), &spc);
-  sbgl_DispatchCompute(sys->ctx, 1, 64, 1);
+  voxel_dispatch_mesh(sys->ctx, &spc, VOXEL_MESH_COUNT);
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+  voxel_dispatch_mesh(sys->ctx, &spc, VOXEL_MESH_PREFIX);
+  sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+  voxel_dispatch_mesh(sys->ctx, &spc, VOXEL_MESH_EMIT);
 }
 
 /**
@@ -517,7 +538,8 @@ static void voxel_stage_record(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 p
  * a single barrier between the phases is sufficient.
  */
 static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, uint64_t instBaseAddr,
-                                uint64_t shellCountsBaseAddr, sbgl_AABB* aabbPtr) {
+                                uint64_t shellCountsBaseAddr, uint64_t columnBaseAddr,
+                                sbgl_AABB* aabbPtr) {
   /* Phase one: clear the presence mask and instance counts of every new chunk. */
   for (uint32_t i = 0; i < sys->stagedCount; i++) {
     int32_t slot = sys->stagedSlot[i];
@@ -548,19 +570,23 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
 
   /* Phase three: mesh every new chunk with a single pipeline bind. */
   sbgl_BindComputePipeline(sys->ctx, sys->shellPipe);
-  for (uint32_t i = 0; i < sys->stagedCount; i++) {
-    int32_t slot = sys->stagedSlot[i];
-    sbgl_ivec3 pos = sys->stagedPos[i];
-    sbgl_ShellPushConstants spc = {
-      .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
-      .instanceAddress = instBaseAddr + ((uint64_t)slot * 65536 * 8),
-      .counterAddress = shellCountsBaseAddr + ((uint64_t)slot * 4),
-      .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
-                             (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f)
-    };
-    sbgl_PushConstants(sys->ctx, sizeof(spc), &spc);
-    sbgl_DispatchCompute(sys->ctx, 1, 64, 1);
-    voxel_write_aabb(sys, slot, pos, aabbPtr);
+  for (uint32_t phase = VOXEL_MESH_COUNT; phase <= VOXEL_MESH_EMIT; ++phase) {
+    for (uint32_t i = 0; i < sys->stagedCount; i++) {
+      int32_t slot = sys->stagedSlot[i];
+      sbgl_ivec3 pos = sys->stagedPos[i];
+      sbgl_ShellPushConstants spc = {
+        .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
+        .instanceAddress = instBaseAddr + ((uint64_t)slot * 65536 * 8),
+        .counterAddress = shellCountsBaseAddr + ((uint64_t)slot * 4),
+        .columnAddress = columnBaseAddr + slot * SBGL_VOXEL_COLUMN_BYTES,
+        .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
+                              (float)pos.z * SBGL_VOXEL_CHUNK_SIZE, 0.0f)
+      };
+      voxel_dispatch_mesh(sys->ctx, &spc, phase);
+      if (phase == VOXEL_MESH_EMIT) voxel_write_aabb(sys, slot, pos, aabbPtr);
+    }
+    if (phase != VOXEL_MESH_EMIT)
+      sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
   }
 }
 
@@ -621,6 +647,7 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
     uint64_t maskBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->maskBuf);
     uint64_t instBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->instBuf);
     uint64_t shellCountsBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->shellCountsBuf);
+    uint64_t columnBaseAddr = sbgl_GetBufferDeviceAddress(sys->ctx, sys->columnBuf);
 
     sbgl_AABB* aabbPtr = (sbgl_AABB*)sbgl_MapBuffer(sys->ctx, sys->aabbBuf[sys->frame_idx]);
 
@@ -655,7 +682,8 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
               /* Defer the GPU work so every chunk can share the frame's barriers. */
               voxel_stage_record(sys, slot, pos);
             } else {
-              voxel_stage_interleaved(sys, slot, pos, maskBaseAddr, instBaseAddr, shellCountsBaseAddr);
+              voxel_stage_interleaved(sys, slot, pos, maskBaseAddr, instBaseAddr,
+                                      shellCountsBaseAddr, columnBaseAddr);
               voxel_write_aabb(sys, slot, pos, aabbPtr);
             }
           }
@@ -666,7 +694,8 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
 
     /* Record the staged chunks as three per-frame phases. */
     if (sys->batched_staging && sys->stagedCount) {
-      voxel_stage_batched(sys, maskBaseAddr, instBaseAddr, shellCountsBaseAddr, aabbPtr);
+      voxel_stage_batched(sys, maskBaseAddr, instBaseAddr, shellCountsBaseAddr,
+                          columnBaseAddr, aabbPtr);
     }
 
     sys->generation_pending = budget == 0;
@@ -835,6 +864,7 @@ void sbgl_Voxel_Destroy(sbgl_VoxelSystem* sys) {
 
   if (sys->maskBuf) sbgl_DestroyBuffer(sys->ctx, sys->maskBuf);
   if (sys->instBuf) sbgl_DestroyBuffer(sys->ctx, sys->instBuf);
+  if (sys->columnBuf) sbgl_DestroyBuffer(sys->ctx, sys->columnBuf);
   if (sys->materialPaletteBuf) sbgl_DestroyBuffer(sys->ctx, sys->materialPaletteBuf);
   for (int i = 0; i < 2; ++i) {
     if (sys->aabbBuf[i]) sbgl_DestroyBuffer(sys->ctx, sys->aabbBuf[i]);

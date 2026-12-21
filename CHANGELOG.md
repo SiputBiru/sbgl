@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-21
+
+### Changed
+- **Deterministic Voxel Meshing**: Chunk instances are emitted in column and run order so repeated renders can be compared pixel for pixel.
+
 ## [Unreleased] - 2026-12-20
 
 ### Changed

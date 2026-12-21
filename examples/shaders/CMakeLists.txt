@@ -56,6 +56,8 @@ set(VOXEL_CULL_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_cull.h")
 set(VOXEL_GEN_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_gen.h")
 set(VOXEL_SHELL_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_shell.h")
 set(VOXEL_MESH_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_mesh.h")
+set(VOXEL_CACHED_MESH_SPV "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_cached_mesh.comp.spv")
+set(VOXEL_CACHED_MESH_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/voxel_cached_mesh.h")
 set(COMPUTE_TEST_H "${CMAKE_CURRENT_BINARY_DIR}/shaders/compute_test.h")
 
 # Ensure output directories exist
@@ -77,6 +79,7 @@ sbgl_compile_shader_to_spv(${VOXEL_CULL} ${VOXEL_CULL_SPV})
 sbgl_compile_shader_to_spv(${VOXEL_GEN} ${VOXEL_GEN_SPV})
 sbgl_compile_shader_to_spv(${VOXEL_SHELL} ${VOXEL_SHELL_SPV})
 sbgl_compile_shader_to_spv(${VOXEL_MESH} ${VOXEL_MESH_SPV})
+sbgl_compile_shader_to_spv("${CMAKE_CURRENT_SOURCE_DIR}/voxel_cached_mesh.comp" ${VOXEL_CACHED_MESH_SPV})
 sbgl_compile_shader_to_spv(${COMPUTE_TEST} ${COMPUTE_TEST_SPV})
 
 sbgl_convert_spv_to_header(${TRI_VERT_SPV} ${TRI_VERT_H})
@@ -94,6 +97,7 @@ sbgl_convert_spv_to_header(${VOXEL_CULL_SPV} ${VOXEL_CULL_H})
 sbgl_convert_spv_to_header(${VOXEL_GEN_SPV} ${VOXEL_GEN_H})
 sbgl_convert_spv_to_header(${VOXEL_SHELL_SPV} ${VOXEL_SHELL_H})
 sbgl_convert_spv_to_header(${VOXEL_MESH_SPV} ${VOXEL_MESH_H})
+sbgl_convert_spv_to_header(${VOXEL_CACHED_MESH_SPV} ${VOXEL_CACHED_MESH_H})
 sbgl_convert_spv_to_header(${COMPUTE_TEST_SPV} ${COMPUTE_TEST_H})
 
 # Create a target for shaders to help with dependencies
@@ -111,5 +115,6 @@ add_custom_target(example_shaders DEPENDS
     ${VOXEL_VERT_H} ${VOXEL_FRAG_H}
     ${VOXEL3D_VERT_H} ${VOXEL3D_FRAG_H} ${VOXEL_CULL_H}
     ${VOXEL_GEN_H} ${VOXEL_SHELL_H} ${VOXEL_MESH_H}
+    ${VOXEL_CACHED_MESH_H}
     ${COMPUTE_TEST_H}
 )

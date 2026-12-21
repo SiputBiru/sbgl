@@ -22,6 +22,7 @@ typedef struct {
   uint64_t aabbAddress;
   uint64_t voxelDataAddress;
   uint64_t paletteAddress;
+  uint32_t instanceStride;
 } RenderPushConstants;
 
 int main(int argc, char **argv) {
@@ -32,7 +33,8 @@ int main(int argc, char **argv) {
             "[--moving N] [--csv FILE] [--validation] "
             "[--scenario original|forward|reverse] "
             "[--generation-mode uncapped|view-first-16] "
-            "[--voxel-staging interleaved|batched]]\n",
+            "[--voxel-staging interleaved|batched]] "
+            "[--voxel-meshing cubes|cached-columns|cached-spans]\n",
             argv[0]);
     return 2;
   }
@@ -68,6 +70,8 @@ int main(int argc, char **argv) {
   sbgl_VoxelConfig vConfig = {.max_slots = 256,
                               .chunk_radius = 3,
                               .enable_telemetry = !benchmarkOptions.enabled,
+                              .cached_column_meshing = benchmarkOptions.meshing != VOXEL_MESH_CUBES,
+                              .cached_exposed_spans = benchmarkOptions.meshing == VOXEL_MESH_CACHED_SPANS,
                               .batched_staging = benchmarkOptions.staging ==
                                                  VOXEL_STAGING_BATCHED};
   sbgl_VoxelSystem *voxelSys = sbgl_Voxel_Create(ctx, &vConfig);
@@ -321,7 +325,8 @@ int main(int argc, char **argv) {
         .viewProj = viewProj,
         .aabbAddress = sbgl_Voxel_GetAABBAddress(voxelSys),
         .voxelDataAddress = sbgl_Voxel_GetInstanceAddress(voxelSys),
-        .paletteAddress = sbgl_Voxel_GetPaletteAddress(voxelSys)};
+        .paletteAddress = sbgl_Voxel_GetPaletteAddress(voxelSys),
+        .instanceStride = sbgl_Voxel_GetInstanceStride(voxelSys)};
     sbgl_PushConstants(ctx, sizeof(rpc), &rpc);
 
     /* Dispatch the voxel rendering commands (Graphics pass only) */

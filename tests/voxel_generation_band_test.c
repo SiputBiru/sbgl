@@ -1,5 +1,6 @@
 #include <sbgl.h>
 #include <stdio.h>
+#include "sbgl_voxel_cached.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -97,28 +98,6 @@ static float ref_smoothstep(float edge0, float edge1, float x) {
 static float ref_taper(float worldY) {
   return ref_smoothstep(-64.0f, 64.0f, worldY) *
          (1.0f - ref_smoothstep(192.0f, 320.0f, worldY));
-}
-
-/**
- * @brief CPU mirror of the mesher's empty-chunk probe.
- *
- * Mirrors `chunk_can_have_solid` in sbgl_voxel.c: a chunk whose entire
- * world-height range lies where the taper product cannot exceed the density
- * threshold is guaranteed empty, so the mesher skips its generation and
- * meshing dispatches. Keep this in sync with `chunk_can_have_solid` and
- * `voxel_gen.comp`.
- */
-static int ref_chunk_can_have_solid(float minWorldY, float maxWorldY) {
-  const float maxFbm = 0.8751f;
-  const float threshold = 0.45f;
-  float peak;
-  if (maxWorldY < 64.0f)
-    peak = ref_smoothstep(-64.0f, 64.0f, maxWorldY);
-  else if (minWorldY > 192.0f)
-    peak = 1.0f - ref_smoothstep(192.0f, 320.0f, minWorldY);
-  else
-    return 1;
-  return peak * maxFbm > threshold;
 }
 
 /**
@@ -327,27 +306,18 @@ static void test_voxel_generation_band(void) {
   }
   failures += violations + aboveViolations;
 
-  /* The mesher skips chunks whose whole height range lies outside the terrain
-     band (chunk rows y=-1, 1 and 2 for the startup radius). Verify against the
-     real generator that those rows are empty on the GPU, matching the
-     conservative CPU probe. */
-  run_generation(ctx, pipeline, -256.0f, seed, mask, maskHigh); /* rows -1 and 0 */
-  int belowEmpty = mask_is_empty(mask);
-  printf("Chunk at height -256: %s.\n", belowEmpty ? "empty" : "non-empty");
-  if (!belowEmpty && !ref_chunk_can_have_solid(-256.0f, 0.0f)) {
-    fprintf(stderr, "Error: the chunk below the terrain band is not empty.\n");
-    failures++;
-  }
-  run_generation(ctx, pipeline, 256.0f, seed, mask, maskHigh); /* rows 1 and 2 */
-  int twoEmpty = mask_is_empty(maskHigh);
-  printf("Chunk at height 512: %s.\n", twoEmpty ? "empty" : "non-empty");
-  if (!twoEmpty) {
-    fprintf(stderr, "Error: the chunk above the terrain band is not empty.\n");
-    failures++;
-  }
-  if (!ref_chunk_can_have_solid(0.0f, 256.0f)) {
-    fprintf(stderr, "Error: the CPU probe rejects the live terrain row.\n");
-    failures++;
+  /* Run the shader without CPU skipping, then check the production predicate. */
+  for (int row = -2; row <= 2; row += 2) {
+    run_generation(ctx, pipeline, row * 256.0f, seed, mask, maskHigh);
+    for (int offset = 0; offset < 2; ++offset) {
+      int y = row + offset;
+      bool mayBeSolid = sbgl_voxel_chunk_can_have_solid((sbgl_ivec3){0, y, 0});
+      bool empty = mask_is_empty(offset ? maskHigh : mask);
+      if (mayBeSolid != (y == 0) || (!mayBeSolid && !empty)) {
+        fprintf(stderr, "Chunk row %d: CPU mayBeSolid=%d, GPU empty=%d\n", y, mayBeSolid, empty);
+        failures++;
+      }
+    }
   }
 
   free(mask);

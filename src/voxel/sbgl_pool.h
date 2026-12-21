@@ -45,6 +45,9 @@ VoxelPool* VoxelPool_Init(SblArena* arena, uint32_t capacity);
  */
 int32_t VoxelPool_AcquireSlot(VoxelPool* pool, sbgl_ivec3 pos, bool* is_new);
 
+/** Returns the active slot at pos, or -1 without changing LRU state. */
+int32_t VoxelPool_FindSlot(const VoxelPool* pool, sbgl_ivec3 pos);
+
 /**
  * @brief Advances the pool's internal frame counter for LRU tracking.
  * @param pool Pointer to the VoxelPool.

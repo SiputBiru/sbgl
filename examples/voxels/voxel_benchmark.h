@@ -6,11 +6,13 @@
 typedef enum { VOXEL_ORIGINAL, VOXEL_FORWARD, VOXEL_REVERSE } VoxelScenario;
 
 typedef enum { VOXEL_STAGING_INTERLEAVED, VOXEL_STAGING_BATCHED } VoxelStaging;
+typedef enum { VOXEL_MESH_CUBES, VOXEL_MESH_CACHED_COLUMNS, VOXEL_MESH_CACHED_SPANS } VoxelMeshing;
 
 typedef struct {
   bool enabled;
   bool validation;
   bool view_first;
+  VoxelMeshing meshing;
   VoxelScenario scenario;
   VoxelStaging staging;
   uint32_t warmup;

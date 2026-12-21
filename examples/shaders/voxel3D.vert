@@ -18,6 +18,7 @@ layout(push_constant) uniform PushConstants {
   uint64_t aabbAddress;
   uint64_t voxelDataAddress;
   uint64_t paletteAddress;
+  uint instanceStride;
 } pc;
 
 const vec3 CUBE_VERTS[8] = vec3[](
@@ -40,25 +41,25 @@ const vec3 CUBE_NORMALS[6] = vec3[](
 );
 
 void main() {
-  uint chunkID = gl_InstanceIndex / 65536;
-  uint slotInstanceIdx = gl_InstanceIndex % 65536;
+  uint chunkID = uint(gl_InstanceIndex) / pc.instanceStride;
   int vertId = gl_VertexIndex % 36;
-  int faceId = vertId / 6;
 
   VoxelData instanceBuffer = VoxelData(pc.voxelDataAddress);
-  uvec2 instanceData = instanceBuffer.voxels[chunkID * 65536 + slotInstanceIdx];
+  uvec2 instanceData = instanceBuffer.voxels[gl_InstanceIndex];
+  bool faceInstance = (instanceData.y & 0x80000000u) != 0;
+  int faceId = faceInstance ? int((instanceData.x >> 18u) & 7u) : vertId / 6;
   
   // The voxelID occupies the first 18 bits, representing a 64x64x64 grid.
   uint voxelID = instanceData.x & 0x3FFFFu;
   
   // The yScale is packed into bits 18-25, allowing for vertical strip merging.
-  uint yScale = (instanceData.x >> 18u) & 0xFFu;
+  uint yScale = faceInstance ? (instanceData.x >> 21u) & 127u : (instanceData.x >> 18u) & 255u;
 
   // The materialID is packed into bits 26-31.
-  uint materialID = (instanceData.x >> 26u) & 0x3Fu;
+  uint materialID = faceInstance ? instanceData.x >> 28u : instanceData.x >> 26u;
 
   // Unpack the AO value for the current corner.
-  uint cornerIdx = CUBE_INDICES[vertId];
+  uint cornerIdx = CUBE_INDICES[faceId * 6 + vertId % 6];
   outAO = float((instanceData.y >> (cornerIdx * 2u)) & 0x3u);
 
   ChunkAABBs aabbBuffer = ChunkAABBs(pc.aabbAddress);
@@ -77,7 +78,7 @@ void main() {
   
   // Apply the vertical scaling factor to the local vertex position.
   // This stretches the unit cube into a vertical strip for binary meshing.
-  vec3 localPos = CUBE_VERTS[CUBE_INDICES[vertId]];
+  vec3 localPos = CUBE_VERTS[cornerIdx];
   localPos.y *= float(yScale);
 
   // Calculate the world position using the chunk origin and voxel coordinates.

@@ -6,20 +6,7 @@
 #include <math.h>
 #include "sbl_arena.h"
 #include "voxel_cull.h"
-
-/**
- * @brief Push constants for the voxel culling compute shader.
- */
-typedef struct {
-    sbgl_Mat4 viewProj;
-    uint64_t aabbAddress;
-    uint64_t commandAddress;
-    uint64_t countsAddress;
-    float _pad0[2];
-    sbgl_Vec4 cameraPos;
-    float maxDistance;
-    float _pad1;
-} CullPushConstants;
+#include "sbgl_voxel_cached.h"
 
 /**
  * Verifies the voxel culling shader by checking visibility from different camera angles.
@@ -72,11 +59,14 @@ static void test_voxel_visibility(void) {
   /* Camera setup. */
   sbgl_Camera cam = sbgl_CameraPerspective(45.0f * (SBGL_PI / 180.0f), 1.0f, 0.1f, 1000.0f);
 
-  CullPushConstants push = {
+  sbgl_VoxelCullConstants push = {
     .aabbAddress = sbgl_GetBufferDeviceAddress(ctx, aabbBuffer),
     .commandAddress = sbgl_GetBufferDeviceAddress(ctx, commandBuffer),
     .countsAddress = sbgl_GetBufferDeviceAddress(ctx, countsBuffer),
-    .maxDistance = 10000.0f
+    .maxDistance = 10000.0f,
+    .meshesPerSlot = 1,
+    .slotCount = slotCount,
+    .instanceStride = SBGL_VOXEL_MESH_CAPACITY,
   };
 
   // --- Test Case 1: Looking at the chunk ---

@@ -5,6 +5,7 @@
 
 #include "sbgl_voxel.h"
 #include "sbgl_pool.h"
+#include "sbgl_voxel_cached.h"
 #include "core/sbl_arena.h"
 #include "core/sbgl_context_internal.h"
 #include "backend/sbgl_graphics_hal.h"
@@ -15,11 +16,11 @@
 #include <math.h>
 #include "voxel_gen.h"
 #include "voxel_mesh.h"
+#include "voxel_cached_mesh.h"
 #include "voxel_cull.h"
 
 /** @brief World-space size of a single voxel chunk in meters. */
 #define SBGL_VOXEL_CHUNK_SIZE 256.0f
-#define SBGL_VOXEL_COLUMN_BYTES (64u * 64u * sizeof(uint32_t))
 
 /**
  * @brief Axis-Aligned Bounding Box for frustum culling.
@@ -51,20 +52,6 @@ typedef struct {
   sbgl_Vec4 offset;
   uint32_t phase;
 } sbgl_ShellPushConstants;
-
-/**
- * @brief Push constants for the frustum culling and indirect draw compute shader.
- */
-typedef struct {
-  sbgl_Mat4 viewProj;
-  uint64_t aabbAddress;
-  uint64_t commandAddress;
-  uint64_t countsAddress;
-  float _pad[2];
-  sbgl_Vec4 cameraPos;
-  float maxDistance;
-  uint32_t _pad2[3];
-} sbgl_CullPushConstants;
 
 /**
  * @brief Internal state for the voxel system.
@@ -102,6 +89,7 @@ struct sbgl_VoxelSystem {
   /** @brief GPU buffer containing per-instance data for visible chunks. */
   sbgl_Buffer instBuf;
   sbgl_Buffer columnBuf;
+  sbgl_Buffer occupancyBuf;
 
   /** @brief GPU buffer storing the material palette attributes. */
   sbgl_Buffer materialPaletteBuf;
@@ -137,6 +125,12 @@ struct sbgl_VoxelSystem {
    * which removes the per-chunk barrier serialization.
    */
   bool batched_staging;
+  bool cached_column_meshing;
+  bool cached_exposed_spans;
+  uint32_t meshesPerSlot;
+  uint64_t* occupancy;
+  sbgl_VoxelNeighbors* meshedNeighbors;
+  uint8_t* dirtyMeshes;
 
   /** @brief Chunk positions staged for the current frame. */
   sbgl_ivec3* stagedPos;
@@ -191,9 +185,12 @@ static sbgl_VoxelProfileSample profile_collect(sbgl_VoxelSystem* sys, uint32_t f
   if (commands) {
     sample.counts_valid = true;
     for (uint32_t i = 0; i < sys->pool->capacity; i++) {
-      if (commands[i].instanceCount) {
+      uint32_t first = i * sys->meshesPerSlot;
+      uint32_t count = commands[first].instanceCount;
+      if (sys->meshesPerSlot == 2) count += commands[first + 1].instanceCount;
+      if (count) {
         sample.visible_chunks++;
-        sample.instances += commands[i].instanceCount;
+        sample.instances += count;
       }
     }
     sbgl_UnmapBuffer(sys->ctx, sys->indirectCmdBuf[frame]);
@@ -295,6 +292,9 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   sys->chunk_radius = config->chunk_radius;
   sys->enable_telemetry = config->enable_telemetry;
   sys->batched_staging = config->batched_staging;
+  sys->cached_column_meshing = config->cached_column_meshing;
+  sys->cached_exposed_spans = config->cached_exposed_spans;
+  sys->meshesPerSlot = sys->cached_column_meshing ? 2 : 1;
   sys->last_update_time = sbgl_GetTime(ctx);
 
   /* 
@@ -332,6 +332,15 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
     return NULL;
   }
   memset(sys->stagedIndex, 0xff, config->max_slots * sizeof(int32_t));
+  if (sys->cached_column_meshing) {
+    sys->occupancy = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, uint64_t, config->max_slots);
+    sys->meshedNeighbors = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, sbgl_VoxelNeighbors, config->max_slots);
+    sys->dirtyMeshes = SBL_ARENA_PUSH_ARRAY_ZERO(&sys->poolArena, uint8_t, config->max_slots);
+    if (!sys->occupancy || !sys->meshedNeighbors || !sys->dirtyMeshes) {
+      sbl_arena_free(&sys->poolArena);
+      return NULL;
+    }
+  }
 
   /*
    * Initialize the camera tracking state to force an initial update.
@@ -343,7 +352,9 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
    * These shaders handle generation, shell extraction, and frustum culling.
    */
   sbgl_Shader genShader = sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_COMPUTE, (const uint32_t*)voxel_gen_comp_spv, voxel_gen_comp_spv_len);
-  sbgl_Shader shellShader = sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_COMPUTE, (const uint32_t*)voxel_mesh_comp_spv, voxel_mesh_comp_spv_len);
+  sbgl_Shader shellShader = sys->cached_column_meshing
+    ? sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_COMPUTE, (const uint32_t*)voxel_cached_mesh_comp_spv, voxel_cached_mesh_comp_spv_len)
+    : sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_COMPUTE, (const uint32_t*)voxel_mesh_comp_spv, voxel_mesh_comp_spv_len);
   sbgl_Shader cullShader = sbgl_LoadShader(ctx, SBGL_SHADER_STAGE_COMPUTE, (const uint32_t*)voxel_cull_comp_spv, voxel_cull_comp_spv_len);
 
   if (genShader == SBGL_INVALID_HANDLE || shellShader == SBGL_INVALID_HANDLE || cullShader == SBGL_INVALID_HANDLE) {
@@ -364,16 +375,25 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   sbgl_DestroyShader(ctx, genShader);
   sbgl_DestroyShader(ctx, shellShader);
   sbgl_DestroyShader(ctx, cullShader);
+  if (!sys->genPipe || !sys->shellPipe || !sys->cullPipe) {
+    sbgl_Voxel_Destroy(sys);
+    return NULL;
+  }
 
   /* 
    * Allocate the GPU-side buffers. The mask and instance buffers store the voxel
    * data, while the AABB buffer is used for GPU-driven culling.
    */
   sys->maskBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_TRANSFER_DST, config->max_slots * 65536, NULL);
-  sys->instBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE, config->max_slots * 65536 * sizeof(uint32_t) * 2, NULL);
+  sys->instBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE,
+                                   (size_t)config->max_slots * sbgl_Voxel_GetInstanceStride(sys) * 8, NULL);
   sys->columnBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE,
                                     config->max_slots * SBGL_VOXEL_COLUMN_BYTES, NULL);
-  if (!sys->columnBuf) {
+  if (sys->cached_column_meshing)
+    sys->occupancyBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE,
+                                         config->max_slots * SBGL_VOXEL_OCCUPANCY_BYTES, NULL);
+  if (!sys->maskBuf || !sys->instBuf || !sys->columnBuf ||
+      (sys->cached_column_meshing && !sys->occupancyBuf)) {
     sbgl_Voxel_Destroy(sys);
     return NULL;
   }
@@ -421,19 +441,30 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   /*
    * Initialize control buffers.
    */
-  sys->shellCountsBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_TRANSFER_DST, config->max_slots * sizeof(uint32_t), NULL);
+  size_t commandCount = (size_t)config->max_slots * sys->meshesPerSlot;
+  sys->shellCountsBuf = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_TRANSFER_DST,
+                                          commandCount * sizeof(uint32_t), NULL);
+  if (!sys->shellCountsBuf) {
+    sbgl_Voxel_Destroy(sys);
+    return NULL;
+  }
   void* mappedShell = sbgl_MapBuffer(ctx, sys->shellCountsBuf);
   if (mappedShell) {
-    memset(mappedShell, 0, config->max_slots * sizeof(uint32_t));
+    memset(mappedShell, 0, commandCount * sizeof(uint32_t));
     sbgl_UnmapBuffer(ctx, sys->shellCountsBuf);
   }
 
   for (int i = 0; i < 2; ++i) {
-    sys->indirectCmdBuf[i] = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_INDIRECT, config->max_slots * sizeof(sbgl_IndirectCommand), NULL);
+    sys->indirectCmdBuf[i] = sbgl_CreateBuffer(ctx, SBGL_BUFFER_USAGE_STORAGE | SBGL_BUFFER_USAGE_INDIRECT,
+                                              commandCount * sizeof(sbgl_IndirectCommand), NULL);
+    if (!sys->indirectCmdBuf[i]) {
+      sbgl_Voxel_Destroy(sys);
+      return NULL;
+    }
 
     void* mappedCmd = sbgl_MapBuffer(ctx, sys->indirectCmdBuf[i]);
     if (mappedCmd) {
-      memset(mappedCmd, 0, config->max_slots * sizeof(sbgl_IndirectCommand));
+      memset(mappedCmd, 0, commandCount * sizeof(sbgl_IndirectCommand));
       sbgl_UnmapBuffer(ctx, sys->indirectCmdBuf[i]);
     }
   }
@@ -480,9 +511,9 @@ static float voxel_band_smoothstep(float edge0, float edge1, float x) {
   return t * t * (3.0f - 2.0f * t);
 }
 
-static bool chunk_can_have_solid(sbgl_ivec3 pos) {
+bool sbgl_voxel_chunk_can_have_solid(sbgl_ivec3 pos) {
   float minY = (float)pos.y * SBGL_VOXEL_CHUNK_SIZE;
-  float maxY = (float)(pos.y + 1) * SBGL_VOXEL_CHUNK_SIZE;
+  float maxY = minY + SBGL_VOXEL_CHUNK_SIZE;
   float peak;
   if (maxY < 64.0f)
     peak = voxel_band_smoothstep(-64.0f, 64.0f, maxY);
@@ -516,7 +547,7 @@ static void voxel_stage_interleaved(sbgl_VoxelSystem* sys, int32_t slot, sbgl_iv
   /* Skip the generation and meshing dispatches for chunks that the terrain
      band proves empty. The clears above still run, so a recycled slot keeps
      a zero instance count and the culler can never draw stale geometry. */
-  if (!chunk_can_have_solid(pos)) return;
+  if (!sbgl_voxel_chunk_can_have_solid(pos)) return;
 
   sbgl_BindComputePipeline(sys->ctx, sys->genPipe);
   sbgl_GenPushConstants gpc = {
@@ -565,20 +596,104 @@ static void voxel_stage_record(sbgl_VoxelSystem* sys, int32_t slot, sbgl_ivec3 p
   sys->stagedIndex[slot] = (int32_t)index;
 }
 
+typedef struct {
+  uint64_t mask, instances, count, offsets, occupancy;
+  sbgl_VoxelNeighbors neighbors;
+  float worldY;
+  uint32_t phase, border, exposedSpans;
+} sbgl_CachedMeshConstants;
+
+typedef char sbgl_CachedMeshLayoutCheck[sizeof(sbgl_CachedMeshConstants) == 104 ? 1 : -1];
+
+void sbgl_voxel_mesh_cached(sbgl_Context* ctx, sbgl_ComputePipeline pipeline,
+                            const VoxelPool* pool, const int32_t* stagedIndex,
+                            const uint64_t* occupancy, sbgl_VoxelNeighbors* previous,
+                            uint8_t* dirty, sbgl_VoxelMeshAddresses addresses, bool exposedSpans) {
+  static const sbgl_ivec3 steps[6] = {
+    {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {1, 0, 0}
+  };
+  enum { INTERIOR = 1, BORDER = 2, CACHE_COLUMNS = 3 };
+  bool buildCache = false;
+  uint8_t changedParts = 0;
+  sbgl_BindComputePipeline(ctx, pipeline);
+  for (uint32_t slot = 0; slot < pool->capacity; ++slot) {
+    dirty[slot] = 0;
+    if (!pool->active[slot] || !occupancy[slot]) continue;
+    if (stagedIndex[slot] >= 0) {
+      sbgl_CachedMeshConstants constants = {
+        .mask = addresses.mask + (size_t)slot * SBGL_VOXEL_MASK_STRIDE,
+        .occupancy = occupancy[slot],
+        .phase = CACHE_COLUMNS,
+      };
+      sbgl_PushConstants(ctx, sizeof(constants), &constants);
+      sbgl_DispatchCompute(ctx, 1, 64, 1);
+      buildCache = true;
+      dirty[slot] = INTERIOR | BORDER;
+    }
+
+    sbgl_ivec3 pos = pool->positions[slot];
+    for (unsigned face = 0; face < 6; ++face) {
+      sbgl_ivec3 adjacent = {pos.x + steps[face].x, pos.y + steps[face].y, pos.z + steps[face].z};
+      int32_t neighbor = VoxelPool_FindSlot(pool, adjacent);
+      uint64_t address = neighbor >= 0 ? occupancy[neighbor] : 0;
+      /* A freshly assigned slot can hold new occupancy at an unchanged address. */
+      if (previous[slot].addresses[face] != address ||
+          (address && stagedIndex[neighbor] >= 0))
+        dirty[slot] |= face == 2 || face == 3 ? INTERIOR : BORDER;
+      previous[slot].addresses[face] = address;
+    }
+    changedParts |= dirty[slot];
+  }
+  if (buildCache) sbgl_MemoryBarrier(ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  for (uint32_t part = 0; part < 2; ++part) {
+    if (!(changedParts & (1u << part))) continue;
+    for (uint32_t phase = VOXEL_MESH_COUNT; phase <= VOXEL_MESH_EMIT; ++phase) {
+      for (uint32_t slot = 0; slot < pool->capacity; ++slot) {
+        if (!(dirty[slot] & (1u << part))) continue;
+        sbgl_CachedMeshConstants constants = {
+          .mask = addresses.mask + (size_t)slot * SBGL_VOXEL_MASK_STRIDE,
+          .instances = addresses.instances + ((size_t)slot * SBGL_VOXEL_CACHED_STRIDE +
+                       part * SBGL_VOXEL_MESH_CAPACITY) * 8,
+          .count = addresses.counts + ((size_t)slot * 2 + part) * sizeof(uint32_t),
+          .offsets = addresses.offsets + (size_t)slot * SBGL_VOXEL_COLUMN_BYTES,
+          .occupancy = occupancy[slot],
+          .neighbors = previous[slot],
+          .worldY = (float)pool->positions[slot].y * SBGL_VOXEL_CHUNK_SIZE,
+          .phase = phase,
+          .border = part,
+          .exposedSpans = exposedSpans,
+        };
+        sbgl_PushConstants(ctx, sizeof(constants), &constants);
+        sbgl_DispatchCompute(ctx, 1, phase == VOXEL_MESH_PREFIX ? 1 : part ? 4 : 64, 1);
+      }
+      if (phase != VOXEL_MESH_EMIT || (part == 0 && (changedParts & BORDER)))
+        sbgl_MemoryBarrier(ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+    }
+  }
+}
+
 /**
  * @brief Records the staged chunks as three per-frame phases.
  * Phase one clears every new chunk, phase two generates every new chunk, and
- * phase three meshes every new chunk. Chunks only depend on their own slot, so
- * a single barrier between the phases is sufficient.
+ * phase three meshes new chunks and refreshes any affected resident meshes.
  */
 static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, uint64_t instBaseAddr,
                                 uint64_t shellCountsBaseAddr, uint64_t columnBaseAddr,
                                 sbgl_AABB* aabbPtr) {
   /* Phase one: clear the presence mask and instance counts of every new chunk. */
+  size_t countBytes = sys->meshesPerSlot * sizeof(uint32_t);
+  uint64_t occupancyBase = sys->cached_column_meshing
+    ? sbgl_GetBufferDeviceAddress(sys->ctx, sys->occupancyBuf) : 0;
   for (uint32_t i = 0; i < sys->stagedCount; i++) {
     int32_t slot = sys->stagedSlot[i];
+    if (!sys->pool->active[slot]) continue;
     sbgl_FillBuffer(sys->ctx, sys->maskBuf, (size_t)slot * 65536, 65536, 0);
-    sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, (size_t)slot * 4, 4, 0);
+    sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, (size_t)slot * countBytes, countBytes, 0);
+    if (sys->cached_column_meshing) {
+      sys->occupancy[slot] = 0;
+      voxel_write_aabb(sys, slot, sys->stagedPos[i], aabbPtr);
+    }
   }
 
   /* Make the clears visible to the generation kernel. */
@@ -589,7 +704,7 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
   for (uint32_t i = 0; i < sys->stagedCount; i++) {
     int32_t slot = sys->stagedSlot[i];
     sbgl_ivec3 pos = sys->stagedPos[i];
-    if (!chunk_can_have_solid(pos)) continue;
+    if (!sys->pool->active[slot] || !sbgl_voxel_chunk_can_have_solid(pos)) continue;
     sbgl_GenPushConstants gpc = {
       .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
       .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
@@ -598,10 +713,19 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
     };
     sbgl_PushConstants(sys->ctx, sizeof(gpc), &gpc);
     sbgl_DispatchCompute(sys->ctx, 4096, 1, 1);
+    if (sys->cached_column_meshing)
+      sys->occupancy[slot] = occupancyBase + (size_t)slot * SBGL_VOXEL_OCCUPANCY_BYTES;
   }
 
   /* Make the generated masks visible to the meshing kernel. */
   sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+  if (sys->cached_column_meshing) {
+    sbgl_VoxelMeshAddresses addresses = {maskBaseAddr, instBaseAddr, shellCountsBaseAddr, columnBaseAddr};
+    sbgl_voxel_mesh_cached(sys->ctx, sys->shellPipe, sys->pool, sys->stagedIndex,
+                           sys->occupancy, sys->meshedNeighbors, sys->dirtyMeshes, addresses,
+                           sys->cached_exposed_spans);
+    return;
+  }
 
   /* Phase three: mesh every new chunk with a single pipeline bind. */
   sbgl_BindComputePipeline(sys->ctx, sys->shellPipe);
@@ -609,7 +733,7 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
     for (uint32_t i = 0; i < sys->stagedCount; i++) {
       int32_t slot = sys->stagedSlot[i];
       sbgl_ivec3 pos = sys->stagedPos[i];
-      if (!chunk_can_have_solid(pos)) continue;
+      if (!sbgl_voxel_chunk_can_have_solid(pos)) continue;
       sbgl_ShellPushConstants spc = {
         .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
         .instanceAddress = instBaseAddr + ((uint64_t)slot * 65536 * 8),
@@ -695,7 +819,8 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
     /* On the experimental path, spend the budget on frustum candidates first. */
     unsigned passes = sys->prioritize_view && sys->total_frames != 0 ? 2 : 1;
 
-    if (sys->batched_staging) {
+    bool batch = sys->batched_staging || sys->cached_column_meshing;
+    if (batch) {
       sys->stagedCount = 0;
       memset(sys->stagedIndex, 0xff, sys->pool->capacity * sizeof(int32_t));
     }
@@ -714,7 +839,7 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
           if (is_new) {
             budget--;
             if (profileGfx) sys->profile[sys->frame_idx].sample.generated_chunks++;
-            if (sys->batched_staging) {
+            if (batch) {
               /* Defer the GPU work so every chunk can share the frame's barriers. */
               voxel_stage_record(sys, slot, pos);
             } else {
@@ -728,8 +853,8 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
     }
     }
 
-    /* Record the staged chunks as three per-frame phases. */
-    if (sys->batched_staging && sys->stagedCount) {
+    /* Legacy batched meshing does not depend on neighboring masks. */
+    if (!sys->cached_column_meshing && sys->batched_staging && sys->stagedCount) {
       voxel_stage_batched(sys, maskBaseAddr, instBaseAddr, shellCountsBaseAddr,
                           columnBaseAddr, aabbPtr);
     }
@@ -744,10 +869,16 @@ void sbgl_Voxel_Update(sbgl_VoxelSystem* sys, sbgl_Vec3 camera_pos) {
             if (abs(p.x - camCX) > radius || abs(p.z - camCZ) > radius || p.y < (camCY - 1) || p.y > (camCY + 2)) {
                 sys->pool->active[i] = 0;
                 /* Reset the instance count on the GPU to immediately silence the chunk. */
-                sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, i * 4, 4, 0);
+                size_t countBytes = sys->meshesPerSlot * sizeof(uint32_t);
+                sbgl_FillBuffer(sys->ctx, sys->shellCountsBuf, i * countBytes, countBytes, 0);
             }
         }
     }
+
+    /* Cached meshes resolve neighbors only after the resident set is final. */
+    if (sys->cached_column_meshing)
+      voxel_stage_batched(sys, maskBaseAddr, instBaseAddr, shellCountsBaseAddr,
+                          columnBaseAddr, aabbPtr);
 
     if (aabbPtr) sbgl_UnmapBuffer(sys->ctx, sys->aabbBuf[sys->frame_idx]);
 
@@ -812,13 +943,16 @@ void sbgl_Voxel_Cull(sbgl_VoxelSystem* sys, sbgl_Mat4 view_proj) {
    */
   sbgl_BindComputePipeline(sys->ctx, sys->cullPipe);
 
-  sbgl_CullPushConstants cpc;
+  sbgl_VoxelCullConstants cpc = {0};
   cpc.viewProj = view_proj;
   cpc.aabbAddress = sbgl_GetBufferDeviceAddress(sys->ctx, sys->aabbBuf[sys->frame_idx]);
   cpc.commandAddress = sbgl_GetBufferDeviceAddress(sys->ctx, currCmds);
   cpc.countsAddress = sbgl_GetBufferDeviceAddress(sys->ctx, currCounts);
   cpc.cameraPos = sbgl_Vec4Set(sys->camera_pos.x, sys->camera_pos.y, sys->camera_pos.z, 1.0f);
   cpc.maxDistance = (float)(sys->chunk_radius + 1) * SBGL_VOXEL_CHUNK_SIZE * 1.5f;
+  cpc.meshesPerSlot = sys->meshesPerSlot;
+  cpc.slotCount = sys->pool->capacity;
+  cpc.instanceStride = sbgl_Voxel_GetInstanceStride(sys);
 
   sbgl_PushConstants(sys->ctx, sizeof(cpc), &cpc);
 
@@ -851,7 +985,7 @@ void sbgl_Voxel_Render(sbgl_VoxelSystem* sys) {
    * This must be called inside the dynamic rendering pass.
    */
   sbgl_Buffer currCmds = sys->indirectCmdBuf[sys->frame_idx];
-  sbgl_DrawIndirect(sys->ctx, currCmds, 0, sys->pool->capacity);
+  sbgl_DrawIndirect(sys->ctx, currCmds, 0, sys->pool->capacity * sys->meshesPerSlot);
 
   /*
    * Handle telemetry reporting if enabled.
@@ -862,9 +996,12 @@ void sbgl_Voxel_Render(sbgl_VoxelSystem* sys) {
     sbgl_IndirectCommand* cmds = (sbgl_IndirectCommand*)sbgl_MapBuffer(sys->ctx, currCmds);
     if (cmds) {
       for (uint32_t i = 0; i < sys->pool->capacity; i++) {
-        if (cmds[i].instanceCount > 0) {
+        uint32_t first = i * sys->meshesPerSlot;
+        uint32_t count = cmds[first].instanceCount;
+        if (sys->meshesPerSlot == 2) count += cmds[first + 1].instanceCount;
+        if (count) {
           visibleCount++;
-          totalInstances += cmds[i].instanceCount;
+          totalInstances += count;
         }
       }
       sbgl_UnmapBuffer(sys->ctx, currCmds);
@@ -901,6 +1038,7 @@ void sbgl_Voxel_Destroy(sbgl_VoxelSystem* sys) {
   if (sys->maskBuf) sbgl_DestroyBuffer(sys->ctx, sys->maskBuf);
   if (sys->instBuf) sbgl_DestroyBuffer(sys->ctx, sys->instBuf);
   if (sys->columnBuf) sbgl_DestroyBuffer(sys->ctx, sys->columnBuf);
+  if (sys->occupancyBuf) sbgl_DestroyBuffer(sys->ctx, sys->occupancyBuf);
   if (sys->materialPaletteBuf) sbgl_DestroyBuffer(sys->ctx, sys->materialPaletteBuf);
   for (int i = 0; i < 2; ++i) {
     if (sys->aabbBuf[i]) sbgl_DestroyBuffer(sys->ctx, sys->aabbBuf[i]);
@@ -919,6 +1057,10 @@ void sbgl_Voxel_Destroy(sbgl_VoxelSystem* sys) {
 uint64_t sbgl_Voxel_GetAABBAddress(sbgl_VoxelSystem* sys) {
   if (!sys) return 0;
   return sbgl_GetBufferDeviceAddress(sys->ctx, sys->aabbBuf[sys->frame_idx]);
+}
+
+uint32_t sbgl_Voxel_GetInstanceStride(const sbgl_VoxelSystem* sys) {
+  return sys->cached_column_meshing ? SBGL_VOXEL_CACHED_STRIDE : SBGL_VOXEL_MESH_CAPACITY;
 }
 
 uint64_t sbgl_Voxel_GetInstanceAddress(sbgl_VoxelSystem* sys) {

@@ -1,7 +1,7 @@
 var searchData=
 [
   ['m_0',['m',['../structsbgl__Mat4.html#a1433bd237b3f75adc2a17d60de61895f',1,'sbgl_Mat4']]],
-  ['m1_20pro_1',['Initial 3D Voxel Baseline: M1 Pro',['../md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html',1,'']]],
+  ['m1_20pro_1',['M1 Pro',['../md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html',1,'Initial 3D Voxel Baseline: M1 Pro'],['../md_docs_2benchmarks_2voxel-f1-generation-band-2026-12-20.html',1,'Voxel terrain-band early-out: M1 Pro']]],
   ['macos_2',['macOS',['../md_docs_2getting__started_2installation.html#installing-on-macos',1,'Installing on macOS'],['../md_docs_2getting__started_2installation.html#macos',1,'macOS']]],
   ['macos_5finternal_2eh_3',['macos_internal.h',['../macos__internal_8h.html',1,'']]],
   ['main_4',['main',['../batch__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;batch_main.c'],['../camera__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;camera_main.c'],['../input__keyboard_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;input_keyboard.c'],['../input__mouse_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;input_mouse.c'],['../mouse__mode_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;mouse_mode.c'],['../triangle__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;triangle_main.c'],['../voxel3D__main_8c.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;voxel3D_main.c'],['../voxel__main_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;voxel_main.c'],['../hello__window_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'main(void):&#160;hello_window.c']]],

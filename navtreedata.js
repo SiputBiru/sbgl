@@ -44,31 +44,34 @@ var NAVTREE =
       [ "License", "md_README.html#license", null ]
     ] ],
     [ "Changelog", "md_CHANGELOG.html", [
+      [ "[Unreleased] - 2026-12-21", "md_CHANGELOG.html#unreleased---2026-12-21", [
+        [ "Changed", "md_CHANGELOG.html#changed", null ]
+      ] ],
       [ "[Unreleased] - 2026-12-20", "md_CHANGELOG.html#unreleased---2026-12-20", [
-        [ "Changed", "md_CHANGELOG.html#changed", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-1", null ],
         [ "Added", "md_CHANGELOG.html#added", null ]
       ] ],
       [ "[Unreleased] - 2026-05-14", "md_CHANGELOG.html#unreleased---2026-05-14", [
         [ "Added", "md_CHANGELOG.html#added-1", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-1", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-2", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed", null ]
       ] ],
       [ "[Unreleased] - 2026-05-12", "md_CHANGELOG.html#unreleased---2026-05-12", [
-        [ "Changed", "md_CHANGELOG.html#changed-2", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-3", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-1", null ]
       ] ],
       [ "[Unreleased] - 2026-05-11", "md_CHANGELOG.html#unreleased---2026-05-11", [
         [ "Added", "md_CHANGELOG.html#added-2", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-3", null ]
+        [ "Changed", "md_CHANGELOG.html#changed-4", null ]
       ] ],
       [ "[Unreleased] - 2026-05-10", "md_CHANGELOG.html#unreleased---2026-05-10", [
         [ "Added", "md_CHANGELOG.html#added-3", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-4", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-5", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-2", null ]
       ] ],
       [ "[Unreleased] - 2026-05-09", "md_CHANGELOG.html#unreleased---2026-05-09", [
         [ "Added", "md_CHANGELOG.html#added-4", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-5", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-6", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-3", null ]
       ] ],
       [ "[Unreleased] - 2026-05-08", "md_CHANGELOG.html#unreleased---2026-05-08", [
@@ -78,15 +81,20 @@ var NAVTREE =
       [ "[Unreleased] - 2026-05-04", "md_CHANGELOG.html#unreleased---2026-05-04", [
         [ "Added", "md_CHANGELOG.html#added-6", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-5", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-6", null ]
+        [ "Changed", "md_CHANGELOG.html#changed-7", null ]
       ] ],
       [ "[Unreleased] - 2026-05-02", "md_CHANGELOG.html#unreleased---2026-05-02", [
         [ "Added", "md_CHANGELOG.html#added-7", null ],
-        [ "Changed", "md_CHANGELOG.html#changed-7", null ],
+        [ "Changed", "md_CHANGELOG.html#changed-8", null ],
         [ "Added", "md_CHANGELOG.html#added-8", null ],
         [ "Fixed", "md_CHANGELOG.html#fixed-6", null ]
       ] ]
     ] ],
+    [ "Deterministic voxel instance ordering", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html", [
+      [ "Why the rendered image changes", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#why-the-rendered-image-changes", null ],
+      [ "Paired performance", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#paired-performance", null ]
+    ] ],
+    [ "Voxel terrain-band early-out: M1 Pro", "md_docs_2benchmarks_2voxel-f1-generation-band-2026-12-20.html", null ],
     [ "Initial 3D Voxel Baseline: M1 Pro", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html", [
       [ "Configuration", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html#configuration", null ],
       [ "Results", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html#results", null ]
@@ -442,11 +450,12 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "index.html#chapter-1-foundations",
-"md_docs_2manual_2platform__abstraction.html#native-surface-integration",
-"sbgl__backend__vulkan_8c.html#a612d0a22cfd6df1c75a712b41e0b8447",
-"sbgl__platform_8h.html#a60836aa52f476fb119210bfa945ffb98",
-"structVoxelPool.html#a4efc2c0345f5668d187a9cd85c5c7cdc",
-"structsbgl__VertexAttribute.html#a9a703c6b110176968fd72523b8bc7fae"
+"md_docs_2manual_2memory__management.html#the-arena-allocator-sblarena",
+"sbgl__backend__vulkan_8c.html#a492f1ec2cecb61ac8438b16470231012",
+"sbgl__platform_8h.html",
+"structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296",
+"structsbgl__Telemetry.html#a5ae42b7ae0508f4a3ff8576518e82947",
+"window__x11_8c.html#ada47263d5dbeeccecb9f8291a7fd8853"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

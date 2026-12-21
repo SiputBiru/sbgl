@@ -9,7 +9,7 @@ var indexSectionsWithContent =
   6: "msv",
   7: "cgsv",
   8: "_mpsuvw",
-  9: "3abcdefgilmprstvw"
+  9: "3abcdefgilmoprstvw"
 };
 
 var indexSectionNames =

@@ -109,9 +109,16 @@ $(function(){initNavTree('md_CHANGELOG.html',''); initResizable(true); });
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="changelog"></a></p>
 <p>All notable changes to this project will be documented in this file.</p>
+<h1><a class="anchor" id="unreleased---2026-12-21"></a>
+[Unreleased] - 2026-12-21</h1>
+<h2><a class="anchor" id="changed"></a>
+Changed</h2>
+<ul>
+<li><b>Deterministic Voxel Meshing</b>: Chunk instances are emitted in column and run order so repeated renders can be compared pixel for pixel.</li>
+</ul>
 <h1><a class="anchor" id="unreleased---2026-12-20"></a>
 [Unreleased] - 2026-12-20</h1>
-<h2><a class="anchor" id="changed"></a>
+<h2><a class="anchor" id="changed-1"></a>
 Changed</h2>
 <ul>
 <li><b>Generation Band Early-Out</b>: The voxel generation shader now evaluates the height taper before the fractal noise and returns early when <code>taper * 0.875 &lt;= 0.45</code>. The fractal noise is bounded by the sum of its octave weights, so a voxel in that range could never have passed the density test. The occupancy mask stays bit-identical; the generated chunk, visible chunk, and instance counts are unchanged. Chunks that lie mostly outside the terrain band, which is the common case for the initial chunk population, are generated noticeably faster: the GPU completion interval of the startup frame drops by roughly a third and the generation phase of a chunk-boundary frame by roughly half.</li>
@@ -133,7 +140,7 @@ Added</h2>
 <li><b>Instance Count Parameter</b>: Extended <code>sbgl_Draw</code> and <code>sbgl_DrawIndexed</code> to accept an explicit <code>instanceCount</code> parameter, enabling direct instancing without requiring Multi-Draw Indirect.</li>
 <li><b><code>SBGL_VOXEL_CHUNK_SIZE</code> Constant</b>: Replaced the magic number <code>256.0f</code> and the local <code>CHUNK_SIZE_F</code> variable with a module-level <code>#define</code> in <code><a class="el" href="sbgl__voxel_8c.html" title="Internal implementation of the voxel rendering system.">sbgl_voxel.c</a></code> for maintainability.</li>
 </ul>
-<h2><a class="anchor" id="changed-1"></a>
+<h2><a class="anchor" id="changed-2"></a>
 Changed</h2>
 <ul>
 <li><b>Renamed <code>sbgl_Clear</code> to <code>sbgl_SetClearColor</code></b>: The function name now accurately reflects its behavior (it stores the clear color for the <em>next</em> frame, not the current one). A backward-compatible <code>#define sbgl_Clear sbgl_SetClearColor</code> alias is provided, so existing code compiles without modification.</li>
@@ -151,7 +158,7 @@ Fixed</h2>
 </ul>
 <h1><a class="anchor" id="unreleased---2026-05-12"></a>
 [Unreleased] - 2026-05-12</h1>
-<h2><a class="anchor" id="changed-2"></a>
+<h2><a class="anchor" id="changed-3"></a>
 Changed</h2>
 <ul>
 <li><b>Memory Expansion</b>: Increased <code>SBGL_MANAGED_HEAP_SIZE</code> from 256MB to <b>512MB</b> to support high-density 3D voxel environments without buffer overflow.</li>
@@ -182,7 +189,7 @@ Added</h2>
 </li>
 <li><b>GPU Memory Unit Tests</b>: Added <code>tests/gpu_memory_test.c</code> to verify the robustness of the managed heap's splitting and coalescing logic.</li>
 </ul>
-<h2><a class="anchor" id="changed-3"></a>
+<h2><a class="anchor" id="changed-4"></a>
 Changed</h2>
 <ul>
 <li><b>DOD Resource Tracking (SoA)</b>: Transitioned internal resource management from an Array of Structs (AoS) to a Structure of Arrays (SoA).<ul>
@@ -213,7 +220,7 @@ Added</h2>
 </li>
 <li><b>Compute Documentation</b>: Created <code><a class="el" href="COMPUTE_8md.html">docs/COMPUTE.md</a></code> with technical deep-dives into GPU culling and pipeline synchronization.</li>
 </ul>
-<h2><a class="anchor" id="changed-4"></a>
+<h2><a class="anchor" id="changed-5"></a>
 Changed</h2>
 <ul>
 <li><b>Vulkan Meta-loader Integration</b>: Replaced manual Vulkan loading logic with <code>volk</code> (v1.4.350) using CMake <code>FetchContent</code>. This enables device-level function dispatching via <code>VolkDeviceTable</code>, reducing driver overhead for draw calls.</li>
@@ -233,7 +240,7 @@ Added</h2>
 <li><b>Transient GPU Buffer System</b>: Implemented a persistent, per-frame transient buffer pool in the Vulkan backend (16MB per frame in flight). This eliminates per-frame Vulkan buffer allocations, memory mappings, and deallocations for dynamic data like instances and indirect commands.</li>
 <li><b>GPU Transient Allocator</b>: Added <code>sbgl_gfx_AllocateTransient</code> to the internal HAL to enable low-overhead, linear sub-allocation from the persistent transient buffers.</li>
 </ul>
-<h2><a class="anchor" id="changed-5"></a>
+<h2><a class="anchor" id="changed-6"></a>
 Changed</h2>
 <ul>
 <li><b>Default Build Type</b>: Changed the default CMake build configuration from <code>Debug</code> to <code>Release</code> to prioritize performance.</li>
@@ -343,7 +350,7 @@ Fixed</h2>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="changed-6"></a>
+<h2><a class="anchor" id="changed-7"></a>
 Changed</h2>
 <ul>
 <li><b>Data-Oriented Input API</b>:<ul>
@@ -377,7 +384,7 @@ Added</h2>
 </ul>
 </li>
 </ul>
-<h2><a class="anchor" id="changed-7"></a>
+<h2><a class="anchor" id="changed-8"></a>
 Changed</h2>
 <ul>
 <li><b>Core Architecture</b>:<ul>

@@ -33,4 +33,6 @@ Welcome to the SBgl Documentation.
 * [Manual: GPU-Driven Voxel Rendering](manual/voxel_rendering.md)
 * [Manual: 3D Voxel Benchmark](manual/voxel_benchmark.md)
 * [Benchmark: Initial M1 Pro Voxel Baseline](benchmarks/voxel-m1-pro-2026-12-19.md)
+* [Benchmark: Voxel Generation Band Early-Out](benchmarks/voxel-f1-generation-band-2026-12-20.md)
+* [Benchmark: Deterministic Voxel Instance Ordering](benchmarks/voxel-deterministic-instances-2026-12-21.md)
 * [Resources: Roadmap](../docs/ROADMAP.md)

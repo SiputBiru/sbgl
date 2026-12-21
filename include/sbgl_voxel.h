@@ -51,6 +51,9 @@ typedef struct {
    * sbgl_Voxel_GetInstanceStride for chunk indexing (see voxel3D.vert).
    */
   bool cached_column_meshing;
+
+  /** @brief Split partly covered sides into exposed spans in cached-column mode. */
+  bool cached_exposed_spans;
 } sbgl_VoxelConfig;
 
 typedef struct {

@@ -126,6 +126,7 @@ struct sbgl_VoxelSystem {
    */
   bool batched_staging;
   bool cached_column_meshing;
+  bool cached_exposed_spans;
   uint32_t meshesPerSlot;
   uint64_t* occupancy;
   sbgl_VoxelNeighbors* meshedNeighbors;
@@ -292,6 +293,7 @@ sbgl_VoxelSystem* sbgl_Voxel_Create(sbgl_Context* ctx, const sbgl_VoxelConfig* c
   sys->enable_telemetry = config->enable_telemetry;
   sys->batched_staging = config->batched_staging;
   sys->cached_column_meshing = config->cached_column_meshing;
+  sys->cached_exposed_spans = config->cached_exposed_spans;
   sys->meshesPerSlot = sys->cached_column_meshing ? 2 : 1;
   sys->last_update_time = sbgl_GetTime(ctx);
 
@@ -598,7 +600,7 @@ typedef struct {
   uint64_t mask, instances, count, offsets, occupancy;
   sbgl_VoxelNeighbors neighbors;
   float worldY;
-  uint32_t phase, border;
+  uint32_t phase, border, exposedSpans;
 } sbgl_CachedMeshConstants;
 
 typedef char sbgl_CachedMeshLayoutCheck[sizeof(sbgl_CachedMeshConstants) == 104 ? 1 : -1];
@@ -606,7 +608,7 @@ typedef char sbgl_CachedMeshLayoutCheck[sizeof(sbgl_CachedMeshConstants) == 104 
 void sbgl_voxel_mesh_cached(sbgl_Context* ctx, sbgl_ComputePipeline pipeline,
                             const VoxelPool* pool, const int32_t* stagedIndex,
                             const uint64_t* occupancy, sbgl_VoxelNeighbors* previous,
-                            uint8_t* dirty, sbgl_VoxelMeshAddresses addresses) {
+                            uint8_t* dirty, sbgl_VoxelMeshAddresses addresses, bool exposedSpans) {
   static const sbgl_ivec3 steps[6] = {
     {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {1, 0, 0}
   };
@@ -660,6 +662,7 @@ void sbgl_voxel_mesh_cached(sbgl_Context* ctx, sbgl_ComputePipeline pipeline,
           .worldY = (float)pool->positions[slot].y * SBGL_VOXEL_CHUNK_SIZE,
           .phase = phase,
           .border = part,
+          .exposedSpans = exposedSpans,
         };
         sbgl_PushConstants(ctx, sizeof(constants), &constants);
         sbgl_DispatchCompute(ctx, 1, phase == VOXEL_MESH_PREFIX ? 1 : part ? 4 : 64, 1);
@@ -719,7 +722,8 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
   if (sys->cached_column_meshing) {
     sbgl_VoxelMeshAddresses addresses = {maskBaseAddr, instBaseAddr, shellCountsBaseAddr, columnBaseAddr};
     sbgl_voxel_mesh_cached(sys->ctx, sys->shellPipe, sys->pool, sys->stagedIndex,
-                           sys->occupancy, sys->meshedNeighbors, sys->dirtyMeshes, addresses);
+                           sys->occupancy, sys->meshedNeighbors, sys->dirtyMeshes, addresses,
+                           sys->cached_exposed_spans);
     return;
   }
 

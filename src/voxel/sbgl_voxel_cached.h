@@ -40,6 +40,6 @@ bool sbgl_voxel_chunk_can_have_solid(sbgl_ivec3 pos);
 void sbgl_voxel_mesh_cached(sbgl_Context* ctx, sbgl_ComputePipeline pipeline,
                             const VoxelPool* pool, const int32_t* stagedIndex,
                             const uint64_t* occupancy, sbgl_VoxelNeighbors* previous,
-                            uint8_t* dirty, sbgl_VoxelMeshAddresses addresses);
+                            uint8_t* dirty, sbgl_VoxelMeshAddresses addresses, bool exposedSpans);
 
 #endif

@@ -16,6 +16,7 @@ typedef struct {
   sbgl_VoxelNeighbors previous[SLOTS];
   int32_t staged[SLOTS];
   uint8_t dirty[SLOTS];
+  bool exposedSpans;
 } Fixture;
 
 static sbgl_Buffer buffer(sbgl_Context* ctx, uint32_t usage, size_t size, const void* data) {
@@ -60,7 +61,7 @@ static void update(Fixture* f) {
   sbgl_BeginCompute(f->ctx);
   sbgl_MemoryBarrier(f->ctx, SBGL_BARRIER_HOST_TO_COMPUTE);
   sbgl_voxel_mesh_cached(f->ctx, f->mesh, f->pool, f->staged, f->occupancy,
-                         f->previous, f->dirty, f->addresses);
+                          f->previous, f->dirty, f->addresses, f->exposedSpans);
   sbgl_MemoryBarrier(f->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
   sbgl_VoxelCullConstants push = {
     .viewProj = sbgl_Mat4Identity(),
@@ -129,10 +130,17 @@ static void run_sequence(Fixture* f) {
   verify(f, 1, 10, 0);
   TEST_CHECK(f->dirty[0] == 2);
 
-  put_column(f, 1, 0, 15, bits & ~UINT64_C(4));
+  put_column(f, 1, 0, 15, UINT64_C(2) | (UINT64_C(1) << 63));
   update(f);
-  verify(f, 0, 10, 1);
-  TEST_CHECK(face_record(f, 0, 1, 1, 5, 0) == original);
+  if (f->exposedSpans) {
+    verify(f, 0, 10, 2);
+    TEST_CHECK(((face_record(f, 0, 1, 2, 5, 0) >> 21) & 127) == 1);
+    TEST_CHECK(!face_record(f, 0, 1, 2, 5, 1));
+    TEST_CHECK(((face_record(f, 0, 1, 2, 5, 2) >> 21) & 127) == 1);
+  } else {
+    verify(f, 0, 10, 1);
+    TEST_CHECK(face_record(f, 0, 1, 1, 5, 0) == original);
+  }
 
   unload(f, 1);
   update(f);
@@ -194,7 +202,8 @@ int main(void) {
     sbgl_GetBufferDeviceAddress(f.ctx, f.counts), sbgl_GetBufferDeviceAddress(f.ctx, f.offsets),
   };
   uint32_t reference[24];
-  for (int run = 0; run < 2; ++run) {
+  for (int run = 0; run < 4; ++run) {
+    f.exposedSpans = run >= 2;
     for (int slot = 0; slot < SLOTS; ++slot) {
       unload(&f, slot);
       f.staged[slot] = -1;

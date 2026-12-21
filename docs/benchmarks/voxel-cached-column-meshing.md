@@ -53,3 +53,32 @@ reductions of 22.8% and 28.9%). Steady GPU rendering improved in all five
 pairs under both presentation modes. Normal CPU frame tails were mixed;
 FIFO steady CPU p95 was essentially flat. These results support keeping
 the mode opt-in.
+
+## Exposed spans for terrain fly-throughs
+
+`./build/examples/voxel3D_main --voxel-meshing cached-spans` emits only the
+exposed vertical spans of partly covered sides. The existing `cached-columns`
+option retains whole sides; `cubes` remains the default.
+
+The span path matched the earlier scratch prototype at ten reverse-path
+poses, byte for byte in both color and depth. A separate fixed fly-through
+moved from X = −106 to 194 at Y = 146, Z = −998, crossing solid terrain
+between X = −88 and 176. At its midpoint, whole sides filled the view
+with terrain while spans exposed the hollow interior. The synthetic GPU test
+also checks that a covered section between two exposed spans emits no quad.
+
+Five alternating, capture-free runs per mode measured the same fly-through
+at 2560×1440 with IMMEDIATE presentation. The table excludes the one moving
+frame that generated chunks and shows medians of per-run measurements.
+
+| Phase | Measurement (ms) | Whole sides | Exposed spans |
+|---|---|---:|---:|
+| Inside | GPU render median | 1.611 | 1.308 |
+| Inside | CPU frame p95 | 11.476 | 10.075 |
+| Outside | GPU render median | 1.459 | 1.404 |
+| Outside | CPU frame p95 | 7.177 | 10.487 |
+
+Inside GPU render time improved in four of five pairs. Outside CPU p95
+got worse in four of five, based on just eight outside frames per run.
+The fly-through confirms the visual behavior and does not establish an
+overall FPS gain.

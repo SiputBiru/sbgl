@@ -19,6 +19,7 @@ layout(push_constant) uniform PushConstants {
   float worldY;
   uint phase;
   uint border;
+  uint exposedSpans;
 } pc;
 
 const ivec2 SIDE_STEPS[6] = ivec2[](
@@ -106,8 +107,18 @@ void mesh_column(inout uint next, ivec2 p, uint borderFace) {
     }
     for (uint face = firstFace; face < endFace; ++face) {
       if (face == 2 || face == 3) continue;
-      // Preserve the original diagonal and AO endpoints of partly covered sides.
-      if ((exposed[face] & run) != 0) record_face(next, p, start, end, face, start);
+      uint64_t spans = exposed[face] & run;
+      if (pc.exposedSpans == 0) {
+        // Preserve the original diagonal and AO endpoints of partly covered sides.
+        if (spans != 0) record_face(next, p, start, end, face, start);
+        continue;
+      }
+      while (spans != 0) {
+        int spanStart = first_bit(spans);
+        int spanEnd = first_bit(~spans & bits_from(spanStart));
+        record_face(next, p, spanStart, spanEnd, face, start);
+        spans &= bits_from(spanEnd);
+      }
     }
     runs &= bits_from(end);
   }

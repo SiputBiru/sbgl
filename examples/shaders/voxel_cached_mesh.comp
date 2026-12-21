@@ -1,0 +1,170 @@
+#version 450
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+
+layout(local_size_x = 64) in;
+layout(buffer_reference, std430) readonly buffer VoxelMask { uint words[]; };
+layout(buffer_reference, std430) buffer Occupancy { uint64_t bits[]; };
+layout(buffer_reference, std430) buffer Instances { uvec2 records[]; };
+layout(buffer_reference, std430) buffer Counter { uint count; };
+layout(buffer_reference, std430) buffer Offsets { uint values[]; };
+
+layout(push_constant) uniform PushConstants {
+  uint64_t mask;
+  uint64_t instances;
+  uint64_t count;
+  uint64_t offsets;
+  uint64_t occupancy;
+  uint64_t neighbors[6]; // -Z, +Z, -Y, +Y, -X, +X
+  float worldY;
+  uint phase;
+  uint border;
+} pc;
+
+const ivec2 SIDE_STEPS[6] = ivec2[](
+  ivec2(0,-1), ivec2(0,1), ivec2(0), ivec2(0), ivec2(-1,0), ivec2(1,0)
+);
+shared uint rowTotals[64];
+
+bool solid_at(ivec3 p) {
+  if (any(lessThan(p, ivec3(0))) || any(greaterThanEqual(p, ivec3(64)))) return false;
+  uint index = uint((p.z << 12) | (p.y << 6) | p.x);
+  return (VoxelMask(pc.mask).words[index >> 5] & (1u << (index & 31u))) != 0;
+}
+
+uint64_t column_at(uint64_t address, ivec2 p) {
+  if (address == 0) return uint64_t(0);
+  return Occupancy(address).bits[(p.y & 63) * 64 + (p.x & 63)];
+}
+
+uint64_t bits_from(int y) {
+  return y == 64 ? uint64_t(0) : (~uint64_t(0) << uint(y));
+}
+
+int first_bit(uint64_t bits) {
+  uint low = uint(bits), high = uint(bits >> 32);
+  if (low != 0) return findLSB(low);
+  return high != 0 ? 32 + findLSB(high) : 64;
+}
+
+void record_face(inout uint next, ivec2 p, int start, int end, uint face, int runStart) {
+  uint capacity = pc.border != 0 ? 8192 : 65536;
+  if (pc.phase == 2 && next < capacity) {
+    float worldY = pc.worldY + float(runStart) * 4.0;
+    uint material = worldY > 160.0 ? 2u : worldY > 64.0 ? 0u : worldY > 32.0 ? 1u : 3u;
+    uint ao = 0;
+    for (uint corner = 0; corner < 8; ++corner) {
+      int dx = int((corner ^ (corner >> 1)) & 1u);
+      int dy = int((corner >> 1) & 1u);
+      int dz = int(corner >> 2);
+      ivec3 v = ivec3(p.x, dy == 0 ? start : end - 1, p.y);
+      uint level = uint(solid_at(v + ivec3(2 * dx - 1, 0, 0))) +
+                   uint(solid_at(v + ivec3(0, 2 * dy - 1, 0))) +
+                   uint(solid_at(v + ivec3(0, 0, 2 * dz - 1)));
+      ao |= level << (2u * corner);
+    }
+    uint id = uint((p.y << 12) | (start << 6) | p.x);
+    Instances(pc.instances).records[next] =
+      uvec2(id | (face << 18) | (uint(end - start) << 21) | (material << 28), 0x80000000u | ao);
+  }
+  ++next;
+}
+
+void mesh_column(inout uint next, ivec2 p, uint borderFace) {
+  uint64_t solid = column_at(pc.occupancy, p);
+  if (solid == 0) return;
+
+  uint64_t exposed[6];
+  uint firstFace = pc.border != 0 ? borderFace : 0;
+  uint endFace = pc.border != 0 ? borderFace + 1 : 6;
+  for (uint face = firstFace; face < endFace; ++face) {
+    if (face == 2 || face == 3) continue;
+    ivec2 adjacent = p + SIDE_STEPS[face];
+    bool outside = any(lessThan(adjacent, ivec2(0))) || any(greaterThanEqual(adjacent, ivec2(64)));
+    if (pc.border == 0 && outside) {
+      exposed[face] = uint64_t(0);
+    } else {
+      exposed[face] = solid & ~column_at(outside ? pc.neighbors[face] : pc.occupancy, adjacent);
+    }
+  }
+  bool coveredBelow = false, coveredAbove = false;
+  if (pc.border == 0) {
+    if ((solid & uint64_t(1)) != 0)
+      coveredBelow = (column_at(pc.neighbors[2], p) >> 63) != 0;
+    if ((solid >> 63) != 0)
+      coveredAbove = (column_at(pc.neighbors[3], p) & uint64_t(1)) != 0;
+  }
+
+  uint64_t runs = solid;
+  while (runs != 0) {
+    int start = first_bit(runs);
+    int end = first_bit(~solid & bits_from(start));
+    uint64_t run = bits_from(start) & ~bits_from(end);
+    if (pc.border == 0) {
+      if (start != 0 || !coveredBelow) record_face(next, p, start, start + 1, 2, start);
+      if (end != 64 || !coveredAbove) record_face(next, p, end - 1, end, 3, start);
+    }
+    for (uint face = firstFace; face < endFace; ++face) {
+      if (face == 2 || face == 3) continue;
+      // Preserve the original diagonal and AO endpoints of partly covered sides.
+      if ((exposed[face] & run) != 0) record_face(next, p, start, end, face, start);
+    }
+    runs &= bits_from(end);
+  }
+}
+
+/* One lane scans each row, then the workgroup scans the row totals. */
+void prefix_columns(Offsets offsets, uint row) {
+  uint total = 0;
+  bool usedRow = pc.border == 0 || row < 4;
+  if (usedRow) {
+    for (uint x = 0; x < 64; ++x) {
+      uint index = row * 64 + x;
+      uint count = offsets.values[index];
+      offsets.values[index] = total;
+      total += count;
+    }
+  }
+  rowTotals[row] = total;
+  barrier();
+  for (uint step = 1; step < 64; step *= 2) {
+    uint prior = row >= step ? rowTotals[row - step] : 0;
+    barrier();
+    rowTotals[row] += prior;
+    barrier();
+  }
+  uint base = rowTotals[row] - total;
+  if (usedRow) {
+    for (uint x = 0; x < 64; ++x) offsets.values[row * 64 + x] += base;
+  }
+  if (row == 63) Counter(pc.count).count = rowTotals[row];
+}
+
+void main() {
+  uint x = gl_GlobalInvocationID.x, row = gl_GlobalInvocationID.y;
+  Offsets offsets = Offsets(pc.offsets);
+  if (pc.phase == 1) {
+    prefix_columns(offsets, x);
+    return;
+  }
+  uint column = row * 64 + x;
+  ivec2 p = ivec2(x, row);
+  if (pc.phase == 3) {
+    uint lo = 0, hi = 0;
+    for (int y = 0; y < 32; ++y) {
+      lo |= uint(solid_at(ivec3(p.x, y, p.y))) << y;
+      hi |= uint(solid_at(ivec3(p.x, y + 32, p.y))) << y;
+    }
+    Occupancy(pc.occupancy).bits[column] = (uint64_t(hi) << 32) | uint64_t(lo);
+    return;
+  }
+  uint face = 0;
+  if (pc.border != 0) {
+    // Four workgroups, one for each horizontal chunk side.
+    face = row < 2 ? row : row + 2;
+    p = row < 2 ? ivec2(x, row * 63) : ivec2((row - 2) * 63, x);
+  }
+  uint next = pc.phase == 2 ? offsets.values[column] : 0;
+  mesh_column(next, p, face);
+  if (pc.phase == 0) offsets.values[column] = next;
+}

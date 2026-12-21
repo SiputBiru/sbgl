@@ -24,6 +24,9 @@ layout(push_constant) uniform PushConstants {
   float _pad0[2];
   vec4 cameraPos;
   float maxDistance;
+  uint meshesPerSlot;
+  uint slotCount;
+  uint instanceStride;
 } pc;
 
 // Performs a sphere-plane intersection test to determine if an AABB is within the frustum.
@@ -47,7 +50,7 @@ bool is_visible(AABB aabb, vec4 planes[6]) {
 
 void main() {
   uint gID = gl_GlobalInvocationID.x;
-  if (gID >= 512) return;
+  if (gID >= pc.slotCount) return;
 
   // The frustum planes are extracted from the view-projection matrix rows.
   // Each plane is normalized to ensure accurate distance calculations during culling.
@@ -69,23 +72,14 @@ void main() {
   SlotAABBs aabbBuffer = SlotAABBs(pc.aabbAddress);
   AABB aabb = aabbBuffer.aabbs[gID];
   ShellCounts countsBuffer = ShellCounts(pc.countsAddress);
-  uint shellCount = countsBuffer.counts[gID];
-
   IndirectCommands outBuffer = IndirectCommands(pc.commandAddress);
-
-  // Use sphere-based frustum culling for high-performance early rejection.
-  if (is_visible(aabb, planes) && shellCount > 0) {
-    outBuffer.commands[gID].indexCount = 36; // Cube indices
-    outBuffer.commands[gID].instanceCount = min(shellCount, MAX_SHELLS_PER_SLOT);
-    outBuffer.commands[gID].firstIndex = 0;
-    outBuffer.commands[gID].vertexOffset = 0;
-    outBuffer.commands[gID].firstInstance = gID * MAX_SHELLS_PER_SLOT;
-  } else {
-    // If culled or empty, the draw command is disabled by zeroing the instance count.
-    outBuffer.commands[gID].indexCount = 0;
-    outBuffer.commands[gID].instanceCount = 0;
-    outBuffer.commands[gID].firstIndex = 0;
-    outBuffer.commands[gID].vertexOffset = 0;
-    outBuffer.commands[gID].firstInstance = 0;
+  bool visible = is_visible(aabb, planes);
+  for (uint part = 0; part < pc.meshesPerSlot; ++part) {
+    uint command = gID * pc.meshesPerSlot + part;
+    uint capacity = part == 0 ? MAX_SHELLS_PER_SLOT : pc.instanceStride - MAX_SHELLS_PER_SLOT;
+    uint count = visible ? min(countsBuffer.counts[command], capacity) : 0;
+    uint indices = count == 0 ? 0 : pc.meshesPerSlot == 2 ? 6 : 36;
+    uint first = count == 0 ? 0 : gID * pc.instanceStride + part * MAX_SHELLS_PER_SLOT;
+    outBuffer.commands[command] = IndirectCommand(indices, count, 0, 0, first);
   }
 }

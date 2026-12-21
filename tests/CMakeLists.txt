@@ -117,16 +117,19 @@ add_test(NAME voxel_deterministic_instances_test COMMAND voxel_deterministic_ins
 add_engine_test(voxel_visibility_test voxel_visibility_test.c)
 add_test(NAME voxel_visibility_test COMMAND voxel_visibility_test)
 
+add_engine_test(voxel_cached_mesh_test voxel_cached_mesh_test.c)
+add_test(NAME voxel_cached_mesh_test COMMAND voxel_cached_mesh_test)
+
 add_engine_test(voxel_profile_test voxel_profile_test.c)
 add_test(NAME voxel_profile_test COMMAND voxel_profile_test)
 
 set_tests_properties(compute_test voxel_compute_test voxel_generation_band_test voxel_deterministic_instances_test
-    voxel_visibility_test voxel_profile_test
+    voxel_visibility_test voxel_profile_test voxel_cached_mesh_test
     PROPERTIES LABELS "gui;gpu" TIMEOUT 60 RUN_SERIAL TRUE
                FAIL_REGULAR_EXPRESSION "Validation Error")
 if(APPLE)
     set_property(TEST compute_test voxel_compute_test voxel_generation_band_test voxel_deterministic_instances_test
-        voxel_visibility_test voxel_profile_test
+        voxel_visibility_test voxel_profile_test voxel_cached_mesh_test
         APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
 endif()
 
@@ -134,12 +137,16 @@ if(TARGET voxel3D_main)
     add_test(NAME voxel_benchmark_smoke COMMAND voxel3D_main --benchmark
         --warmup 2 --stationary 2 --moving 3 --validation
         --csv "${CMAKE_CURRENT_BINARY_DIR}/voxel-benchmark-smoke.csv")
-    set_tests_properties(voxel_benchmark_smoke PROPERTIES
+    add_test(NAME voxel_cached_benchmark_smoke COMMAND voxel3D_main --benchmark
+        --scenario reverse --warmup 2 --stationary 2 --moving 18 --validation
+        --voxel-meshing cached-columns)
+    set_tests_properties(voxel_benchmark_smoke voxel_cached_benchmark_smoke PROPERTIES
         LABELS "gui;gpu" TIMEOUT 120 RUN_SERIAL TRUE
-        PASS_REGULAR_EXPRESSION "chunks: generated=84"
         FAIL_REGULAR_EXPRESSION "Validation Error")
+    set_tests_properties(voxel_benchmark_smoke PROPERTIES PASS_REGULAR_EXPRESSION "chunks: generated=84")
     if(APPLE)
-        set_property(TEST voxel_benchmark_smoke APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
+        set_property(TEST voxel_benchmark_smoke voxel_cached_benchmark_smoke
+            APPEND PROPERTY ENVIRONMENT "SBGL_COCOA_ACCESSORY=1")
     endif()
 endif()
 

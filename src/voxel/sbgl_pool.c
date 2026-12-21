@@ -22,22 +22,22 @@ VoxelPool* VoxelPool_Init(SblArena* arena, uint32_t capacity) {
   return pool;
 }
 
-int32_t VoxelPool_AcquireSlot(VoxelPool* pool, sbgl_ivec3 pos, bool* is_new) {
-  // Search for an existing slot with matching coordinates to avoid duplicates.
-  // This first pass ensures that active chunks are not accidentally overwritten.
+int32_t VoxelPool_FindSlot(const VoxelPool* pool, sbgl_ivec3 pos) {
   for (uint32_t i = 0; i < pool->capacity; ++i) {
-    if (pool->active[i]) {
-      if (pool->positions[i].x == pos.x && 
-          pool->positions[i].y == pos.y && 
-          pool->positions[i].z == pos.z) {
-        // The slot is already in the pool; update its timestamp and return.
-        pool->last_used_frames[i] = pool->current_frame;
-        if (is_new) *is_new = false;
-        return (int32_t)i;
-      }
-    }
+    sbgl_ivec3 p = pool->positions[i];
+    if (pool->active[i] && p.x == pos.x && p.y == pos.y && p.z == pos.z)
+      return (int32_t)i;
   }
+  return -1;
+}
 
+int32_t VoxelPool_AcquireSlot(VoxelPool* pool, sbgl_ivec3 pos, bool* is_new) {
+  int32_t existing = VoxelPool_FindSlot(pool, pos);
+  if (existing >= 0) {
+    pool->last_used_frames[existing] = pool->current_frame;
+    if (is_new) *is_new = false;
+    return existing;
+  }
   // If no matching slot was found, search for an available or least recently used slot.
   int32_t lru_index = -1;
   int32_t empty_index = -1;

@@ -11,6 +11,7 @@ typedef struct {
   bool enabled;
   bool validation;
   bool view_first;
+  bool cached_columns;
   VoxelScenario scenario;
   VoxelStaging staging;
   uint32_t warmup;

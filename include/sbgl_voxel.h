@@ -44,6 +44,13 @@ typedef struct {
    * the per-chunk barrier serialization. The rendered result is unchanged.
    */
   bool batched_staging;
+
+  /**
+   * @brief Opt into cached-column face meshing and batched generation.
+   * The draw pipeline must support tagged face records and use
+   * sbgl_Voxel_GetInstanceStride for chunk indexing (see voxel3D.vert).
+   */
+  bool cached_column_meshing;
 } sbgl_VoxelConfig;
 
 typedef struct {
@@ -96,6 +103,9 @@ void sbgl_Voxel_Render(sbgl_VoxelSystem* sys);
  * @param sys Pointer to the voxel system to destroy.
  */
 void sbgl_Voxel_Destroy(sbgl_VoxelSystem* sys);
+
+/** @brief Returns the stride between chunk slots, in instance records. */
+uint32_t sbgl_Voxel_GetInstanceStride(const sbgl_VoxelSystem* sys);
 
 /** @brief Returns the device address of the AABB buffer. */
 uint64_t sbgl_Voxel_GetAABBAddress(sbgl_VoxelSystem* sys);

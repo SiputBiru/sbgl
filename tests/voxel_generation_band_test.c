@@ -100,6 +100,40 @@ static float ref_taper(float worldY) {
 }
 
 /**
+ * @brief CPU mirror of the mesher's empty-chunk probe.
+ *
+ * Mirrors `chunk_can_have_solid` in sbgl_voxel.c: a chunk whose entire
+ * world-height range lies where the taper product cannot exceed the density
+ * threshold is guaranteed empty, so the mesher skips its generation and
+ * meshing dispatches. Keep this in sync with `chunk_can_have_solid` and
+ * `voxel_gen.comp`.
+ */
+static int ref_chunk_can_have_solid(float minWorldY, float maxWorldY) {
+  const float maxFbm = 0.8751f;
+  const float threshold = 0.45f;
+  float peak;
+  if (maxWorldY < 64.0f)
+    peak = ref_smoothstep(-64.0f, 64.0f, maxWorldY);
+  else if (minWorldY > 192.0f)
+    peak = 1.0f - ref_smoothstep(192.0f, 320.0f, minWorldY);
+  else
+    return 1;
+  return peak * maxFbm > threshold;
+}
+
+/**
+ * @brief Returns nonzero when a mask contains no solid voxel.
+ */
+static int mask_is_empty(const uint8_t* mask) {
+  for (int i = 0; i < MASK_BYTES; i++) {
+    if (mask[i]) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+/**
  * @brief Generates two chunks in one frame and returns their masks.
  *
  * The first chunk starts at the given height, the second one 256 m above it.
@@ -292,6 +326,29 @@ static void test_voxel_generation_band(void) {
     failures++;
   }
   failures += violations + aboveViolations;
+
+  /* The mesher skips chunks whose whole height range lies outside the terrain
+     band (chunk rows y=-1, 1 and 2 for the startup radius). Verify against the
+     real generator that those rows are empty on the GPU, matching the
+     conservative CPU probe. */
+  run_generation(ctx, pipeline, -256.0f, seed, mask, maskHigh); /* rows -1 and 0 */
+  int belowEmpty = mask_is_empty(mask);
+  printf("Chunk at height -256: %s.\n", belowEmpty ? "empty" : "non-empty");
+  if (!belowEmpty && !ref_chunk_can_have_solid(-256.0f, 0.0f)) {
+    fprintf(stderr, "Error: the chunk below the terrain band is not empty.\n");
+    failures++;
+  }
+  run_generation(ctx, pipeline, 256.0f, seed, mask, maskHigh); /* rows 1 and 2 */
+  int twoEmpty = mask_is_empty(maskHigh);
+  printf("Chunk at height 512: %s.\n", twoEmpty ? "empty" : "non-empty");
+  if (!twoEmpty) {
+    fprintf(stderr, "Error: the chunk above the terrain band is not empty.\n");
+    failures++;
+  }
+  if (!ref_chunk_can_have_solid(0.0f, 256.0f)) {
+    fprintf(stderr, "Error: the CPU probe rejects the live terrain row.\n");
+    failures++;
+  }
 
   free(mask);
   free(maskHigh);

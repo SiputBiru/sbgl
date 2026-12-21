@@ -465,6 +465,35 @@ static void voxel_dispatch_mesh(sbgl_Context* ctx, sbgl_ShellPushConstants* cons
 }
 
 /**
+ * @brief Conservative probe for whether a chunk can contain solid voxels.
+ *
+ * Mirrors the generator's early-out in voxel_gen.comp: the height taper
+ * product times the maximum fractal noise value can only exceed the density
+ * threshold inside a narrow world-height window. A chunk whose entire
+ * world-height range lies outside the window is guaranteed empty, so its
+ * generation and meshing dispatches can be skipped. Keep this in sync with
+ * the taper band, noise bound, and density threshold of voxel_gen.comp.
+ */
+static float voxel_band_smoothstep(float edge0, float edge1, float x) {
+  float t = (x - edge0) / (edge1 - edge0);
+  t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+  return t * t * (3.0f - 2.0f * t);
+}
+
+static bool chunk_can_have_solid(sbgl_ivec3 pos) {
+  float minY = (float)pos.y * SBGL_VOXEL_CHUNK_SIZE;
+  float maxY = (float)(pos.y + 1) * SBGL_VOXEL_CHUNK_SIZE;
+  float peak;
+  if (maxY < 64.0f)
+    peak = voxel_band_smoothstep(-64.0f, 64.0f, maxY);
+  else if (minY > 192.0f)
+    peak = 1.0f - voxel_band_smoothstep(192.0f, 320.0f, minY);
+  else
+    return true;
+  return peak * 0.8751f > 0.45f;
+}
+
+/**
  * @brief Records the clear, generation, and meshing work for a single chunk.
  * This is the default interleaved staging path.
  */
@@ -483,6 +512,11 @@ static void voxel_stage_interleaved(sbgl_VoxelSystem* sys, int32_t slot, sbgl_iv
   /* Ensure the GPU-side clears are visible before the compute shaders start.
      SBGL_BARRIER_COMPUTE_TO_COMPUTE now includes TRANSFER synchronization. */
   sbgl_MemoryBarrier(sys->ctx, SBGL_BARRIER_COMPUTE_TO_COMPUTE);
+
+  /* Skip the generation and meshing dispatches for chunks that the terrain
+     band proves empty. The clears above still run, so a recycled slot keeps
+     a zero instance count and the culler can never draw stale geometry. */
+  if (!chunk_can_have_solid(pos)) return;
 
   sbgl_BindComputePipeline(sys->ctx, sys->genPipe);
   sbgl_GenPushConstants gpc = {
@@ -555,6 +589,7 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
   for (uint32_t i = 0; i < sys->stagedCount; i++) {
     int32_t slot = sys->stagedSlot[i];
     sbgl_ivec3 pos = sys->stagedPos[i];
+    if (!chunk_can_have_solid(pos)) continue;
     sbgl_GenPushConstants gpc = {
       .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
       .offset = sbgl_Vec4Set((float)pos.x * SBGL_VOXEL_CHUNK_SIZE, (float)pos.y * SBGL_VOXEL_CHUNK_SIZE,
@@ -574,6 +609,7 @@ static void voxel_stage_batched(sbgl_VoxelSystem* sys, uint64_t maskBaseAddr, ui
     for (uint32_t i = 0; i < sys->stagedCount; i++) {
       int32_t slot = sys->stagedSlot[i];
       sbgl_ivec3 pos = sys->stagedPos[i];
+      if (!chunk_can_have_solid(pos)) continue;
       sbgl_ShellPushConstants spc = {
         .maskAddress = maskBaseAddr + ((uint64_t)slot * 65536),
         .instanceAddress = instBaseAddr + ((uint64_t)slot * 65536 * 8),

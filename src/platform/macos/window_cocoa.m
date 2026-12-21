@@ -26,6 +26,15 @@
 - (BOOL)acceptsFirstResponder {
   return YES;
 }
+
+- (void)keyDown:(NSEvent*)event {
+  /* PollEvents already records mapped keys. Consume them here so AppKit's
+     default responder does not alert for an unhandled game control. */
+  if (!(event.modifierFlags & NSEventModifierFlagCommand) &&
+      sbgl_macos_scancode(event.keyCode) != SBGL_SCANCODE_UNKNOWN)
+    return;
+  [super keyDown:event];
+}
 @end
 
 static void update_drawable_size(sbgl_Window* window);

@@ -92,7 +92,12 @@ var NAVTREE =
     ] ],
     [ "Deterministic voxel instance ordering", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html", [
       [ "Why the rendered image changes", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#why-the-rendered-image-changes", null ],
-      [ "Paired performance", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#paired-performance", null ]
+      [ "Paired performance", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#paired-performance", [
+        [ "Post-merge measurement", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#post-merge-measurement", null ],
+        [ "Serialized phase diagnostic", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#serialized-phase-diagnostic", null ],
+        [ "Empty-chunk skip — 2026-12-21", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#empty-chunk-skip--2026-12-21", null ],
+        [ "Next: exposed-face meshing", "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#next-exposed-face-meshing", null ]
+      ] ]
     ] ],
     [ "Voxel terrain-band early-out: M1 Pro", "md_docs_2benchmarks_2voxel-f1-generation-band-2026-12-20.html", null ],
     [ "Initial 3D Voxel Baseline: M1 Pro", "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html", [
@@ -450,12 +455,12 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "index.html#chapter-1-foundations",
-"md_docs_2manual_2memory__management.html#the-arena-allocator-sblarena",
-"sbgl__backend__vulkan_8c.html#a492f1ec2cecb61ac8438b16470231012",
-"sbgl__platform_8h.html",
-"structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296",
-"structsbgl__Telemetry.html#a5ae42b7ae0508f4a3ff8576518e82947",
-"window__x11_8c.html#ada47263d5dbeeccecb9f8291a7fd8853"
+"md_docs_2manual_2memory__management.html#memory-properties-and-requirements",
+"sbgl__backend__vulkan_8c.html#a36cc5b21fbcbbf34ed31ee337ae3d6e6",
+"sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1",
+"structVoxelBenchmarkOptions.html#a1d27a038849b6dd7842761eb84e4a9fd",
+"structsbgl__Sphere.html",
+"window__x11_8c.html#a785147a0a26609dfa77914c215b60a81"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

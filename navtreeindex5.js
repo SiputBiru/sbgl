@@ -1,5 +1,11 @@
 var NAVTREEINDEX5 =
 {
+"structVoxelBenchmarkOptions.html#a1d27a038849b6dd7842761eb84e4a9fd":[23,0,57,6],
+"structVoxelBenchmarkOptions.html#a20d6f6615e526ab73d4092ed4e414eee":[23,0,57,8],
+"structVoxelBenchmarkOptions.html#a26e4e25eeca87c5f4f992a35042d0fa9":[23,0,57,0],
+"structVoxelBenchmarkOptions.html#a285bc584c5a81b41264531338ba26af8":[23,0,57,2],
+"structVoxelBenchmarkOptions.html#a39aa47679bb023e0d71d86b33bc885f0":[23,0,57,5],
+"structVoxelBenchmarkOptions.html#a3bb7df89716c642d68ca76a3dd6daccc":[23,0,57,4],
 "structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296":[23,0,57,3],
 "structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d":[23,0,57,1],
 "structVoxelBenchmarkOptions.html#a982d7f72fa4a655df0b4fcaafcbbaa32":[23,0,57,7],
@@ -243,11 +249,5 @@ var NAVTREEINDEX5 =
 "structsbgl__ShellPushConstants.html#a81dfc7d406590c53e1fa33bef790fd48":[23,0,34,1],
 "structsbgl__ShellPushConstants.html#aa16c533d51db609e3cff519ef128c54f":[23,0,34,3],
 "structsbgl__ShellPushConstants.html#ac592575be2952505b009a7bfa52125f6":[23,0,34,2],
-"structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b":[23,0,34,5],
-"structsbgl__Sphere.html":[23,0,35],
-"structsbgl__Sphere.html#a379b537b11de35ddffdf966186673140":[23,0,35,0],
-"structsbgl__Sphere.html#a582c8774833017e88d01cdf475624b87":[23,0,35,1],
-"structsbgl__Telemetry.html":[23,0,36],
-"structsbgl__Telemetry.html#a073e367be8e10fbf0a7ca149ca2ad800":[23,0,36,3],
-"structsbgl__Telemetry.html#a247a863f54382adb72ee7f46111e0ca0":[23,0,36,1]
+"structsbgl__ShellPushConstants.html#af14afc84406ea939e0e32e62b621d62b":[23,0,34,5]
 };

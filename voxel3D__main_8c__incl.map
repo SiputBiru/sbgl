@@ -1,51 +1,52 @@
 <map id="examples/voxels/voxel3D_main.c" name="examples/voxels/voxel3D_main.c">
-<area shape="rect" id="Node000001" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="449,5,616,46"/>
-<area shape="rect" id="Node000002" href="$sbgl_8h.html" title="API for the SiputBiru Graphics Library (SBgl)." alt="" coords="150,315,206,341"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="524,48,478,117,445,158,408,195,361,232,311,264,221,310,219,306,308,259,358,227,404,191,441,154,473,114,519,45"/>
-<area shape="rect" id="Node000006" href="$sbgl__math_8h.html" title="Single&#45;header math library for SBgl." alt="" coords="548,462,640,488"/>
-<area shape="poly" id="edge17_Node000001_Node000006" title=" " alt="" coords="538,46,593,447,588,447,533,47"/>
-<area shape="rect" id="Node000010" href="$sbgl__camera_8h.html" title="Camera system and batch collision math for SBgl." alt="" coords="571,168,676,193"/>
-<area shape="poly" id="edge15_Node000001_Node000010" title=" " alt="" coords="546,45,611,153,606,155,542,48"/>
-<area shape="rect" id="Node000011" href="$sbgl__voxel_8h.html" title="Public API for the SBgl voxel rendering system." alt="" coords="143,241,235,267"/>
-<area shape="poly" id="edge18_Node000001_Node000011" title=" " alt="" coords="449,40,329,62,277,78,242,96,219,125,204,160,196,195,192,226,187,225,191,194,199,158,215,122,239,92,274,73,327,57,448,35"/>
-<area shape="rect" id="Node000012" href="$voxel__benchmark_8h.html" title=" " alt="" coords="253,94,386,120"/>
-<area shape="poly" id="edge20_Node000001_Node000012" title=" " alt="" coords="480,49,367,91,365,86,479,44"/>
-<area shape="rect" id="Node000014" href="$sbgl__platform_8h.html" title="Internal Platform Abstraction Layer (HAL)." alt="" coords="358,315,497,341"/>
-<area shape="poly" id="edge23_Node000001_Node000014" title=" " alt="" coords="529,47,453,268,440,302,435,300,448,266,524,45"/>
-<area shape="rect" id="Node000016" title=" " alt="" coords="620,94,680,120"/>
-<area shape="poly" id="edge29_Node000001_Node000016" title=" " alt="" coords="563,44,621,83,618,87,560,49"/>
-<area shape="rect" id="Node000017" title=" " alt="" coords="704,94,810,120"/>
-<area shape="poly" id="edge30_Node000001_Node000017" title=" " alt="" coords="590,44,709,86,707,91,588,49"/>
-<area shape="rect" id="Node000018" title=" " alt="" coords="834,94,941,120"/>
-<area shape="poly" id="edge31_Node000001_Node000018" title=" " alt="" coords="617,43,819,88,818,93,616,48"/>
-<area shape="rect" id="Node000003" href="$sbgl__types_8h.html" title=" " alt="" coords="381,389,474,414"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="207,335,371,381,370,386,205,340"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="240,536,313,562"/>
-<area shape="poly" id="edge9_Node000002_Node000004" title=" " alt="" coords="150,335,100,343,48,358,27,368,13,381,8,396,14,413,33,439,57,461,113,497,173,521,226,536,224,541,171,526,111,502,54,466,29,443,9,416,3,395,9,378,24,364,46,353,99,338,149,329"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="429,536,492,562"/>
-<area shape="poly" id="edge11_Node000002_Node000005" title=" " alt="" coords="189,340,217,374,256,412,294,438,335,460,432,525,429,529,333,465,292,442,252,416,213,378,185,343"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="23,389,90,414"/>
-<area shape="poly" id="edge10_Node000002_Node000008" title=" " alt="" coords="159,344,92,383,89,378,156,339"/>
-<area shape="rect" id="Node000009" href="$include_2sbgl__input_8h.html" title="Public input types and scancodes for SBgl." alt="" coords="232,462,322,488"/>
-<area shape="poly" id="edge12_Node000002_Node000009" title=" " alt="" coords="173,342,158,376,156,395,162,413,186,439,218,456,216,460,183,443,157,416,151,396,153,375,168,340"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="417,417,302,527,298,523,413,413"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="433,414,457,520,452,521,428,415"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="457,412,553,453,551,458,455,417"/>
-<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="548,489,330,538,328,533,547,484"/>
-<area shape="poly" id="edge8_Node000006_Node000005" title=" " alt="" coords="573,491,498,531,496,526,570,486"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="564,536,624,562"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="597,488,597,520,591,520,591,488"/>
-<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="279,488,279,520,274,520,274,488"/>
-<area shape="poly" id="edge14_Node000009_Node000005" title=" " alt="" coords="309,486,416,528,414,532,307,491"/>
-<area shape="poly" id="edge16_Node000010_Node000006" title=" " alt="" coords="625,194,599,447,594,447,620,193"/>
-<area shape="poly" id="edge19_Node000011_Node000002" title=" " alt="" coords="190,268,185,300,179,299,184,267"/>
-<area shape="rect" id="Node000013" href="$sbgl__voxel__profile_8h.html" title=" " alt="" coords="226,168,394,193"/>
-<area shape="poly" id="edge21_Node000012_Node000013" title=" " alt="" coords="320,120,316,153,311,152,315,120"/>
-<area shape="poly" id="edge22_Node000013_Node000011" title=" " alt="" coords="291,196,224,235,221,231,288,192"/>
-<area shape="poly" id="edge24_Node000014_Node000003" title=" " alt="" coords="430,341,430,373,425,373,425,341"/>
-<area shape="poly" id="edge27_Node000014_Node000004" title=" " alt="" coords="359,342,305,360,279,374,256,391,234,413,220,435,215,459,222,487,234,507,250,524,246,528,230,510,217,489,210,459,215,433,229,410,252,387,276,369,303,355,357,337"/>
-<area shape="poly" id="edge28_Node000014_Node000005" title=" " alt="" coords="447,339,470,359,488,388,496,423,494,460,486,494,476,523,471,521,481,493,489,459,491,424,484,390,466,363,443,343"/>
-<area shape="rect" id="Node000015" href="$src_2core_2sbgl__input_8h.html" title="Internal Input Abstraction Layer (HAL)." alt="" coords="266,389,357,414"/>
-<area shape="poly" id="edge25_Node000014_Node000015" title=" " alt="" coords="409,343,345,383,342,378,406,339"/>
-<area shape="poly" id="edge26_Node000015_Node000009" title=" " alt="" coords="308,416,292,449,287,447,303,413"/>
+<area shape="rect" id="Node000001" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="502,5,669,46"/>
+<area shape="rect" id="Node000002" href="$sbgl__platform_8h.html" title="Internal Platform Abstraction Layer (HAL)." alt="" coords="80,315,218,341"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="502,32,452,38,398,50,345,69,296,96,270,118,246,143,207,200,179,256,160,301,155,299,174,254,203,197,242,140,266,114,293,92,343,64,397,45,451,33,501,27"/>
+<area shape="rect" id="Node000006" href="$sbgl__math_8h.html" title="Single&#45;header math library for SBgl." alt="" coords="485,470,576,496"/>
+<area shape="poly" id="edge23_Node000001_Node000006" title=" " alt="" coords="582,47,570,106,563,179,563,329,555,398,541,455,536,454,550,397,557,329,557,179,564,105,577,46"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="606,551,666,577"/>
+<area shape="poly" id="edge31_Node000001_Node000007" title=" " alt="" coords="613,45,652,79,695,128,714,156,730,187,740,219,744,253,744,403,742,425,736,446,716,484,690,517,664,543,661,539,686,514,711,481,731,444,737,424,739,403,739,253,735,220,725,189,710,159,691,131,649,83,610,49"/>
+<area shape="rect" id="Node000010" href="$sbgl_8h.html" title="API for the SiputBiru Graphics Library (SBgl)." alt="" coords="307,315,362,341"/>
+<area shape="poly" id="edge15_Node000001_Node000010" title=" " alt="" coords="502,31,456,37,408,49,361,68,320,96,303,117,294,142,291,170,293,198,306,254,324,300,319,302,301,256,287,199,286,170,289,141,299,115,317,92,359,63,406,44,455,32,501,26"/>
+<area shape="rect" id="Node000012" href="$sbgl__camera_8h.html" title="Camera system and batch collision math for SBgl." alt="" coords="598,168,703,193"/>
+<area shape="poly" id="edge21_Node000001_Node000012" title=" " alt="" coords="596,45,642,152,637,154,591,47"/>
+<area shape="rect" id="Node000013" href="$sbgl__voxel_8h.html" title="Public API for the SBgl voxel rendering system." alt="" coords="342,241,434,267"/>
+<area shape="poly" id="edge24_Node000001_Node000013" title=" " alt="" coords="574,48,544,95,518,147,506,170,486,195,459,218,430,236,427,231,456,214,482,191,502,167,513,145,539,93,570,45"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="748,94,854,120"/>
+<area shape="poly" id="edge26_Node000001_Node000014" title=" " alt="" coords="640,44,755,86,753,91,638,49"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="879,94,985,120"/>
+<area shape="poly" id="edge27_Node000001_Node000015" title=" " alt="" coords="670,43,864,87,863,93,669,49"/>
+<area shape="rect" id="Node000016" href="$voxel__benchmark_8h.html" title=" " alt="" coords="331,94,463,120"/>
+<area shape="poly" id="edge28_Node000001_Node000016" title=" " alt="" coords="539,49,441,90,439,85,537,44"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="1009,94,1068,120"/>
+<area shape="poly" id="edge32_Node000001_Node000018" title=" " alt="" coords="670,35,817,58,994,91,993,96,816,63,669,41"/>
+<area shape="rect" id="Node000003" href="$sbgl__types_8h.html" title=" " alt="" coords="288,389,381,414"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="182,339,290,380,288,385,180,344"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="331,551,405,577"/>
+<area shape="poly" id="edge13_Node000002_Node000004" title=" " alt="" coords="162,339,348,538,344,541,158,343"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="143,551,206,577"/>
+<area shape="poly" id="edge14_Node000002_Node000005" title=" " alt="" coords="82,344,42,361,25,374,12,390,8,401,12,414,21,442,31,462,66,501,97,524,130,542,128,547,94,529,62,505,26,465,16,444,7,415,3,401,7,387,22,370,40,357,80,339"/>
+<area shape="rect" id="Node000008" href="$src_2core_2sbgl__input_8h.html" title="Internal Input Abstraction Layer (HAL)." alt="" coords="21,389,112,414"/>
+<area shape="poly" id="edge9_Node000002_Node000008" title=" " alt="" coords="137,343,94,380,90,376,133,339"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="340,414,365,535,360,536,334,415"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="326,417,243,505,202,543,198,539,239,501,322,413"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="366,412,488,461,486,466,364,417"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="507,498,408,546,405,542,504,494"/>
+<area shape="poly" id="edge8_Node000006_Node000005" title=" " alt="" coords="485,497,222,555,221,550,484,492"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="548,494,609,539,606,544,545,498"/>
+<area shape="rect" id="Node000009" href="$include_2sbgl__input_8h.html" title="Public input types and scancodes for SBgl." alt="" coords="119,462,230,503"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="85,413,137,451,134,455,81,417"/>
+<area shape="poly" id="edge11_Node000009_Node000004" title=" " alt="" coords="224,501,325,542,323,547,222,506"/>
+<area shape="poly" id="edge12_Node000009_Node000005" title=" " alt="" coords="177,503,177,535,172,535,172,503"/>
+<area shape="poly" id="edge16_Node000010_Node000003" title=" " alt="" coords="337,341,337,373,332,373,332,341"/>
+<area shape="poly" id="edge17_Node000010_Node000004" title=" " alt="" coords="354,339,377,359,396,388,404,428,402,469,393,507,382,538,377,536,388,505,397,468,399,428,391,390,373,363,350,343"/>
+<area shape="poly" id="edge19_Node000010_Node000005" title=" " alt="" coords="307,338,261,353,206,378,152,415,129,437,110,464,104,482,110,502,124,523,143,540,139,544,120,526,106,504,99,482,106,461,125,434,148,411,203,374,259,348,306,333"/>
+<area shape="poly" id="edge20_Node000010_Node000009" title=" " alt="" coords="324,343,207,454,204,450,320,339"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="456,389,523,414"/>
+<area shape="poly" id="edge18_Node000010_Node000011" title=" " alt="" coords="362,339,450,379,448,384,360,344"/>
+<area shape="poly" id="edge22_Node000012_Node000006" title=" " alt="" coords="651,195,628,288,608,352,581,416,553,459,548,456,576,413,603,350,623,287,646,193"/>
+<area shape="poly" id="edge25_Node000013_Node000010" title=" " alt="" coords="381,269,355,304,351,301,377,266"/>
+<area shape="rect" id="Node000017" href="$sbgl__voxel__profile_8h.html" title=" " alt="" coords="304,168,472,193"/>
+<area shape="poly" id="edge29_Node000016_Node000017" title=" " alt="" coords="398,120,394,153,389,152,393,120"/>
+<area shape="poly" id="edge30_Node000017_Node000013" title=" " alt="" coords="391,194,391,226,385,226,385,194"/>
 </map>

@@ -130,7 +130,73 @@ Paired performance</h1>
 </ul>
 <p>The deltas flip sign between pairs, and the spread of same-variant medians across pairs is 17–27% (atomic interleaved 4.61–5.38 ms, deterministic interleaved 4.28–5.11 ms, batched 4.58–5.93 ms across both variants). <code>cpu_begin_ms</code> (swapchain fence wait plus image acquire) accounts for most of the frame time. Its paired median change was -10.5% for interleaved and +0.4% for batched. These frame medians do not establish steady CPU p95 or startup and crossing GPU completion. The 5% budget remains unverified, and the cost of the additional dispatches and barriers was not isolated.</p>
 <p>Caveats: the window manager scaled the drawable to 3024×1834, GPU per-stage timings are unavailable (KosmicKrisp collapses compute timestamps), and instance counts are identical in every pair (44,882 visible at the median). Raw CSVs live in the campaign tree under <code>perf/</code>.</p>
-<p>Next: prototype exposed-face meshing as a separate change. Check face coverage and AO first, including unloaded or recycled neighbor chunks, then measure vertex work and compare same-pose images against this deterministic baseline. </p>
+<h2><a class="anchor" id="post-merge-measurement"></a>
+Post-merge measurement</h2>
+<p>The default interleaved path exceeded the 5% GPU completion budget at startup and chunk crossings on M1 Pro / KosmicKrisp. Five alternating-order pairs per staging mode used one Release comparison binary with the atomic shader from <code>d015372</code> and the deterministic shader from merged <code>main</code> (<code>d392b63</code>). The reverse workload ran uncapped at an observed 2560×1440 drawable, radius 3, 256 slots, seed 42, and 30/20/60 warmup/stationary/moving frames.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Metric   </th><th class="markdownTableHeadRight">Interleaved   </th><th class="markdownTableHeadRight">Batched    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Startup submit-to-fence completion   </td><td class="markdownTableBodyRight">+45.1%   </td><td class="markdownTableBodyRight">+6.8%    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Median crossing submit-to-fence completion   </td><td class="markdownTableBodyRight">+21.4%   </td><td class="markdownTableBodyRight">-4.9%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Steady CPU frame p95   </td><td class="markdownTableBodyRight">+0.6%   </td><td class="markdownTableBodyRight">-9.6%    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Steady CPU frame p95 excluding image acquire   </td><td class="markdownTableBodyRight">-5.8%   </td><td class="markdownTableBodyRight">-1.2%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Steady CPU frame p95 excluding acquire and frame-slot fence   </td><td class="markdownTableBodyRight">-7.0%   </td><td class="markdownTableBodyRight">+9.4%    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Image acquire p95   </td><td class="markdownTableBodyRight">-1.5%   </td><td class="markdownTableBodyRight">-11.8%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Frame-slot fence wait p95   </td><td class="markdownTableBodyRight">-6.2%   </td><td class="markdownTableBodyRight">+6.4%   </td></tr>
+</table>
+<p>Entries are medians of per-pair percentage changes. For default staging, startup completion was 20.10–24.80 ms for atomic and 29.51–33.56 ms for deterministic, with all five pairs above budget. Crossing completion deltas were +34.9%, -9.4%, +16.3%, +26.8%, and +21.4%.</p>
+<p>Completion runs waited on each frame's submission fence before presentation. They measure the full submitted command buffer plus submit and wait overhead, not the meshing stages in isolation. CPU p95 used separate runs without the extra wait, over frames at or after frame 30 that generated no chunks. Wait-adjusted p95 values subtract measured waits per frame before computing the percentile. The full pair data is retained in the campaign's <code>fence-results/summary.txt</code> alongside the CSVs and logs.</p>
+<p>A diagnostic interleaved control added two early-return dispatches and two barriers per chunk to the atomic path. In five alternating pairs, the median startup change was +11.9% (range -10.3% to +25.5%), and the median crossing change was -21.9%. The control did not reproduce the consistent startup slowdown or the crossing regression. Because the added dispatches did not read or write mesh data, the control does not measure the cost of synchronizing those accesses. It cannot establish how much a two-dispatch mesher would recover. The next attribution step is to measure count, prefix, and emit on the real workload.</p>
+<h2><a class="anchor" id="serialized-phase-diagnostic"></a>
+Serialized phase diagnostic</h2>
+<p>Five diagnostic runs used the same reverse workload and interleaved staging. For each generated chunk, the actual count, prefix, and emit dispatches were submitted separately and followed by fence waits. A matching early-return dispatch with the same workgroup count preceded each actual phase. The table shows the median across runs of each run's median per-chunk difference between the actual and early-return submit-to-fence intervals:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Workload / chunks   </th><th class="markdownTableHeadRight">Count   </th><th class="markdownTableHeadRight">Prefix   </th><th class="markdownTableHeadRight">Emit    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Startup, all   </td><td class="markdownTableBodyRight">+0.034 ms   </td><td class="markdownTableBodyRight">+0.036 ms   </td><td class="markdownTableBodyRight">+0.040 ms    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Startup, y=0   </td><td class="markdownTableBodyRight">+0.038 ms   </td><td class="markdownTableBodyRight">+0.032 ms   </td><td class="markdownTableBodyRight">+0.084 ms    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Crossing, all   </td><td class="markdownTableBodyRight">+0.034 ms   </td><td class="markdownTableBodyRight">+0.048 ms   </td><td class="markdownTableBodyRight">+0.063 ms    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Crossing, y=0   </td><td class="markdownTableBodyRight">+0.043 ms   </td><td class="markdownTableBodyRight">+0.051 ms   </td><td class="markdownTableBodyRight">+0.168 ms   </td></tr>
+</table>
+<p>There were 196 startup chunks and 168 crossing chunks per run. All per-frame generated, active, visible, and instance counts matched the non-serialized deterministic reference. A separate synchronization validation smoke run reported no validation errors.</p>
+<p>These are diagnostic intervals, not shader durations or estimates of whole-frame savings: the no-op always ran first, the extra submissions and waits serialize work, and the control does not perform the real memory accesses. The no-op intervals themselves were approximately 0.17–0.19 ms per dispatch, much larger than the measured differences. The prefix has a measurable difference in this setup, while emit is larger for y=0 terrain chunks; the experiment does not isolate the second mask traversal or prove that removing prefix will meet the whole-frame budget. Test a two-dispatch prototype against the existing three-dispatch path with the original non-serialized paired completion benchmark before selecting it.</p>
+<h2><a class="anchor" id="empty-chunk-skip--2026-12-21"></a>
+Empty-chunk skip — 2026-12-21</h2>
+<p>The generator's height-taper band means only chunk row y=0 can contain solid voxels. 147 of the 196 startup chunks (rows y=-1, y=1, y=2) are guaranteed empty. A CPU-side early-return in the interleaved staging function and <code>continue</code> guards in the batched loop skip the generation and meshing dispatches for those chunks while keeping the per-slot clear (mask and shell count zeroing) intact. The clear guarantees zero instance counts on every recycled slot, so the culler can never draw stale geometry. In five alternating-order pairs per staging mode against the merged deterministic baseline (<code>d392b63</code>), the improvement in startup submit-to-fence completion is consistent across all 10 paired comparisons:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Metric   </th><th class="markdownTableHeadRight">Interleaved   </th><th class="markdownTableHeadRight">Batched    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Startup submit-to-fence completion   </td><td class="markdownTableBodyRight"><b>−30.4%</b>   </td><td class="markdownTableBodyRight"><b>−21.6%</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Median crossing submit-to-fence completion   </td><td class="markdownTableBodyRight">+0.4%   </td><td class="markdownTableBodyRight">+10.5%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Steady CPU frame p95   </td><td class="markdownTableBodyRight">+0.6%   </td><td class="markdownTableBodyRight">−0.9%    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Steady CPU frame p95 excluding image acquire   </td><td class="markdownTableBodyRight">+10.6%   </td><td class="markdownTableBodyRight">−1.3%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Steady CPU frame p95 excluding acquire and frame-slot fence   </td><td class="markdownTableBodyRight">+75.1%   </td><td class="markdownTableBodyRight">−5.1%    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Image acquire p95   </td><td class="markdownTableBodyRight">+4.4%   </td><td class="markdownTableBodyRight">+11.4%    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Frame-slot fence wait p95   </td><td class="markdownTableBodyRight">+30.0%   </td><td class="markdownTableBodyRight">−3.0%   </td></tr>
+</table>
+<p>Entries are medians of five per-pair percentage changes. Startup completion for default interleaved staging went from 31.61–43.76 ms (baseline) to 26.15–31.61 ms (skip). The crossing results are mixed because every crossing chunk lies in y=0 — no chunk is skipped, so the change measures only noise. The steady CPU metrics follow the same pattern: interleaved pairs show high pair-to-pair variance (the baseline median frame p95 ranges 10–17 ms across pairs), while the batched pairs are tighter and stay within the 5% budget.</p>
+<p>The skip path was verified byte-identical against the deterministic baseline at reverse-pose frames 53–56 and 109: all 5 BGRA captures and depth buffers match exactly. The mask and instance hashes of frame 109 are identical. All 110 per-frame generated, active, visible, and instance counts match across the paired campaign. No validation errors were observed.</p>
+<h2><a class="anchor" id="next-exposed-face-meshing"></a>
+Next: exposed-face meshing</h2>
+<p>With startup GPU completion improved by 30%, the next step is to prototype exposed-face meshing. Check face coverage and AO first, including unloaded or recycled neighbor chunks, then measure vertex work and compare same-pose images against this deterministic baseline. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

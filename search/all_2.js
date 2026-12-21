@@ -12,8 +12,8 @@ var searchData=
   ['2026_2005_2012_9',['[Unreleased] - 2026-05-12',['../md_CHANGELOG.html#unreleased---2026-05-12',1,'']]],
   ['2026_2005_2014_10',['[Unreleased] - 2026-05-14',['../md_CHANGELOG.html#unreleased---2026-05-14',1,'']]],
   ['2026_2012_2020_11',['[Unreleased] - 2026-12-20',['../md_CHANGELOG.html#unreleased---2026-12-20',1,'']]],
-  ['2026_2012_2021_12',['[Unreleased] - 2026-12-21',['../md_CHANGELOG.html#unreleased---2026-12-21',1,'']]],
-  ['21_13',['[Unreleased] - 2026-12-21',['../md_CHANGELOG.html#unreleased---2026-12-21',1,'']]],
+  ['2026_2012_2021_12',['2026 12 21',['../md_CHANGELOG.html#unreleased---2026-12-21',1,'[Unreleased] - 2026-12-21'],['../md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#empty-chunk-skip--2026-12-21',1,'Empty-chunk skip — 2026-12-21']]],
+  ['21_13',['21',['../md_CHANGELOG.html#unreleased---2026-12-21',1,'[Unreleased] - 2026-12-21'],['../md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#empty-chunk-skip--2026-12-21',1,'Empty-chunk skip — 2026-12-21']]],
   ['2_3a_20mingw_20w64_20gcc_14',['Option 2: MinGW-w64 (GCC)',['../md_docs_2getting__started_2installation.html#option-2-mingw-w64-gcc',1,'']]],
   ['2_3a_20the_20graphics_20hal_15',['Chapter 2: The Graphics HAL',['../index.html#chapter-2-the-graphics-hal',1,'']]]
 ];

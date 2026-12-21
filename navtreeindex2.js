@@ -1,5 +1,9 @@
 var NAVTREEINDEX2 =
 {
+"md_docs_2manual_2memory__management.html#memory-properties-and-requirements":[14,4,1],
+"md_docs_2manual_2memory__management.html#memory-visualization":[14,0],
+"md_docs_2manual_2memory__management.html#ownership-transfer":[14,4,3],
+"md_docs_2manual_2memory__management.html#technical-summary-1":[14,6],
 "md_docs_2manual_2memory__management.html#the-arena-allocator-sblarena":[14,2],
 "md_docs_2manual_2memory__management.html#the-three-gpu-heaps":[14,4,0],
 "md_docs_2manual_2memory__management.html#the-transient-arena":[14,3,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX2 =
 "sbgl__backend__vulkan_8c.html#a27a1d66d387c341163fe5b5d44a33a78":[24,0,3,0,0,46],
 "sbgl__backend__vulkan_8c.html#a2b337b495b8538a07f4009281b9799f7":[24,0,3,0,0,19],
 "sbgl__backend__vulkan_8c.html#a31c830f5455eb06ea21c3721292e633e":[24,0,3,0,0,81],
-"sbgl__backend__vulkan_8c.html#a3494ca892e7fe418a25c121c275278ba":[24,0,3,0,0,36],
-"sbgl__backend__vulkan_8c.html#a36cc5b21fbcbbf34ed31ee337ae3d6e6":[24,0,3,0,0,30],
-"sbgl__backend__vulkan_8c.html#a385552edc6845bd9fc3dfc17035fedfe":[24,0,3,0,0,70],
-"sbgl__backend__vulkan_8c.html#a4248a130792631b938856c786dd62eec":[24,0,3,0,0,82],
-"sbgl__backend__vulkan_8c.html#a4428399b1c1fe1d51a2d9de668f910c7":[24,0,3,0,0,71]
+"sbgl__backend__vulkan_8c.html#a3494ca892e7fe418a25c121c275278ba":[24,0,3,0,0,36]
 };

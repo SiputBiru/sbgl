@@ -129,7 +129,11 @@ var NAVTREEINDEX1 =
 "md_docs_2ROADMAP.html#thread-local-memory":[22,8,0],
 "md_docs_2ROADMAP.html#vertex-buffers--triangle-rendering":[22,4],
 "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html":[3],
+"md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#empty-chunk-skip--2026-12-21":[3,1,2],
+"md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#next-exposed-face-meshing":[3,1,3],
 "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#paired-performance":[3,1],
+"md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#post-merge-measurement":[3,1,0],
+"md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#serialized-phase-diagnostic":[3,1,1],
 "md_docs_2benchmarks_2voxel-deterministic-instances-2026-12-21.html#why-the-rendered-image-changes":[3,0],
 "md_docs_2benchmarks_2voxel-f1-generation-band-2026-12-20.html":[4],
 "md_docs_2benchmarks_2voxel-m1-pro-2026-12-19.html":[5],
@@ -245,9 +249,5 @@ var NAVTREEINDEX1 =
 "md_docs_2manual_2memory__management.html#context-encapsulated-lifecycles":[14,3],
 "md_docs_2manual_2memory__management.html#core-hierarchy-and-ownership":[14,0,0],
 "md_docs_2manual_2memory__management.html#dynamic-resource-management-markrewind":[14,5],
-"md_docs_2manual_2memory__management.html#memory-block-layout":[14,0,1],
-"md_docs_2manual_2memory__management.html#memory-properties-and-requirements":[14,4,1],
-"md_docs_2manual_2memory__management.html#memory-visualization":[14,0],
-"md_docs_2manual_2memory__management.html#ownership-transfer":[14,4,3],
-"md_docs_2manual_2memory__management.html#technical-summary-1":[14,6]
+"md_docs_2manual_2memory__management.html#memory-block-layout":[14,0,1]
 };

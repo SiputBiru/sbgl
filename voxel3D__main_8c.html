@@ -113,69 +113,71 @@ $(function(){initNavTree('voxel3D__main_8c.html',''); initResizable(true); });
 
 <p>Zero-Sync Infinite Voxel Engine Flagship Example (Refactored).  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="sbgl_8h_source.html">sbgl.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="sbgl__platform_8h_source.html">core/sbgl_platform.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="sbgl_8h_source.html">sbgl.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sbgl__camera_8h_source.html">sbgl_camera.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sbgl__math_8h_source.html">sbgl_math.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sbgl__voxel_8h_source.html">sbgl_voxel.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="voxel__benchmark_8h_source.html">voxel_benchmark.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="sbgl__platform_8h_source.html">core/sbgl_platform.h</a>&quot;</code><br />
-<code>#include &lt;stdio.h&gt;</code><br />
-<code>#include &quot;voxel3D_vert.h&quot;</code><br />
 <code>#include &quot;voxel3D_frag.h&quot;</code><br />
+<code>#include &quot;voxel3D_vert.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="voxel__benchmark_8h_source.html">voxel_benchmark.h</a>&quot;</code><br />
+<code>#include &lt;math.h&gt;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for voxel3D_main.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="voxel3D__main_8c__incl.png" border="0" usemap="#aexamples_2voxels_2voxel3D__main_8c" alt=""/></div>
 <map name="aexamples_2voxels_2voxel3D__main_8c" id="aexamples_2voxels_2voxel3D__main_8c">
-<area shape="rect" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="449,5,616,46"/>
-<area shape="rect" href="sbgl_8h.html" title="API for the SiputBiru Graphics Library (SBgl)." alt="" coords="150,315,206,341"/>
-<area shape="poly" title=" " alt="" coords="524,48,478,117,445,158,408,195,361,232,311,264,221,310,219,306,308,259,358,227,404,191,441,154,473,114,519,45"/>
-<area shape="rect" href="sbgl__math_8h.html" title="Single&#45;header math library for SBgl." alt="" coords="548,462,640,488"/>
-<area shape="poly" title=" " alt="" coords="538,46,593,447,588,447,533,47"/>
-<area shape="rect" href="sbgl__camera_8h.html" title="Camera system and batch collision math for SBgl." alt="" coords="571,168,676,193"/>
-<area shape="poly" title=" " alt="" coords="546,45,611,153,606,155,542,48"/>
-<area shape="rect" href="sbgl__voxel_8h.html" title="Public API for the SBgl voxel rendering system." alt="" coords="143,241,235,267"/>
-<area shape="poly" title=" " alt="" coords="449,40,329,62,277,78,242,96,219,125,204,160,196,195,192,226,187,225,191,194,199,158,215,122,239,92,274,73,327,57,448,35"/>
-<area shape="rect" href="voxel__benchmark_8h.html" title=" " alt="" coords="253,94,386,120"/>
-<area shape="poly" title=" " alt="" coords="480,49,367,91,365,86,479,44"/>
-<area shape="rect" href="sbgl__platform_8h.html" title="Internal Platform Abstraction Layer (HAL)." alt="" coords="358,315,497,341"/>
-<area shape="poly" title=" " alt="" coords="529,47,453,268,440,302,435,300,448,266,524,45"/>
-<area shape="rect" title=" " alt="" coords="620,94,680,120"/>
-<area shape="poly" title=" " alt="" coords="563,44,621,83,618,87,560,49"/>
-<area shape="rect" title=" " alt="" coords="704,94,810,120"/>
-<area shape="poly" title=" " alt="" coords="590,44,709,86,707,91,588,49"/>
-<area shape="rect" title=" " alt="" coords="834,94,941,120"/>
-<area shape="poly" title=" " alt="" coords="617,43,819,88,818,93,616,48"/>
-<area shape="rect" href="sbgl__types_8h.html" title=" " alt="" coords="381,389,474,414"/>
-<area shape="poly" title=" " alt="" coords="207,335,371,381,370,386,205,340"/>
-<area shape="rect" title=" " alt="" coords="240,536,313,562"/>
-<area shape="poly" title=" " alt="" coords="150,335,100,343,48,358,27,368,13,381,8,396,14,413,33,439,57,461,113,497,173,521,226,536,224,541,171,526,111,502,54,466,29,443,9,416,3,395,9,378,24,364,46,353,99,338,149,329"/>
-<area shape="rect" title=" " alt="" coords="429,536,492,562"/>
-<area shape="poly" title=" " alt="" coords="189,340,217,374,256,412,294,438,335,460,432,525,429,529,333,465,292,442,252,416,213,378,185,343"/>
-<area shape="rect" title=" " alt="" coords="23,389,90,414"/>
-<area shape="poly" title=" " alt="" coords="159,344,92,383,89,378,156,339"/>
-<area shape="rect" href="include_2sbgl__input_8h.html" title="Public input types and scancodes for SBgl." alt="" coords="232,462,322,488"/>
-<area shape="poly" title=" " alt="" coords="173,342,158,376,156,395,162,413,186,439,218,456,216,460,183,443,157,416,151,396,153,375,168,340"/>
-<area shape="poly" title=" " alt="" coords="417,417,302,527,298,523,413,413"/>
-<area shape="poly" title=" " alt="" coords="433,414,457,520,452,521,428,415"/>
-<area shape="poly" title=" " alt="" coords="457,412,553,453,551,458,455,417"/>
-<area shape="poly" title=" " alt="" coords="548,489,330,538,328,533,547,484"/>
-<area shape="poly" title=" " alt="" coords="573,491,498,531,496,526,570,486"/>
-<area shape="rect" title=" " alt="" coords="564,536,624,562"/>
-<area shape="poly" title=" " alt="" coords="597,488,597,520,591,520,591,488"/>
-<area shape="poly" title=" " alt="" coords="279,488,279,520,274,520,274,488"/>
-<area shape="poly" title=" " alt="" coords="309,486,416,528,414,532,307,491"/>
-<area shape="poly" title=" " alt="" coords="625,194,599,447,594,447,620,193"/>
-<area shape="poly" title=" " alt="" coords="190,268,185,300,179,299,184,267"/>
-<area shape="rect" href="sbgl__voxel__profile_8h.html" title=" " alt="" coords="226,168,394,193"/>
-<area shape="poly" title=" " alt="" coords="320,120,316,153,311,152,315,120"/>
-<area shape="poly" title=" " alt="" coords="291,196,224,235,221,231,288,192"/>
-<area shape="poly" title=" " alt="" coords="430,341,430,373,425,373,425,341"/>
-<area shape="poly" title=" " alt="" coords="359,342,305,360,279,374,256,391,234,413,220,435,215,459,222,487,234,507,250,524,246,528,230,510,217,489,210,459,215,433,229,410,252,387,276,369,303,355,357,337"/>
-<area shape="poly" title=" " alt="" coords="447,339,470,359,488,388,496,423,494,460,486,494,476,523,471,521,481,493,489,459,491,424,484,390,466,363,443,343"/>
-<area shape="rect" href="src_2core_2sbgl__input_8h.html" title="Internal Input Abstraction Layer (HAL)." alt="" coords="266,389,357,414"/>
-<area shape="poly" title=" " alt="" coords="409,343,345,383,342,378,406,339"/>
-<area shape="poly" title=" " alt="" coords="308,416,292,449,287,447,303,413"/>
+<area shape="rect" title="Zero&#45;Sync Infinite Voxel Engine Flagship Example (Refactored)." alt="" coords="502,5,669,46"/>
+<area shape="rect" href="sbgl__platform_8h.html" title="Internal Platform Abstraction Layer (HAL)." alt="" coords="80,315,218,341"/>
+<area shape="poly" title=" " alt="" coords="502,32,452,38,398,50,345,69,296,96,270,118,246,143,207,200,179,256,160,301,155,299,174,254,203,197,242,140,266,114,293,92,343,64,397,45,451,33,501,27"/>
+<area shape="rect" href="sbgl__math_8h.html" title="Single&#45;header math library for SBgl." alt="" coords="485,470,576,496"/>
+<area shape="poly" title=" " alt="" coords="582,47,570,106,563,179,563,329,555,398,541,455,536,454,550,397,557,329,557,179,564,105,577,46"/>
+<area shape="rect" title=" " alt="" coords="606,551,666,577"/>
+<area shape="poly" title=" " alt="" coords="613,45,652,79,695,128,714,156,730,187,740,219,744,253,744,403,742,425,736,446,716,484,690,517,664,543,661,539,686,514,711,481,731,444,737,424,739,403,739,253,735,220,725,189,710,159,691,131,649,83,610,49"/>
+<area shape="rect" href="sbgl_8h.html" title="API for the SiputBiru Graphics Library (SBgl)." alt="" coords="307,315,362,341"/>
+<area shape="poly" title=" " alt="" coords="502,31,456,37,408,49,361,68,320,96,303,117,294,142,291,170,293,198,306,254,324,300,319,302,301,256,287,199,286,170,289,141,299,115,317,92,359,63,406,44,455,32,501,26"/>
+<area shape="rect" href="sbgl__camera_8h.html" title="Camera system and batch collision math for SBgl." alt="" coords="598,168,703,193"/>
+<area shape="poly" title=" " alt="" coords="596,45,642,152,637,154,591,47"/>
+<area shape="rect" href="sbgl__voxel_8h.html" title="Public API for the SBgl voxel rendering system." alt="" coords="342,241,434,267"/>
+<area shape="poly" title=" " alt="" coords="574,48,544,95,518,147,506,170,486,195,459,218,430,236,427,231,456,214,482,191,502,167,513,145,539,93,570,45"/>
+<area shape="rect" title=" " alt="" coords="748,94,854,120"/>
+<area shape="poly" title=" " alt="" coords="640,44,755,86,753,91,638,49"/>
+<area shape="rect" title=" " alt="" coords="879,94,985,120"/>
+<area shape="poly" title=" " alt="" coords="670,43,864,87,863,93,669,49"/>
+<area shape="rect" href="voxel__benchmark_8h.html" title=" " alt="" coords="331,94,463,120"/>
+<area shape="poly" title=" " alt="" coords="539,49,441,90,439,85,537,44"/>
+<area shape="rect" title=" " alt="" coords="1009,94,1068,120"/>
+<area shape="poly" title=" " alt="" coords="670,35,817,58,994,91,993,96,816,63,669,41"/>
+<area shape="rect" href="sbgl__types_8h.html" title=" " alt="" coords="288,389,381,414"/>
+<area shape="poly" title=" " alt="" coords="182,339,290,380,288,385,180,344"/>
+<area shape="rect" title=" " alt="" coords="331,551,405,577"/>
+<area shape="poly" title=" " alt="" coords="162,339,348,538,344,541,158,343"/>
+<area shape="rect" title=" " alt="" coords="143,551,206,577"/>
+<area shape="poly" title=" " alt="" coords="82,344,42,361,25,374,12,390,8,401,12,414,21,442,31,462,66,501,97,524,130,542,128,547,94,529,62,505,26,465,16,444,7,415,3,401,7,387,22,370,40,357,80,339"/>
+<area shape="rect" href="src_2core_2sbgl__input_8h.html" title="Internal Input Abstraction Layer (HAL)." alt="" coords="21,389,112,414"/>
+<area shape="poly" title=" " alt="" coords="137,343,94,380,90,376,133,339"/>
+<area shape="poly" title=" " alt="" coords="340,414,365,535,360,536,334,415"/>
+<area shape="poly" title=" " alt="" coords="326,417,243,505,202,543,198,539,239,501,322,413"/>
+<area shape="poly" title=" " alt="" coords="366,412,488,461,486,466,364,417"/>
+<area shape="poly" title=" " alt="" coords="507,498,408,546,405,542,504,494"/>
+<area shape="poly" title=" " alt="" coords="485,497,222,555,221,550,484,492"/>
+<area shape="poly" title=" " alt="" coords="548,494,609,539,606,544,545,498"/>
+<area shape="rect" href="include_2sbgl__input_8h.html" title="Public input types and scancodes for SBgl." alt="" coords="119,462,230,503"/>
+<area shape="poly" title=" " alt="" coords="85,413,137,451,134,455,81,417"/>
+<area shape="poly" title=" " alt="" coords="224,501,325,542,323,547,222,506"/>
+<area shape="poly" title=" " alt="" coords="177,503,177,535,172,535,172,503"/>
+<area shape="poly" title=" " alt="" coords="337,341,337,373,332,373,332,341"/>
+<area shape="poly" title=" " alt="" coords="354,339,377,359,396,388,404,428,402,469,393,507,382,538,377,536,388,505,397,468,399,428,391,390,373,363,350,343"/>
+<area shape="poly" title=" " alt="" coords="307,338,261,353,206,378,152,415,129,437,110,464,104,482,110,502,124,523,143,540,139,544,120,526,106,504,99,482,106,461,125,434,148,411,203,374,259,348,306,333"/>
+<area shape="poly" title=" " alt="" coords="324,343,207,454,204,450,320,339"/>
+<area shape="rect" title=" " alt="" coords="456,389,523,414"/>
+<area shape="poly" title=" " alt="" coords="362,339,450,379,448,384,360,344"/>
+<area shape="poly" title=" " alt="" coords="651,195,628,288,608,352,581,416,553,459,548,456,576,413,603,350,623,287,646,193"/>
+<area shape="poly" title=" " alt="" coords="381,269,355,304,351,301,377,266"/>
+<area shape="rect" href="sbgl__voxel__profile_8h.html" title=" " alt="" coords="304,168,472,193"/>
+<area shape="poly" title=" " alt="" coords="398,120,394,153,389,152,393,120"/>
+<area shape="poly" title=" " alt="" coords="391,194,391,226,385,226,385,194"/>
 </map>
 </div>
 </div>
@@ -216,322 +218,362 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="voxel3D__main_8c_source.html#l00026">26</a> of file <a class="el" href="voxel3D__main_8c_source.html">voxel3D_main.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   26</span>                                {</div>
-<div class="line"><span class="lineno">   27</span>    <a class="code hl_struct" href="structVoxelBenchmarkOptions.html">VoxelBenchmarkOptions</a> benchmarkOptions;</div>
-<div class="line"><span class="lineno">   28</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#ac83be09925eccdd32857a5d170ea3541">voxel_benchmark_parse</a>(argc, argv, &amp;benchmarkOptions)) {</div>
-<div class="line"><span class="lineno">   29</span>        fprintf(stderr, <span class="stringliteral">&quot;Usage: %s [--benchmark [--warmup N] [--stationary N] &quot;</span></div>
-<div class="line"><span class="lineno">   30</span>                <span class="stringliteral">&quot;[--moving N] [--csv FILE] [--validation] &quot;</span></div>
-<div class="line"><span class="lineno">   31</span>                <span class="stringliteral">&quot;[--scenario original|forward|reverse] &quot;</span></div>
-<div class="line"><span class="lineno">   32</span>                <span class="stringliteral">&quot;[--generation-mode uncapped|view-first-16] &quot;</span></div>
-<div class="line"><span class="lineno">   33</span>                <span class="stringliteral">&quot;[--voxel-staging interleaved|batched]]\n&quot;</span>, argv[0]);</div>
-<div class="line"><span class="lineno">   34</span>        <span class="keywordflow">return</span> 2;</div>
-<div class="line"><span class="lineno">   35</span>    }</div>
-<div class="line"><span class="lineno">   36</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">   37</span><span class="comment">     * Initialize the SBgl framework with a standard window configuration.</span></div>
-<div class="line"><span class="lineno">   38</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">   39</span>    <a class="code hl_struct" href="structsbgl__InitConfig.html">sbgl_InitConfig</a> initConfig = <a class="code hl_define" href="sbgl__types_8h.html#a1e7fd49b8745d6b0b93a198ab18dc439">sbgl_DefaultInitConfig</a>;</div>
-<div class="line"><span class="lineno">   40</span>    initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#a43f46f49f33b17003e7ef14726e006c0">windowWidth</a> = 1280;</div>
-<div class="line"><span class="lineno">   41</span>    initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#aa73dc13c0e3630f9c03a6ab4c683cda1">windowHeight</a> = 720;</div>
-<div class="line"><span class="lineno">   42</span>    initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#a72b6858cc9a42c4dd74d072d5e31eeb5">windowTitle</a> = <span class="stringliteral">&quot;SBgl Zero-Sync Infinite Voxels&quot;</span>;</div>
-<div class="line"><span class="lineno">   43</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>)</div>
-<div class="line"><span class="lineno">   44</span>        initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#aac64da33010a0ff65120ce9ee7fb2de7">enableValidation</a> = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a1d27a038849b6dd7842761eb84e4a9fd">validation</a>;</div>
-<div class="line"><span class="lineno">   45</span>    <span class="comment">/* Platform clocks do not depend on a window, so initialization can be timed too. */</span></div>
-<div class="line"><span class="lineno">   46</span>    uint64_t initStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl__platform_8h.html#a24c890daed1fb53c811b8f27fb78b3c3">sbgl_os_GetPerfCount</a>(NULL) : 0;</div>
-<div class="line"><span class="lineno">   47</span>    <a class="code hl_struct" href="structsbgl__InitResult.html">sbgl_InitResult</a> res = <a class="code hl_function" href="sbgl_8h.html#a4cff7c0f32f61c8dd92b73a9254f95b6">sbgl_InitWithConfig</a>(&amp;initConfig);</div>
-<div class="line"><span class="lineno">   48</span>    uint64_t initEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl__platform_8h.html#a24c890daed1fb53c811b8f27fb78b3c3">sbgl_os_GetPerfCount</a>(NULL) : 0;</div>
-<div class="line"><span class="lineno">   49</span>    <span class="keywordflow">if</span> (res.<a class="code hl_variable" href="structsbgl__InitResult.html#adb741edec752f941f5a96b470a3522f3">error</a> != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">   50</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">   51</span>    }</div>
-<div class="line"><span class="lineno">   52</span>    <a class="code hl_struct" href="structsbgl__Context.html">sbgl_Context</a>* ctx = res.<a class="code hl_variable" href="structsbgl__InitResult.html#a556749636ed3061f7bffa5f034cae94e">ctx</a>;</div>
-<div class="line"><span class="lineno">   53</span>    <span class="keywordtype">double</span> initMs = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a></div>
-<div class="line"><span class="lineno">   54</span>      ? (double)(initEnd - initStart) * 1000.0 / (double)<a class="code hl_function" href="sbgl__platform_8h.html#a595fe71a95ebd87d10a8422ae8637689">sbgl_os_GetPerfFreq</a>(NULL) : 0.0;</div>
-<div class="line"><span class="lineno">   55</span>    <span class="keywordtype">double</span> setupStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">   56</span> </div>
-<div class="line"><span class="lineno">   57</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">   58</span><span class="comment">     * Create the voxel system. This encapsulates all GPU resource management,</span></div>
-<div class="line"><span class="lineno">   59</span><span class="comment">     * compute pipelines, and chunk management logic.</span></div>
-<div class="line"><span class="lineno">   60</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">   61</span>    <a class="code hl_struct" href="structsbgl__VoxelConfig.html">sbgl_VoxelConfig</a> vConfig = { .max_slots = 256, .chunk_radius = 3,</div>
-<div class="line"><span class="lineno">   62</span>                                 .enable_telemetry = !benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>,</div>
-<div class="line"><span class="lineno">   63</span>                                 .batched_staging = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a3bb7df89716c642d68ca76a3dd6daccc">staging</a> == <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#a9967a5ed8454a188f5a0926ac59524a6a8d9152843bd2f350d052c738fe781f13">VOXEL_STAGING_BATCHED</a> };</div>
-<div class="line"><span class="lineno">   64</span>    <a class="code hl_struct" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a>* voxelSys = <a class="code hl_function" href="sbgl__voxel_8h.html#ac8f9c1b283a72e4bcf80d87d4f1f9752">sbgl_Voxel_Create</a>(ctx, &amp;vConfig);</div>
-<div class="line"><span class="lineno">   65</span> </div>
-<div class="line"><span class="lineno">   66</span>    <span class="keywordflow">if</span> (!voxelSys) {</div>
-<div class="line"><span class="lineno">   67</span>        fprintf(stderr, <span class="stringliteral">&quot;Failed to initialize VoxelSystem\n&quot;</span>);</div>
-<div class="line"><span class="lineno">   68</span>        <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">   69</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">   70</span>    }</div>
-<div class="line"><span class="lineno">   71</span> </div>
-<div class="line"><span class="lineno">   72</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">   73</span><span class="comment">     * Load the shaders for the final rendering pass.</span></div>
-<div class="line"><span class="lineno">   74</span><span class="comment">     * Note: The compute shaders are managed internally by the voxel system.</span></div>
-<div class="line"><span class="lineno">   75</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">   76</span>    <a class="code hl_typedef" href="sbgl__types_8h.html#aa245fe291f7627774419f31b47fd5eb2">sbgl_Shader</a> vertShader =</div>
-<div class="line"><span class="lineno">   77</span>        <a class="code hl_function" href="sbgl_8h.html#a6d127cd2c2aa2f93aff1a9c5693b6c2a">sbgl_LoadShader</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#aaf011aad1502a6809a44c9e8d22438f9a9bce1bb87a6e932afe8b9bb0b3b47922">SBGL_SHADER_STAGE_VERTEX</a>, (<span class="keyword">const</span> uint32_t*)voxel3D_vert_spv, voxel3D_vert_spv_len);</div>
-<div class="line"><span class="lineno">   78</span>    <a class="code hl_typedef" href="sbgl__types_8h.html#aa245fe291f7627774419f31b47fd5eb2">sbgl_Shader</a> fragShader =</div>
-<div class="line"><span class="lineno">   79</span>        <a class="code hl_function" href="sbgl_8h.html#a6d127cd2c2aa2f93aff1a9c5693b6c2a">sbgl_LoadShader</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#aaf011aad1502a6809a44c9e8d22438f9a1dfbb217e637e27adca4a5b8914455b1">SBGL_SHADER_STAGE_FRAGMENT</a>, (<span class="keyword">const</span> uint32_t*)voxel3D_frag_spv, voxel3D_frag_spv_len);</div>
+<p class="definition">Definition at line <a class="el" href="voxel3D__main_8c_source.html#l00027">27</a> of file <a class="el" href="voxel3D__main_8c_source.html">voxel3D_main.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   27</span>                                {</div>
+<div class="line"><span class="lineno">   28</span>  <a class="code hl_struct" href="structVoxelBenchmarkOptions.html">VoxelBenchmarkOptions</a> benchmarkOptions;</div>
+<div class="line"><span class="lineno">   29</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#ac83be09925eccdd32857a5d170ea3541">voxel_benchmark_parse</a>(argc, argv, &amp;benchmarkOptions)) {</div>
+<div class="line"><span class="lineno">   30</span>    fprintf(stderr,</div>
+<div class="line"><span class="lineno">   31</span>            <span class="stringliteral">&quot;Usage: %s [--benchmark [--warmup N] [--stationary N] &quot;</span></div>
+<div class="line"><span class="lineno">   32</span>            <span class="stringliteral">&quot;[--moving N] [--csv FILE] [--validation] &quot;</span></div>
+<div class="line"><span class="lineno">   33</span>            <span class="stringliteral">&quot;[--scenario original|forward|reverse] &quot;</span></div>
+<div class="line"><span class="lineno">   34</span>            <span class="stringliteral">&quot;[--generation-mode uncapped|view-first-16] &quot;</span></div>
+<div class="line"><span class="lineno">   35</span>            <span class="stringliteral">&quot;[--voxel-staging interleaved|batched]]\n&quot;</span>,</div>
+<div class="line"><span class="lineno">   36</span>            argv[0]);</div>
+<div class="line"><span class="lineno">   37</span>    <span class="keywordflow">return</span> 2;</div>
+<div class="line"><span class="lineno">   38</span>  }</div>
+<div class="line"><span class="lineno">   39</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">   40</span><span class="comment">   * Initialize the SBgl framework with a standard window configuration.</span></div>
+<div class="line"><span class="lineno">   41</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">   42</span>  <a class="code hl_struct" href="structsbgl__InitConfig.html">sbgl_InitConfig</a> initConfig = <a class="code hl_define" href="sbgl__types_8h.html#a1e7fd49b8745d6b0b93a198ab18dc439">sbgl_DefaultInitConfig</a>;</div>
+<div class="line"><span class="lineno">   43</span>  initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#a43f46f49f33b17003e7ef14726e006c0">windowWidth</a> = 1280;</div>
+<div class="line"><span class="lineno">   44</span>  initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#aa73dc13c0e3630f9c03a6ab4c683cda1">windowHeight</a> = 720;</div>
+<div class="line"><span class="lineno">   45</span>  initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#a72b6858cc9a42c4dd74d072d5e31eeb5">windowTitle</a> = <span class="stringliteral">&quot;SBgl Zero-Sync Infinite Voxels&quot;</span>;</div>
+<div class="line"><span class="lineno">   46</span>  <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>)</div>
+<div class="line"><span class="lineno">   47</span>    initConfig.<a class="code hl_variable" href="structsbgl__InitConfig.html#aac64da33010a0ff65120ce9ee7fb2de7">enableValidation</a> = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a1d27a038849b6dd7842761eb84e4a9fd">validation</a>;</div>
+<div class="line"><span class="lineno">   48</span>  <span class="comment">/* Platform clocks do not depend on a window, so initialization can be timed</span></div>
+<div class="line"><span class="lineno">   49</span><span class="comment">   * too. */</span></div>
+<div class="line"><span class="lineno">   50</span>  uint64_t initStart =</div>
+<div class="line"><span class="lineno">   51</span>      benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl__platform_8h.html#a24c890daed1fb53c811b8f27fb78b3c3">sbgl_os_GetPerfCount</a>(NULL) : 0;</div>
+<div class="line"><span class="lineno">   52</span>  <a class="code hl_struct" href="structsbgl__InitResult.html">sbgl_InitResult</a> res = <a class="code hl_function" href="sbgl_8h.html#a4cff7c0f32f61c8dd92b73a9254f95b6">sbgl_InitWithConfig</a>(&amp;initConfig);</div>
+<div class="line"><span class="lineno">   53</span>  uint64_t initEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl__platform_8h.html#a24c890daed1fb53c811b8f27fb78b3c3">sbgl_os_GetPerfCount</a>(NULL) : 0;</div>
+<div class="line"><span class="lineno">   54</span>  <span class="keywordflow">if</span> (res.<a class="code hl_variable" href="structsbgl__InitResult.html#adb741edec752f941f5a96b470a3522f3">error</a> != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a>) {</div>
+<div class="line"><span class="lineno">   55</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">   56</span>  }</div>
+<div class="line"><span class="lineno">   57</span>  <a class="code hl_struct" href="structsbgl__Context.html">sbgl_Context</a> *ctx = res.<a class="code hl_variable" href="structsbgl__InitResult.html#a556749636ed3061f7bffa5f034cae94e">ctx</a>;</div>
+<div class="line"><span class="lineno">   58</span>  <span class="keywordtype">double</span> initMs = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a></div>
+<div class="line"><span class="lineno">   59</span>                      ? (double)(initEnd - initStart) * 1000.0 /</div>
+<div class="line"><span class="lineno">   60</span>                            (double)<a class="code hl_function" href="sbgl__platform_8h.html#a595fe71a95ebd87d10a8422ae8637689">sbgl_os_GetPerfFreq</a>(NULL)</div>
+<div class="line"><span class="lineno">   61</span>                      : 0.0;</div>
+<div class="line"><span class="lineno">   62</span>  <span class="keywordtype">double</span> setupStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
+<div class="line"><span class="lineno">   63</span> </div>
+<div class="line"><span class="lineno">   64</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">   65</span><span class="comment">   * Create the voxel system. This encapsulates all GPU resource management,</span></div>
+<div class="line"><span class="lineno">   66</span><span class="comment">   * compute pipelines, and chunk management logic.</span></div>
+<div class="line"><span class="lineno">   67</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">   68</span>  <a class="code hl_struct" href="structsbgl__VoxelConfig.html">sbgl_VoxelConfig</a> vConfig = {.max_slots = 256,</div>
+<div class="line"><span class="lineno">   69</span>                              .chunk_radius = 3,</div>
+<div class="line"><span class="lineno">   70</span>                              .enable_telemetry = !benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>,</div>
+<div class="line"><span class="lineno">   71</span>                              .batched_staging = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a3bb7df89716c642d68ca76a3dd6daccc">staging</a> ==</div>
+<div class="line"><span class="lineno">   72</span>                                                 <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#a9967a5ed8454a188f5a0926ac59524a6a8d9152843bd2f350d052c738fe781f13">VOXEL_STAGING_BATCHED</a>};</div>
+<div class="line"><span class="lineno">   73</span>  <a class="code hl_struct" href="structsbgl__VoxelSystem.html">sbgl_VoxelSystem</a> *voxelSys = <a class="code hl_function" href="sbgl__voxel_8h.html#ac8f9c1b283a72e4bcf80d87d4f1f9752">sbgl_Voxel_Create</a>(ctx, &amp;vConfig);</div>
+<div class="line"><span class="lineno">   74</span> </div>
+<div class="line"><span class="lineno">   75</span>  <span class="keywordflow">if</span> (!voxelSys) {</div>
+<div class="line"><span class="lineno">   76</span>    fprintf(stderr, <span class="stringliteral">&quot;Failed to initialize VoxelSystem\n&quot;</span>);</div>
+<div class="line"><span class="lineno">   77</span>    <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">   78</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">   79</span>  }</div>
 <div class="line"><span class="lineno">   80</span> </div>
-<div class="line"><span class="lineno">   81</span>    <span class="keywordflow">if</span> (vertShader == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a> || fragShader == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
-<div class="line"><span class="lineno">   82</span>        fprintf(stderr, <span class="stringliteral">&quot;Failed to load graphics shaders\n&quot;</span>);</div>
-<div class="line"><span class="lineno">   83</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
-<div class="line"><span class="lineno">   84</span>        <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">   85</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">   86</span>    }</div>
-<div class="line"><span class="lineno">   87</span> </div>
-<div class="line"><span class="lineno">   88</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">   89</span><span class="comment">     * Configure the graphics pipeline for voxel rendering.</span></div>
-<div class="line"><span class="lineno">   90</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">   91</span>    <a class="code hl_typedef" href="sbgl__types_8h.html#ab841901dacda3bea95726b880df3adb8">sbgl_Pipeline</a> renderPipe = <a class="code hl_function" href="sbgl_8h.html#a606160bcf76a3dc5f3bb8ac1e429decb">sbgl_CreatePipeline</a>(</div>
-<div class="line"><span class="lineno">   92</span>        ctx,</div>
-<div class="line"><span class="lineno">   93</span>        &amp;(<a class="code hl_struct" href="structsbgl__PipelineConfig.html">sbgl_PipelineConfig</a>){ .vertexShader = vertShader, .fragmentShader = fragShader }</div>
-<div class="line"><span class="lineno">   94</span>    );</div>
-<div class="line"><span class="lineno">   95</span> </div>
-<div class="line"><span class="lineno">   96</span>    <span class="keywordflow">if</span> (renderPipe == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
-<div class="line"><span class="lineno">   97</span>        fprintf(stderr, <span class="stringliteral">&quot;Failed to create graphics pipeline\n&quot;</span>);</div>
-<div class="line"><span class="lineno">   98</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
-<div class="line"><span class="lineno">   99</span>        <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">  100</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  101</span>    }</div>
-<div class="line"><span class="lineno">  102</span> </div>
-<div class="line"><span class="lineno">  103</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  104</span><span class="comment">     * Create a simple index buffer for the unit cube.</span></div>
-<div class="line"><span class="lineno">  105</span><span class="comment">     * This is used as the geometry template for all voxel instances.</span></div>
-<div class="line"><span class="lineno">  106</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">  107</span>    uint32_t idxs[36];</div>
-<div class="line"><span class="lineno">  108</span>    <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; 36; i++)</div>
-<div class="line"><span class="lineno">  109</span>        idxs[i] = i;</div>
-<div class="line"><span class="lineno">  110</span>    <a class="code hl_typedef" href="sbgl__types_8h.html#aa16e95fe0eb5fd1f7c1068e20a29a888">sbgl_Buffer</a> iBuf = <a class="code hl_function" href="sbgl_8h.html#af40bb1ff6d81816a137876aa33f977c6">sbgl_CreateBuffer</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda039e169090d8278b9871acab6c8650df">SBGL_BUFFER_USAGE_INDEX</a>, <span class="keyword">sizeof</span>(idxs), idxs);</div>
-<div class="line"><span class="lineno">  111</span>    <span class="keywordflow">if</span> (iBuf == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
-<div class="line"><span class="lineno">  112</span>        fprintf(stderr, <span class="stringliteral">&quot;Failed to create index buffer\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  113</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
-<div class="line"><span class="lineno">  114</span>        <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
-<div class="line"><span class="lineno">  115</span>        <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
-<div class="line"><span class="lineno">  116</span>        <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
-<div class="line"><span class="lineno">  117</span>        <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">  118</span>        <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  119</span>    }</div>
-<div class="line"><span class="lineno">  120</span> </div>
-<div class="line"><span class="lineno">  121</span>    <a class="code hl_struct" href="structVoxelBenchmark.html">VoxelBenchmark</a> benchmark = { 0 };</div>
-<div class="line"><span class="lineno">  122</span>    <span class="keywordtype">double</span> setupMs = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? (<a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) - setupStart) * 1000.0 : 0.0;</div>
-<div class="line"><span class="lineno">  123</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
-<div class="line"><span class="lineno">  124</span>        <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#ae8094602bb42a7973fccac3e25ff7d67">voxel_benchmark_init</a>(&amp;benchmark, &amp;benchmarkOptions)) {</div>
-<div class="line"><span class="lineno">  125</span>            fprintf(stderr, <span class="stringliteral">&quot;Failed to allocate benchmark samples\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  126</span>            <a class="code hl_function" href="sbgl_8h.html#ad31330828b674339c58edc4d5536fbf9">sbgl_DeviceWaitIdle</a>(ctx);</div>
-<div class="line"><span class="lineno">  127</span>            <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
-<div class="line"><span class="lineno">  128</span>            <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
-<div class="line"><span class="lineno">  129</span>            <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
-<div class="line"><span class="lineno">  130</span>            <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
-<div class="line"><span class="lineno">  131</span>            <a class="code hl_function" href="sbgl_8h.html#aa5669638ad915ea5af77fed3838556d9">sbgl_DestroyBuffer</a>(ctx, iBuf);</div>
-<div class="line"><span class="lineno">  132</span>            <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">  133</span>            <span class="keywordflow">return</span> 1;</div>
-<div class="line"><span class="lineno">  134</span>        }</div>
-<div class="line"><span class="lineno">  135</span>        <a class="code hl_function" href="sbgl__voxel_8c.html#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel_profile_enable</a>(voxelSys);</div>
-<div class="line"><span class="lineno">  136</span>    }</div>
-<div class="line"><span class="lineno">  137</span> </div>
-<div class="line"><span class="lineno">  138</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  139</span><span class="comment">     * Setup the interactive camera system.</span></div>
-<div class="line"><span class="lineno">  140</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">  141</span>    <a class="code hl_struct" href="structsbgl__Camera.html">sbgl_Camera</a> camera = <a class="code hl_function" href="sbgl__camera_8h.html#a404ffc0643c3ac6b97ae77eae74bb281">sbgl_CameraPerspective</a>(0.8f, 1280.0f / 720.0f, 0.1f, 10000.0f);</div>
-<div class="line"><span class="lineno">  142</span>    camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0.0f, 400.0f, -800.0f);</div>
-<div class="line"><span class="lineno">  143</span>    camera.<a class="code hl_variable" href="structsbgl__Camera.html#a54c5eceebad7014aa89a75f3ed970b46">target</a> = <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0.0f, 128.0f, 0.0f);</div>
-<div class="line"><span class="lineno">  144</span> </div>
-<div class="line"><span class="lineno">  145</span>    <span class="keywordtype">float</span> pitch = -0.4f, yaw = <a class="code hl_define" href="sbgl__math_8h.html#a9f70d5e1826da0c3907992d19459f0a4">SBGL_PI</a> / 2.0f;</div>
-<div class="line"><span class="lineno">  146</span>    uint32_t movementStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a20d6f6615e526ab73d4092ed4e414eee">warmup</a> + benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a39aa47679bb023e0d71d86b33bc885f0">stationary</a>;</div>
-<div class="line"><span class="lineno">  147</span>    <span class="keywordtype">bool</span> mouseLocked = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  148</span>    <span class="keywordtype">float</span> moveSpeed = 400.0f, sensitivity = 0.005f;</div>
-<div class="line"><span class="lineno">  149</span>    <span class="keywordtype">double</span> lastTime = <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx);</div>
+<div class="line"><span class="lineno">   81</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">   82</span><span class="comment">   * Load the shaders for the final rendering pass.</span></div>
+<div class="line"><span class="lineno">   83</span><span class="comment">   * Note: The compute shaders are managed internally by the voxel system.</span></div>
+<div class="line"><span class="lineno">   84</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">   85</span>  <a class="code hl_typedef" href="sbgl__types_8h.html#aa245fe291f7627774419f31b47fd5eb2">sbgl_Shader</a> vertShader =</div>
+<div class="line"><span class="lineno">   86</span>      <a class="code hl_function" href="sbgl_8h.html#a6d127cd2c2aa2f93aff1a9c5693b6c2a">sbgl_LoadShader</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#aaf011aad1502a6809a44c9e8d22438f9a9bce1bb87a6e932afe8b9bb0b3b47922">SBGL_SHADER_STAGE_VERTEX</a>,</div>
+<div class="line"><span class="lineno">   87</span>                      (<span class="keyword">const</span> uint32_t *)voxel3D_vert_spv, voxel3D_vert_spv_len);</div>
+<div class="line"><span class="lineno">   88</span>  <a class="code hl_typedef" href="sbgl__types_8h.html#aa245fe291f7627774419f31b47fd5eb2">sbgl_Shader</a> fragShader =</div>
+<div class="line"><span class="lineno">   89</span>      <a class="code hl_function" href="sbgl_8h.html#a6d127cd2c2aa2f93aff1a9c5693b6c2a">sbgl_LoadShader</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#aaf011aad1502a6809a44c9e8d22438f9a1dfbb217e637e27adca4a5b8914455b1">SBGL_SHADER_STAGE_FRAGMENT</a>,</div>
+<div class="line"><span class="lineno">   90</span>                      (<span class="keyword">const</span> uint32_t *)voxel3D_frag_spv, voxel3D_frag_spv_len);</div>
+<div class="line"><span class="lineno">   91</span> </div>
+<div class="line"><span class="lineno">   92</span>  <span class="keywordflow">if</span> (vertShader == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a> || fragShader == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
+<div class="line"><span class="lineno">   93</span>    fprintf(stderr, <span class="stringliteral">&quot;Failed to load graphics shaders\n&quot;</span>);</div>
+<div class="line"><span class="lineno">   94</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
+<div class="line"><span class="lineno">   95</span>    <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">   96</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">   97</span>  }</div>
+<div class="line"><span class="lineno">   98</span> </div>
+<div class="line"><span class="lineno">   99</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  100</span><span class="comment">   * Configure the graphics pipeline for voxel rendering.</span></div>
+<div class="line"><span class="lineno">  101</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">  102</span>  <a class="code hl_typedef" href="sbgl__types_8h.html#ab841901dacda3bea95726b880df3adb8">sbgl_Pipeline</a> renderPipe = <a class="code hl_function" href="sbgl_8h.html#a606160bcf76a3dc5f3bb8ac1e429decb">sbgl_CreatePipeline</a>(</div>
+<div class="line"><span class="lineno">  103</span>      ctx, &amp;(<a class="code hl_struct" href="structsbgl__PipelineConfig.html">sbgl_PipelineConfig</a>){.vertexShader = vertShader,</div>
+<div class="line"><span class="lineno">  104</span>                                  .fragmentShader = fragShader});</div>
+<div class="line"><span class="lineno">  105</span> </div>
+<div class="line"><span class="lineno">  106</span>  <span class="keywordflow">if</span> (renderPipe == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
+<div class="line"><span class="lineno">  107</span>    fprintf(stderr, <span class="stringliteral">&quot;Failed to create graphics pipeline\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  108</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  109</span>    <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">  110</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  111</span>  }</div>
+<div class="line"><span class="lineno">  112</span> </div>
+<div class="line"><span class="lineno">  113</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  114</span><span class="comment">   * Create a simple index buffer for the unit cube.</span></div>
+<div class="line"><span class="lineno">  115</span><span class="comment">   * This is used as the geometry template for all voxel instances.</span></div>
+<div class="line"><span class="lineno">  116</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">  117</span>  uint32_t idxs[36];</div>
+<div class="line"><span class="lineno">  118</span>  <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; 36; i++)</div>
+<div class="line"><span class="lineno">  119</span>    idxs[i] = i;</div>
+<div class="line"><span class="lineno">  120</span>  <a class="code hl_typedef" href="sbgl__types_8h.html#aa16e95fe0eb5fd1f7c1068e20a29a888">sbgl_Buffer</a> iBuf =</div>
+<div class="line"><span class="lineno">  121</span>      <a class="code hl_function" href="sbgl_8h.html#af40bb1ff6d81816a137876aa33f977c6">sbgl_CreateBuffer</a>(ctx, <a class="code hl_enumvalue" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda039e169090d8278b9871acab6c8650df">SBGL_BUFFER_USAGE_INDEX</a>, <span class="keyword">sizeof</span>(idxs), idxs);</div>
+<div class="line"><span class="lineno">  122</span>  <span class="keywordflow">if</span> (iBuf == <a class="code hl_define" href="sbgl__types_8h.html#ae276a772aef1b1c1cde24a07b67b9b09">SBGL_INVALID_HANDLE</a>) {</div>
+<div class="line"><span class="lineno">  123</span>    fprintf(stderr, <span class="stringliteral">&quot;Failed to create index buffer\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  124</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  125</span>    <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
+<div class="line"><span class="lineno">  126</span>    <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
+<div class="line"><span class="lineno">  127</span>    <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
+<div class="line"><span class="lineno">  128</span>    <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">  129</span>    <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  130</span>  }</div>
+<div class="line"><span class="lineno">  131</span> </div>
+<div class="line"><span class="lineno">  132</span>  <a class="code hl_struct" href="structVoxelBenchmark.html">VoxelBenchmark</a> benchmark = {0};</div>
+<div class="line"><span class="lineno">  133</span>  <span class="keywordtype">double</span> setupMs = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a></div>
+<div class="line"><span class="lineno">  134</span>                       ? (<a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) - setupStart) * 1000.0</div>
+<div class="line"><span class="lineno">  135</span>                       : 0.0;</div>
+<div class="line"><span class="lineno">  136</span>  <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
+<div class="line"><span class="lineno">  137</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#ae8094602bb42a7973fccac3e25ff7d67">voxel_benchmark_init</a>(&amp;benchmark, &amp;benchmarkOptions)) {</div>
+<div class="line"><span class="lineno">  138</span>      fprintf(stderr, <span class="stringliteral">&quot;Failed to allocate benchmark samples\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  139</span>      <a class="code hl_function" href="sbgl_8h.html#ad31330828b674339c58edc4d5536fbf9">sbgl_DeviceWaitIdle</a>(ctx);</div>
+<div class="line"><span class="lineno">  140</span>      <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  141</span>      <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
+<div class="line"><span class="lineno">  142</span>      <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
+<div class="line"><span class="lineno">  143</span>      <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
+<div class="line"><span class="lineno">  144</span>      <a class="code hl_function" href="sbgl_8h.html#aa5669638ad915ea5af77fed3838556d9">sbgl_DestroyBuffer</a>(ctx, iBuf);</div>
+<div class="line"><span class="lineno">  145</span>      <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">  146</span>      <span class="keywordflow">return</span> 1;</div>
+<div class="line"><span class="lineno">  147</span>    }</div>
+<div class="line"><span class="lineno">  148</span>    <a class="code hl_function" href="sbgl__voxel_8c.html#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel_profile_enable</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  149</span>  }</div>
 <div class="line"><span class="lineno">  150</span> </div>
-<div class="line"><span class="lineno">  151</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
-<div class="line"><span class="lineno">  152</span>        printf(<span class="stringliteral">&quot;--- Voxel Controls ---\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  153</span>        printf(<span class="stringliteral">&quot;W/A/S/D: Move\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  154</span>        printf(<span class="stringliteral">&quot;Q/E: Vertical Move\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  155</span>        printf(<span class="stringliteral">&quot;TAB: Lock/Unlock Mouse\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  156</span>        printf(<span class="stringliteral">&quot;ESC: Exit\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  157</span>        printf(<span class="stringliteral">&quot;----------------------\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  158</span>    }</div>
-<div class="line"><span class="lineno">  159</span> </div>
-<div class="line"><span class="lineno">  160</span>    uint32_t benchmarkFrame = 0, skippedFrames = 0;</div>
-<div class="line"><span class="lineno">  161</span>    <span class="keywordtype">bool</span> benchmarkOk = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  162</span>    <span class="keywordflow">while</span> (!<a class="code hl_function" href="sbgl_8h.html#a462685de5f942231920818b330ec6718">sbgl_WindowShouldClose</a>(ctx) &amp;&amp;</div>
-<div class="line"><span class="lineno">  163</span>           (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> || benchmarkFrame &lt; benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>)) {</div>
-<div class="line"><span class="lineno">  164</span>        <span class="keywordtype">double</span> currentTime = <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx);</div>
-<div class="line"><span class="lineno">  165</span>        <span class="keywordtype">float</span> dt = (float)(currentTime - lastTime);</div>
-<div class="line"><span class="lineno">  166</span>        lastTime = currentTime;</div>
-<div class="line"><span class="lineno">  167</span> </div>
-<div class="line"><span class="lineno">  168</span>        <span class="comment">/* Ensure event polling and GPU command buffer start happen before input query */</span></div>
-<div class="line"><span class="lineno">  169</span>        <a class="code hl_function" href="sbgl_8h.html#aa67b5f075dc291ef0edf00baadb3dc99">sbgl_BeginCompute</a>(ctx);</div>
-<div class="line"><span class="lineno">  170</span>        <span class="keywordtype">double</span> afterBegin = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">  171</span> </div>
-<div class="line"><span class="lineno">  172</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
-<div class="line"><span class="lineno">  173</span>            <a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> completed;</div>
-<div class="line"><span class="lineno">  174</span>            <span class="keywordtype">bool</span> hasCompleted;</div>
-<div class="line"><span class="lineno">  175</span>            <span class="keywordflow">if</span> (!<a class="code hl_function" href="sbgl__voxel_8c.html#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel_profile_begin</a>(voxelSys, benchmarkFrame, &amp;completed, &amp;hasCompleted)) {</div>
-<div class="line"><span class="lineno">  176</span>                <a class="code hl_enumeration" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465d">sbgl_Result</a> result = <a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx);</div>
-<div class="line"><span class="lineno">  177</span>                <a class="code hl_function" href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a>(ctx);</div>
-<div class="line"><span class="lineno">  178</span>                <span class="keywordflow">if</span> (result != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a> || ++skippedFrames &gt; 120) {</div>
-<div class="line"><span class="lineno">  179</span>                    fprintf(stderr, <span class="stringliteral">&quot;Benchmark could not start a frame (result %d)\n&quot;</span>, result);</div>
-<div class="line"><span class="lineno">  180</span>                    benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  181</span>                    <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  182</span>                }</div>
-<div class="line"><span class="lineno">  183</span>                <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  184</span>            }</div>
-<div class="line"><span class="lineno">  185</span>            <span class="keywordflow">if</span> (hasCompleted &amp;&amp; !<a class="code hl_function" href="voxel__benchmark_8c.html#a0409c28ecd61b0f43da91431d2284abe">voxel_benchmark_complete</a>(&amp;benchmark, &amp;completed)) {</div>
-<div class="line"><span class="lineno">  186</span>                fprintf(stderr, <span class="stringliteral">&quot;Duplicate or invalid completed benchmark frame\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  187</span>                benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  188</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  189</span>            }</div>
-<div class="line"><span class="lineno">  190</span>        }</div>
-<div class="line"><span class="lineno">  191</span> </div>
-<div class="line"><span class="lineno">  192</span>        <span class="keyword">const</span> <a class="code hl_struct" href="structsbgl__InputState.html">sbgl_InputState</a>* input = <a class="code hl_function" href="sbgl_8h.html#a53079f10afee8a0e1ddb22f61179475b">sbgl_GetInputState</a>(ctx);</div>
-<div class="line"><span class="lineno">  193</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a8e7e5ba89485f21d6c8b1c1bd575612a">SBGL_KEY_ESCAPE</a>])</div>
-<div class="line"><span class="lineno">  194</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  195</span> </div>
-<div class="line"><span class="lineno">  196</span>        <span class="comment">/* Handle Mouse Locking */</span></div>
-<div class="line"><span class="lineno">  197</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a5c26df4da11d62e22ccbaab8246c10c1">keysPressed</a>[<a class="code hl_define" href="sbgl_8h.html#aab47ae9193c59d20a17dc951b7d094e0">SBGL_KEY_TAB</a>]) {</div>
-<div class="line"><span class="lineno">  198</span>            mouseLocked = !mouseLocked;</div>
-<div class="line"><span class="lineno">  199</span>            <a class="code hl_function" href="sbgl_8h.html#a78d5917198d3183ab819ec078ce5470b">sbgl_SetMouseMode</a>(ctx, mouseLocked ? <a class="code hl_enumvalue" href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a5cdcaeae8bd609f476b58d8d8fd2326d">SBGL_MOUSE_MODE_CAPTURED</a> : <a class="code hl_enumvalue" href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a321eac758b83b92465fa9406159689de">SBGL_MOUSE_MODE_NORMAL</a>);</div>
-<div class="line"><span class="lineno">  200</span>        }</div>
-<div class="line"><span class="lineno">  201</span> </div>
-<div class="line"><span class="lineno">  202</span>        <span class="comment">/* Update Camera Orientation */</span></div>
-<div class="line"><span class="lineno">  203</span>        <span class="keywordflow">if</span> (mouseLocked) {</div>
-<div class="line"><span class="lineno">  204</span>            yaw += (float)input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#ad5e807135feb918b9943f582c11af042">mouseDeltaX</a> * sensitivity;</div>
-<div class="line"><span class="lineno">  205</span>            pitch -= (float)input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a98860917b3bcc6d3fa292980c14525bd">mouseDeltaY</a> * sensitivity;</div>
-<div class="line"><span class="lineno">  206</span>            <span class="keywordflow">if</span> (pitch &gt; 1.5f)</div>
-<div class="line"><span class="lineno">  207</span>                pitch = 1.5f;</div>
-<div class="line"><span class="lineno">  208</span>            <span class="keywordflow">if</span> (pitch &lt; -1.5f)</div>
-<div class="line"><span class="lineno">  209</span>                pitch = -1.5f;</div>
-<div class="line"><span class="lineno">  210</span>        }</div>
-<div class="line"><span class="lineno">  211</span> </div>
-<div class="line"><span class="lineno">  212</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296">scenario</a> != <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a092f97d2cadab8c3448b4ce640d3f907">VOXEL_ORIGINAL</a> &amp;&amp;</div>
-<div class="line"><span class="lineno">  213</span>            benchmarkFrame &gt;= movementStart) {</div>
-<div class="line"><span class="lineno">  214</span>            uint32_t step = benchmarkFrame - movementStart;</div>
-<div class="line"><span class="lineno">  215</span>            yaw = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296">scenario</a> == <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a0c09ca1f9796c51bf055e2865633c322">VOXEL_REVERSE</a> &amp;&amp; step &gt;= 3 ? <a class="code hl_define" href="sbgl__math_8h.html#a9f70d5e1826da0c3907992d19459f0a4">SBGL_PI</a> : 0.0f;</div>
-<div class="line"><span class="lineno">  216</span>        }</div>
-<div class="line"><span class="lineno">  217</span>        <a class="code hl_union" href="unionsbgl__Vec3.html">sbgl_Vec3</a> front = <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(</div>
-<div class="line"><span class="lineno">  218</span>            <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(cosf(yaw) * cosf(pitch), sinf(pitch), sinf(yaw) * cosf(pitch))</div>
-<div class="line"><span class="lineno">  219</span>        );</div>
-<div class="line"><span class="lineno">  220</span>        <a class="code hl_union" href="unionsbgl__Vec3.html">sbgl_Vec3</a> right = <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(<a class="code hl_function" href="sbgl__math_8h.html#ace1a02d8e414224ea0a3fef30bd9171a">sbgl_Vec3Cross</a>(front, <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0, 1, 0)));</div>
-<div class="line"><span class="lineno">  221</span>        <span class="keywordtype">float</span> velocity = moveSpeed * dt;</div>
-<div class="line"><span class="lineno">  222</span> </div>
-<div class="line"><span class="lineno">  223</span>        <span class="comment">/* Handle Movement */</span></div>
-<div class="line"><span class="lineno">  224</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>)</div>
-<div class="line"><span class="lineno">  225</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#ae66f07fa8296dc38c18d0df318f9401b">x</a> = <a class="code hl_function" href="voxel__benchmark_8c.html#ab61ab35f7a9d801ebb090ef736eb87b7">voxel_benchmark_camera_x</a>(&amp;benchmarkOptions, benchmarkFrame);</div>
-<div class="line"><span class="lineno">  226</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#ae9bca21d62175e23d098f2b04527b4d5">SBGL_KEY_W</a>])</div>
-<div class="line"><span class="lineno">  227</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(front, velocity));</div>
-<div class="line"><span class="lineno">  228</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a61a639a7a8c6579c4d460ea0ef01a2bc">SBGL_KEY_S</a>])</div>
-<div class="line"><span class="lineno">  229</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#aec17a99f47705e39a8d0d6faf51c37f9">sbgl_Vec3Sub</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(front, velocity));</div>
-<div class="line"><span class="lineno">  230</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a08e5210a66bd420ad85605e90d4f7910">SBGL_KEY_A</a>])</div>
-<div class="line"><span class="lineno">  231</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#aec17a99f47705e39a8d0d6faf51c37f9">sbgl_Vec3Sub</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(right, velocity));</div>
-<div class="line"><span class="lineno">  232</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a9b4c8867b16e9ca53b3a3f8a77f866cf">SBGL_KEY_D</a>])</div>
-<div class="line"><span class="lineno">  233</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(right, velocity));</div>
-<div class="line"><span class="lineno">  234</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a9dff12a0aea628154bad81570adc7da9">SBGL_KEY_Q</a>])</div>
-<div class="line"><span class="lineno">  235</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#a94021572e50ad0c6b71d828a73d0f3c1">y</a> -= velocity;</div>
-<div class="line"><span class="lineno">  236</span>        <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a366e9e666a331f5439d5ae63671bf1e4">SBGL_KEY_E</a>])</div>
-<div class="line"><span class="lineno">  237</span>            camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#a94021572e50ad0c6b71d828a73d0f3c1">y</a> += velocity;</div>
-<div class="line"><span class="lineno">  238</span> </div>
-<div class="line"><span class="lineno">  239</span>        camera.<a class="code hl_variable" href="structsbgl__Camera.html#a54c5eceebad7014aa89a75f3ed970b46">target</a> = <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, front);</div>
-<div class="line"><span class="lineno">  240</span>        camera.<a class="code hl_variable" href="structsbgl__Camera.html#a713095c012ed1dc743efb392fbc33fa9">up</a> = <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(<a class="code hl_function" href="sbgl__math_8h.html#ace1a02d8e414224ea0a3fef30bd9171a">sbgl_Vec3Cross</a>(right, front));</div>
-<div class="line"><span class="lineno">  241</span> </div>
-<div class="line"><span class="lineno">  242</span>        <span class="keywordtype">int</span> width, height;</div>
-<div class="line"><span class="lineno">  243</span>        <a class="code hl_function" href="sbgl_8h.html#a38678aa6bdda300d3cdf8e40707075e6">sbgl_GetWindowSize</a>(ctx, &amp;width, &amp;height);</div>
-<div class="line"><span class="lineno">  244</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; benchmarkFrame &gt; 0 &amp;&amp;</div>
-<div class="line"><span class="lineno">  245</span>            (width != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[0].<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a37644bdec6d37013b1b50802ccc9ad5d">width</a> || height != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[0].<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960">height</a>)) {</div>
-<div class="line"><span class="lineno">  246</span>            fprintf(stderr, <span class="stringliteral">&quot;Benchmark aborted: drawable size changed\n&quot;</span>);</div>
-<div class="line"><span class="lineno">  247</span>            benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  248</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  249</span>        }</div>
-<div class="line"><span class="lineno">  250</span>        camera.<a class="code hl_variable" href="structsbgl__Camera.html#a95d90d29f1d5d591bbab7777420e431d">aspect</a> = (float)width / (<span class="keywordtype">float</span>)height;</div>
-<div class="line"><span class="lineno">  251</span> </div>
-<div class="line"><span class="lineno">  252</span>        <a class="code hl_struct" href="structsbgl__Mat4.html">sbgl_Mat4</a> viewProj =</div>
-<div class="line"><span class="lineno">  253</span>            <a class="code hl_function" href="sbgl__math_8h.html#aa8fd266b341fc545316231a7671de695">sbgl_Mat4Mul</a>(<a class="code hl_function" href="sbgl__camera_8h.html#ab66e35465ab07245d196e917bf02e494">sbgl_CameraGetProjection</a>(&amp;camera), <a class="code hl_function" href="sbgl__camera_8h.html#ad2122c029d9adfcbf1da24b1e2f69f72">sbgl_CameraGetView</a>(&amp;camera));</div>
-<div class="line"><span class="lineno">  254</span> </div>
-<div class="line"><span class="lineno">  255</span>        <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  256</span><span class="comment">         * Perform the voxel system update.</span></div>
-<div class="line"><span class="lineno">  257</span><span class="comment">         * This dispatches compute shaders only if the camera crosses a chunk boundary.</span></div>
-<div class="line"><span class="lineno">  258</span><span class="comment">         */</span></div>
-<div class="line"><span class="lineno">  259</span>        <span class="keywordtype">double</span> updateStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">  260</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a982d7f72fa4a655df0b4fcaafcbbaa32">view_first</a>)</div>
-<div class="line"><span class="lineno">  261</span>            <a class="code hl_function" href="sbgl__voxel_8c.html#a970fa282b99fc56b6143480407040559">sbgl_voxel_set_generation_view</a>(voxelSys, viewProj);</div>
-<div class="line"><span class="lineno">  262</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#a44fc66e40e2b8b50395d489b6bd55913">sbgl_Voxel_Update</a>(voxelSys, camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>);</div>
-<div class="line"><span class="lineno">  263</span>        <span class="keywordtype">double</span> updateEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">  264</span> </div>
-<div class="line"><span class="lineno">  265</span>        <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  266</span><span class="comment">         * Perform GPU-driven culling before starting the graphics pass.</span></div>
-<div class="line"><span class="lineno">  267</span><span class="comment">         */</span></div>
-<div class="line"><span class="lineno">  268</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_Voxel_Cull</a>(voxelSys, viewProj);</div>
-<div class="line"><span class="lineno">  269</span>        <span class="keywordtype">double</span> cullEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">  270</span> </div>
-<div class="line"><span class="lineno">  271</span>        <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  272</span><span class="comment">         * Clear the framebuffer and begin the graphics pass.</span></div>
-<div class="line"><span class="lineno">  273</span><span class="comment">         */</span></div>
-<div class="line"><span class="lineno">  274</span>        <a class="code hl_define" href="sbgl_8h.html#aa40971a0313b0582ca98506a1f14cff1">sbgl_Clear</a>(ctx, 0.5f, 0.7f, 1.0f, 1.0f);</div>
-<div class="line"><span class="lineno">  275</span>        <a class="code hl_function" href="sbgl_8h.html#ae766fcd081bc95541c9bc89dd1f95e52">sbgl_BeginDrawing</a>(ctx);</div>
+<div class="line"><span class="lineno">  151</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  152</span><span class="comment">   * Setup the interactive camera system.</span></div>
+<div class="line"><span class="lineno">  153</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">  154</span>  <a class="code hl_struct" href="structsbgl__Camera.html">sbgl_Camera</a> camera =</div>
+<div class="line"><span class="lineno">  155</span>      <a class="code hl_function" href="sbgl__camera_8h.html#a404ffc0643c3ac6b97ae77eae74bb281">sbgl_CameraPerspective</a>(0.8f, 1280.0f / 720.0f, 0.1f, 10000.0f);</div>
+<div class="line"><span class="lineno">  156</span>  camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> = <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0.0f, 400.0f, -800.0f);</div>
+<div class="line"><span class="lineno">  157</span>  camera.<a class="code hl_variable" href="structsbgl__Camera.html#a54c5eceebad7014aa89a75f3ed970b46">target</a> = <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0.0f, 128.0f, 0.0f);</div>
+<div class="line"><span class="lineno">  158</span> </div>
+<div class="line"><span class="lineno">  159</span>  <span class="keywordtype">float</span> pitch = -0.4f, yaw = <a class="code hl_define" href="sbgl__math_8h.html#a9f70d5e1826da0c3907992d19459f0a4">SBGL_PI</a> / 2.0f;</div>
+<div class="line"><span class="lineno">  160</span>  <span class="keywordtype">float</span> targetPitch = pitch, targetYaw = yaw;</div>
+<div class="line"><span class="lineno">  161</span>  <span class="keyword">const</span> <span class="keywordtype">float</span> mouseLookTimeConstant = 0.012f;</div>
+<div class="line"><span class="lineno">  162</span>  uint32_t movementStart =</div>
+<div class="line"><span class="lineno">  163</span>      benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a20d6f6615e526ab73d4092ed4e414eee">warmup</a> + benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a39aa47679bb023e0d71d86b33bc885f0">stationary</a>;</div>
+<div class="line"><span class="lineno">  164</span>  <span class="keywordtype">bool</span> mouseLocked = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  165</span>  <span class="keywordtype">float</span> moveSpeed = 400.0f, sensitivity = 0.005f;</div>
+<div class="line"><span class="lineno">  166</span>  <span class="keywordtype">double</span> lastTime = <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx);</div>
+<div class="line"><span class="lineno">  167</span>  <span class="keywordtype">double</span> lastLookTime = lastTime;</div>
+<div class="line"><span class="lineno">  168</span> </div>
+<div class="line"><span class="lineno">  169</span>  <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
+<div class="line"><span class="lineno">  170</span>    printf(<span class="stringliteral">&quot;--- Voxel Controls ---\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  171</span>    printf(<span class="stringliteral">&quot;W/A/S/D: Move\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  172</span>    printf(<span class="stringliteral">&quot;Q/E: Vertical Move\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  173</span>    printf(<span class="stringliteral">&quot;TAB: Lock/Unlock Mouse\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  174</span>    printf(<span class="stringliteral">&quot;ESC: Exit\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  175</span>    printf(<span class="stringliteral">&quot;----------------------\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  176</span>  }</div>
+<div class="line"><span class="lineno">  177</span> </div>
+<div class="line"><span class="lineno">  178</span>  uint32_t benchmarkFrame = 0, skippedFrames = 0;</div>
+<div class="line"><span class="lineno">  179</span>  <span class="keywordtype">bool</span> benchmarkOk = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  180</span>  <span class="keywordflow">while</span> (!<a class="code hl_function" href="sbgl_8h.html#a462685de5f942231920818b330ec6718">sbgl_WindowShouldClose</a>(ctx) &amp;&amp;</div>
+<div class="line"><span class="lineno">  181</span>         (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> || benchmarkFrame &lt; benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>)) {</div>
+<div class="line"><span class="lineno">  182</span>    <span class="keywordtype">double</span> currentTime = <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx);</div>
+<div class="line"><span class="lineno">  183</span>    <span class="keywordtype">float</span> dt = (float)(currentTime - lastTime);</div>
+<div class="line"><span class="lineno">  184</span>    lastTime = currentTime;</div>
+<div class="line"><span class="lineno">  185</span> </div>
+<div class="line"><span class="lineno">  186</span>    <span class="comment">/* Ensure event polling and GPU command buffer start happen before input</span></div>
+<div class="line"><span class="lineno">  187</span><span class="comment">     * query */</span></div>
+<div class="line"><span class="lineno">  188</span>    <a class="code hl_function" href="sbgl_8h.html#aa67b5f075dc291ef0edf00baadb3dc99">sbgl_BeginCompute</a>(ctx);</div>
+<div class="line"><span class="lineno">  189</span>    <span class="keywordtype">double</span> afterBegin = <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx);</div>
+<div class="line"><span class="lineno">  190</span> </div>
+<div class="line"><span class="lineno">  191</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
+<div class="line"><span class="lineno">  192</span>      <a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> completed;</div>
+<div class="line"><span class="lineno">  193</span>      <span class="keywordtype">bool</span> hasCompleted;</div>
+<div class="line"><span class="lineno">  194</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="sbgl__voxel_8c.html#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel_profile_begin</a>(voxelSys, benchmarkFrame, &amp;completed,</div>
+<div class="line"><span class="lineno">  195</span>                                    &amp;hasCompleted)) {</div>
+<div class="line"><span class="lineno">  196</span>        <a class="code hl_enumeration" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465d">sbgl_Result</a> result = <a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx);</div>
+<div class="line"><span class="lineno">  197</span>        <a class="code hl_function" href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a>(ctx);</div>
+<div class="line"><span class="lineno">  198</span>        <span class="keywordflow">if</span> (result != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a> || ++skippedFrames &gt; 120) {</div>
+<div class="line"><span class="lineno">  199</span>          fprintf(stderr, <span class="stringliteral">&quot;Benchmark could not start a frame (result %d)\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  200</span>                  result);</div>
+<div class="line"><span class="lineno">  201</span>          benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  202</span>          <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  203</span>        }</div>
+<div class="line"><span class="lineno">  204</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  205</span>      }</div>
+<div class="line"><span class="lineno">  206</span>      <span class="keywordflow">if</span> (hasCompleted &amp;&amp; !<a class="code hl_function" href="voxel__benchmark_8c.html#a0409c28ecd61b0f43da91431d2284abe">voxel_benchmark_complete</a>(&amp;benchmark, &amp;completed)) {</div>
+<div class="line"><span class="lineno">  207</span>        fprintf(stderr, <span class="stringliteral">&quot;Duplicate or invalid completed benchmark frame\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  208</span>        benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  209</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  210</span>      }</div>
+<div class="line"><span class="lineno">  211</span>    }</div>
+<div class="line"><span class="lineno">  212</span> </div>
+<div class="line"><span class="lineno">  213</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structsbgl__InputState.html">sbgl_InputState</a> *input = <a class="code hl_function" href="sbgl_8h.html#a53079f10afee8a0e1ddb22f61179475b">sbgl_GetInputState</a>(ctx);</div>
+<div class="line"><span class="lineno">  214</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a8e7e5ba89485f21d6c8b1c1bd575612a">SBGL_KEY_ESCAPE</a>])</div>
+<div class="line"><span class="lineno">  215</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  216</span> </div>
+<div class="line"><span class="lineno">  217</span>    <span class="comment">/* Handle Mouse Locking */</span></div>
+<div class="line"><span class="lineno">  218</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a5c26df4da11d62e22ccbaab8246c10c1">keysPressed</a>[<a class="code hl_define" href="sbgl_8h.html#aab47ae9193c59d20a17dc951b7d094e0">SBGL_KEY_TAB</a>]) {</div>
+<div class="line"><span class="lineno">  219</span>      mouseLocked = !mouseLocked;</div>
+<div class="line"><span class="lineno">  220</span>      <a class="code hl_function" href="sbgl_8h.html#a78d5917198d3183ab819ec078ce5470b">sbgl_SetMouseMode</a>(ctx, mouseLocked ? <a class="code hl_enumvalue" href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a5cdcaeae8bd609f476b58d8d8fd2326d">SBGL_MOUSE_MODE_CAPTURED</a></div>
+<div class="line"><span class="lineno">  221</span>                                         : <a class="code hl_enumvalue" href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a321eac758b83b92465fa9406159689de">SBGL_MOUSE_MODE_NORMAL</a>);</div>
+<div class="line"><span class="lineno">  222</span>      targetYaw = yaw;</div>
+<div class="line"><span class="lineno">  223</span>      targetPitch = pitch;</div>
+<div class="line"><span class="lineno">  224</span>    }</div>
+<div class="line"><span class="lineno">  225</span> </div>
+<div class="line"><span class="lineno">  226</span>    <span class="comment">/* Smooth both axes with the same time-based weight so the camera reaches</span></div>
+<div class="line"><span class="lineno">  227</span><span class="comment">     * the accumulated mouse angle independently of the render cadence. */</span></div>
+<div class="line"><span class="lineno">  228</span>    <span class="keywordflow">if</span> (mouseLocked) {</div>
+<div class="line"><span class="lineno">  229</span>      targetYaw += (float)input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#ad5e807135feb918b9943f582c11af042">mouseDeltaX</a> * sensitivity;</div>
+<div class="line"><span class="lineno">  230</span>      targetPitch -= (float)input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a98860917b3bcc6d3fa292980c14525bd">mouseDeltaY</a> * sensitivity;</div>
+<div class="line"><span class="lineno">  231</span>      targetPitch = fminf(1.5f, fmaxf(-1.5f, targetPitch));</div>
+<div class="line"><span class="lineno">  232</span> </div>
+<div class="line"><span class="lineno">  233</span>      <span class="keywordtype">float</span> lookDt = (float)(afterBegin - lastLookTime);</div>
+<div class="line"><span class="lineno">  234</span>      <span class="keywordtype">float</span> weight = -expm1f(-lookDt / mouseLookTimeConstant);</div>
+<div class="line"><span class="lineno">  235</span>      yaw += (targetYaw - yaw) * weight;</div>
+<div class="line"><span class="lineno">  236</span>      pitch += (targetPitch - pitch) * weight;</div>
+<div class="line"><span class="lineno">  237</span>    }</div>
+<div class="line"><span class="lineno">  238</span>    lastLookTime = afterBegin;</div>
+<div class="line"><span class="lineno">  239</span> </div>
+<div class="line"><span class="lineno">  240</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp;</div>
+<div class="line"><span class="lineno">  241</span>        benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296">scenario</a> != <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a092f97d2cadab8c3448b4ce640d3f907">VOXEL_ORIGINAL</a> &amp;&amp;</div>
+<div class="line"><span class="lineno">  242</span>        benchmarkFrame &gt;= movementStart) {</div>
+<div class="line"><span class="lineno">  243</span>      uint32_t step = benchmarkFrame - movementStart;</div>
+<div class="line"><span class="lineno">  244</span>      yaw = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a66ed2716098cb446e7058d322ff5b296">scenario</a> == <a class="code hl_enumvalue" href="voxel__benchmark_8h.html#adfffed9d95cb125b2d3c36612847aaa5a0c09ca1f9796c51bf055e2865633c322">VOXEL_REVERSE</a> &amp;&amp; step &gt;= 3 ? <a class="code hl_define" href="sbgl__math_8h.html#a9f70d5e1826da0c3907992d19459f0a4">SBGL_PI</a></div>
+<div class="line"><span class="lineno">  245</span>                                                                    : 0.0f;</div>
+<div class="line"><span class="lineno">  246</span>    }</div>
+<div class="line"><span class="lineno">  247</span>    <a class="code hl_union" href="unionsbgl__Vec3.html">sbgl_Vec3</a> front = <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(<a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(</div>
+<div class="line"><span class="lineno">  248</span>        cosf(yaw) * cosf(pitch), sinf(pitch), sinf(yaw) * cosf(pitch)));</div>
+<div class="line"><span class="lineno">  249</span>    <a class="code hl_union" href="unionsbgl__Vec3.html">sbgl_Vec3</a> right =</div>
+<div class="line"><span class="lineno">  250</span>        <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(<a class="code hl_function" href="sbgl__math_8h.html#ace1a02d8e414224ea0a3fef30bd9171a">sbgl_Vec3Cross</a>(front, <a class="code hl_function" href="sbgl__math_8h.html#a707f3aaa05327c1cea871a6c1367ce18">sbgl_Vec3Set</a>(0, 1, 0)));</div>
+<div class="line"><span class="lineno">  251</span>    <span class="keywordtype">float</span> velocity = moveSpeed * dt;</div>
+<div class="line"><span class="lineno">  252</span> </div>
+<div class="line"><span class="lineno">  253</span>    <span class="comment">/* Handle Movement */</span></div>
+<div class="line"><span class="lineno">  254</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>)</div>
+<div class="line"><span class="lineno">  255</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#ae66f07fa8296dc38c18d0df318f9401b">x</a> =</div>
+<div class="line"><span class="lineno">  256</span>          <a class="code hl_function" href="voxel__benchmark_8c.html#ab61ab35f7a9d801ebb090ef736eb87b7">voxel_benchmark_camera_x</a>(&amp;benchmarkOptions, benchmarkFrame);</div>
+<div class="line"><span class="lineno">  257</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#ae9bca21d62175e23d098f2b04527b4d5">SBGL_KEY_W</a>])</div>
+<div class="line"><span class="lineno">  258</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> =</div>
+<div class="line"><span class="lineno">  259</span>          <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(front, velocity));</div>
+<div class="line"><span class="lineno">  260</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a61a639a7a8c6579c4d460ea0ef01a2bc">SBGL_KEY_S</a>])</div>
+<div class="line"><span class="lineno">  261</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> =</div>
+<div class="line"><span class="lineno">  262</span>          <a class="code hl_function" href="sbgl__math_8h.html#aec17a99f47705e39a8d0d6faf51c37f9">sbgl_Vec3Sub</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(front, velocity));</div>
+<div class="line"><span class="lineno">  263</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a08e5210a66bd420ad85605e90d4f7910">SBGL_KEY_A</a>])</div>
+<div class="line"><span class="lineno">  264</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> =</div>
+<div class="line"><span class="lineno">  265</span>          <a class="code hl_function" href="sbgl__math_8h.html#aec17a99f47705e39a8d0d6faf51c37f9">sbgl_Vec3Sub</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(right, velocity));</div>
+<div class="line"><span class="lineno">  266</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a9b4c8867b16e9ca53b3a3f8a77f866cf">SBGL_KEY_D</a>])</div>
+<div class="line"><span class="lineno">  267</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a> =</div>
+<div class="line"><span class="lineno">  268</span>          <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, <a class="code hl_function" href="sbgl__math_8h.html#a8afcb5ff271fe7465a7d58316b1d6f6f">sbgl_Vec3Mul</a>(right, velocity));</div>
+<div class="line"><span class="lineno">  269</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a9dff12a0aea628154bad81570adc7da9">SBGL_KEY_Q</a>])</div>
+<div class="line"><span class="lineno">  270</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#a94021572e50ad0c6b71d828a73d0f3c1">y</a> -= velocity;</div>
+<div class="line"><span class="lineno">  271</span>    <span class="keywordflow">if</span> (!benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; input-&gt;<a class="code hl_variable" href="structsbgl__InputState.html#a81480662d5b7e2479222c903d053d744">keysDown</a>[<a class="code hl_define" href="sbgl_8h.html#a366e9e666a331f5439d5ae63671bf1e4">SBGL_KEY_E</a>])</div>
+<div class="line"><span class="lineno">  272</span>      camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#a94021572e50ad0c6b71d828a73d0f3c1">y</a> += velocity;</div>
+<div class="line"><span class="lineno">  273</span> </div>
+<div class="line"><span class="lineno">  274</span>    camera.<a class="code hl_variable" href="structsbgl__Camera.html#a54c5eceebad7014aa89a75f3ed970b46">target</a> = <a class="code hl_function" href="sbgl__math_8h.html#a7fa6977d9fc396a8ab1c1d3ba42f14e7">sbgl_Vec3Add</a>(camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>, front);</div>
+<div class="line"><span class="lineno">  275</span>    camera.<a class="code hl_variable" href="structsbgl__Camera.html#a713095c012ed1dc743efb392fbc33fa9">up</a> = <a class="code hl_function" href="sbgl__math_8h.html#ad811682cbfe8ff6347ae83f37fc819d1">sbgl_Vec3Normalize</a>(<a class="code hl_function" href="sbgl__math_8h.html#ace1a02d8e414224ea0a3fef30bd9171a">sbgl_Vec3Cross</a>(right, front));</div>
 <div class="line"><span class="lineno">  276</span> </div>
-<div class="line"><span class="lineno">  277</span>        <span class="comment">/* Bind the rendering pipeline and geometry */</span></div>
-<div class="line"><span class="lineno">  278</span>        <a class="code hl_function" href="sbgl_8h.html#a9d911564e7ec91e610a86589fa550eae">sbgl_BindPipeline</a>(ctx, renderPipe);</div>
-<div class="line"><span class="lineno">  279</span>        <a class="code hl_function" href="sbgl_8h.html#ae8003c069bc114ce7dcec9f28ee16e7e">sbgl_BindBuffer</a>(ctx, iBuf, <a class="code hl_enumvalue" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda039e169090d8278b9871acab6c8650df">SBGL_BUFFER_USAGE_INDEX</a>);</div>
-<div class="line"><span class="lineno">  280</span> </div>
-<div class="line"><span class="lineno">  281</span>        <span class="comment">/* Setup graphics push constants using addresses retrieved from the voxel system */</span></div>
-<div class="line"><span class="lineno">  282</span>        <a class="code hl_struct" href="structRenderPushConstants.html">RenderPushConstants</a> rpc = { .viewProj = viewProj,</div>
-<div class="line"><span class="lineno">  283</span>                                    .aabbAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79">sbgl_Voxel_GetAABBAddress</a>(voxelSys),</div>
-<div class="line"><span class="lineno">  284</span>                                    .voxelDataAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937">sbgl_Voxel_GetInstanceAddress</a>(voxelSys),</div>
-<div class="line"><span class="lineno">  285</span>                                    .paletteAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_Voxel_GetPaletteAddress</a>(voxelSys) };</div>
-<div class="line"><span class="lineno">  286</span>        <a class="code hl_function" href="sbgl_8h.html#a7c7bb4f66431af6e446f641d058fb4d1">sbgl_PushConstants</a>(ctx, <span class="keyword">sizeof</span>(rpc), &amp;rpc);</div>
+<div class="line"><span class="lineno">  277</span>    <span class="keywordtype">int</span> width, height;</div>
+<div class="line"><span class="lineno">  278</span>    <a class="code hl_function" href="sbgl_8h.html#a38678aa6bdda300d3cdf8e40707075e6">sbgl_GetWindowSize</a>(ctx, &amp;width, &amp;height);</div>
+<div class="line"><span class="lineno">  279</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> &amp;&amp; benchmarkFrame &gt; 0 &amp;&amp;</div>
+<div class="line"><span class="lineno">  280</span>        (width != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[0].<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a37644bdec6d37013b1b50802ccc9ad5d">width</a> ||</div>
+<div class="line"><span class="lineno">  281</span>         height != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[0].<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960">height</a>)) {</div>
+<div class="line"><span class="lineno">  282</span>      fprintf(stderr, <span class="stringliteral">&quot;Benchmark aborted: drawable size changed\n&quot;</span>);</div>
+<div class="line"><span class="lineno">  283</span>      benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  284</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  285</span>    }</div>
+<div class="line"><span class="lineno">  286</span>    camera.<a class="code hl_variable" href="structsbgl__Camera.html#a95d90d29f1d5d591bbab7777420e431d">aspect</a> = (float)width / (<span class="keywordtype">float</span>)height;</div>
 <div class="line"><span class="lineno">  287</span> </div>
-<div class="line"><span class="lineno">  288</span>        <span class="comment">/* Dispatch the voxel rendering commands (Graphics pass only) */</span></div>
-<div class="line"><span class="lineno">  289</span>        <a class="code hl_function" href="sbgl__voxel_8h.html#a4f5ec98662308e420f74ca7b45f49b54">sbgl_Voxel_Render</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  288</span>    <a class="code hl_struct" href="structsbgl__Mat4.html">sbgl_Mat4</a> viewProj = <a class="code hl_function" href="sbgl__math_8h.html#aa8fd266b341fc545316231a7671de695">sbgl_Mat4Mul</a>(<a class="code hl_function" href="sbgl__camera_8h.html#ab66e35465ab07245d196e917bf02e494">sbgl_CameraGetProjection</a>(&amp;camera),</div>
+<div class="line"><span class="lineno">  289</span>                                      <a class="code hl_function" href="sbgl__camera_8h.html#ad2122c029d9adfcbf1da24b1e2f69f72">sbgl_CameraGetView</a>(&amp;camera));</div>
 <div class="line"><span class="lineno">  290</span> </div>
-<div class="line"><span class="lineno">  291</span>        <a class="code hl_function" href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a>(ctx);</div>
-<div class="line"><span class="lineno">  292</span>        <span class="keywordtype">double</span> frameEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
-<div class="line"><span class="lineno">  293</span>        <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
-<div class="line"><span class="lineno">  294</span>            <span class="keywordflow">if</span> (<a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx) != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  295</span>                fprintf(stderr, <span class="stringliteral">&quot;Benchmark frame submission failed (result %d)\n&quot;</span>, <a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx));</div>
-<div class="line"><span class="lineno">  296</span>                benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  297</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  298</span>            }</div>
-<div class="line"><span class="lineno">  299</span>            <a class="code hl_function" href="sbgl__voxel_8c.html#aefc55fbf251fb34630709aa3547afb39">sbgl_voxel_profile_submitted</a>(voxelSys);</div>
-<div class="line"><span class="lineno">  300</span>            <a class="code hl_struct" href="structVoxelBenchmarkFrame.html">VoxelBenchmarkFrame</a>* sample = &amp;benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[benchmarkFrame];</div>
-<div class="line"><span class="lineno">  301</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a15640746c7f484ce18777006a8a821c8">cpu_valid</a> = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  302</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a2753d16d68094cf1e8b5e1f5f8a1b671">camera_x</a> = camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#ae66f07fa8296dc38c18d0df318f9401b">x</a>;</div>
-<div class="line"><span class="lineno">  303</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a37644bdec6d37013b1b50802ccc9ad5d">width</a> = width;</div>
-<div class="line"><span class="lineno">  304</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960">height</a> = height;</div>
-<div class="line"><span class="lineno">  305</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#ac749317f4624920d00418193d06fa9f5">frame_ms</a> = (frameEnd - currentTime) * 1000.0;</div>
-<div class="line"><span class="lineno">  306</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a69e413fe64d1c9bfd67f43af2e905a7a">begin_ms</a> = (afterBegin - currentTime) * 1000.0;</div>
-<div class="line"><span class="lineno">  307</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a114b707ff84245e86337bb618fb27d73">update_ms</a> = (updateEnd - updateStart) * 1000.0;</div>
-<div class="line"><span class="lineno">  308</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a7e624eac4f28cd2a1ca01e2231939066">cull_ms</a> = (cullEnd - updateEnd) * 1000.0;</div>
-<div class="line"><span class="lineno">  309</span>            sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aff38b2efbae803997b71056b929b3fa0">draw_ms</a> = (frameEnd - cullEnd) * 1000.0;</div>
-<div class="line"><span class="lineno">  310</span>            benchmarkFrame++;</div>
-<div class="line"><span class="lineno">  311</span>        }</div>
-<div class="line"><span class="lineno">  312</span>    }</div>
+<div class="line"><span class="lineno">  291</span>    <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  292</span><span class="comment">     * Perform the voxel system update.</span></div>
+<div class="line"><span class="lineno">  293</span><span class="comment">     * This dispatches compute shaders only if the camera crosses a chunk</span></div>
+<div class="line"><span class="lineno">  294</span><span class="comment">     * boundary.</span></div>
+<div class="line"><span class="lineno">  295</span><span class="comment">     */</span></div>
+<div class="line"><span class="lineno">  296</span>    <span class="keywordtype">double</span> updateStart = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
+<div class="line"><span class="lineno">  297</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a982d7f72fa4a655df0b4fcaafcbbaa32">view_first</a>)</div>
+<div class="line"><span class="lineno">  298</span>      <a class="code hl_function" href="sbgl__voxel_8c.html#a970fa282b99fc56b6143480407040559">sbgl_voxel_set_generation_view</a>(voxelSys, viewProj);</div>
+<div class="line"><span class="lineno">  299</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#a44fc66e40e2b8b50395d489b6bd55913">sbgl_Voxel_Update</a>(voxelSys, camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>);</div>
+<div class="line"><span class="lineno">  300</span>    <span class="keywordtype">double</span> updateEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
+<div class="line"><span class="lineno">  301</span> </div>
+<div class="line"><span class="lineno">  302</span>    <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  303</span><span class="comment">     * Perform GPU-driven culling before starting the graphics pass.</span></div>
+<div class="line"><span class="lineno">  304</span><span class="comment">     */</span></div>
+<div class="line"><span class="lineno">  305</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_Voxel_Cull</a>(voxelSys, viewProj);</div>
+<div class="line"><span class="lineno">  306</span>    <span class="keywordtype">double</span> cullEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
+<div class="line"><span class="lineno">  307</span> </div>
+<div class="line"><span class="lineno">  308</span>    <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  309</span><span class="comment">     * Clear the framebuffer and begin the graphics pass.</span></div>
+<div class="line"><span class="lineno">  310</span><span class="comment">     */</span></div>
+<div class="line"><span class="lineno">  311</span>    <a class="code hl_define" href="sbgl_8h.html#aa40971a0313b0582ca98506a1f14cff1">sbgl_Clear</a>(ctx, 0.5f, 0.7f, 1.0f, 1.0f);</div>
+<div class="line"><span class="lineno">  312</span>    <a class="code hl_function" href="sbgl_8h.html#ae766fcd081bc95541c9bc89dd1f95e52">sbgl_BeginDrawing</a>(ctx);</div>
 <div class="line"><span class="lineno">  313</span> </div>
-<div class="line"><span class="lineno">  314</span>    <span class="comment">/*</span></div>
-<div class="line"><span class="lineno">  315</span><span class="comment">     * Gracefully release all resources before shutting down.</span></div>
-<div class="line"><span class="lineno">  316</span><span class="comment">     */</span></div>
-<div class="line"><span class="lineno">  317</span>    <a class="code hl_function" href="sbgl_8h.html#ad31330828b674339c58edc4d5536fbf9">sbgl_DeviceWaitIdle</a>(ctx);</div>
-<div class="line"><span class="lineno">  318</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
-<div class="line"><span class="lineno">  319</span>        <a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> completed[<a class="code hl_define" href="sbgl__voxel__profile_8h.html#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>];</div>
-<div class="line"><span class="lineno">  320</span>        uint32_t count = <a class="code hl_function" href="sbgl__voxel_8c.html#a689ef33a1c938b2eb35d46a41e88f11e">sbgl_voxel_profile_drain</a>(voxelSys, completed);</div>
-<div class="line"><span class="lineno">  321</span>        <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; count; i++)</div>
-<div class="line"><span class="lineno">  322</span>            <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#a0409c28ecd61b0f43da91431d2284abe">voxel_benchmark_complete</a>(&amp;benchmark, &amp;completed[i]))</div>
-<div class="line"><span class="lineno">  323</span>                benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  324</span>        <span class="keywordflow">if</span> (benchmarkFrame != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>) {</div>
-<div class="line"><span class="lineno">  325</span>            fprintf(stderr, <span class="stringliteral">&quot;Benchmark stopped after %u/%u frames\n&quot;</span>, benchmarkFrame, benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>);</div>
-<div class="line"><span class="lineno">  326</span>            benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  327</span>        }</div>
-<div class="line"><span class="lineno">  328</span>        <span class="keywordflow">if</span> (benchmarkOk &amp;&amp; !<a class="code hl_function" href="voxel__benchmark_8c.html#a31980018df4d5727f9a137e68c43b247">voxel_benchmark_report</a>(&amp;benchmark, initMs, setupMs))</div>
-<div class="line"><span class="lineno">  329</span>            benchmarkOk = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  330</span>        <a class="code hl_function" href="voxel__benchmark_8c.html#ac9615c085337b81fd00b5699420f90c2">voxel_benchmark_destroy</a>(&amp;benchmark);</div>
-<div class="line"><span class="lineno">  331</span>    }</div>
-<div class="line"><span class="lineno">  332</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
-<div class="line"><span class="lineno">  333</span>    <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
-<div class="line"><span class="lineno">  334</span>    <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
-<div class="line"><span class="lineno">  335</span>    <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
-<div class="line"><span class="lineno">  336</span>    <a class="code hl_function" href="sbgl_8h.html#aa5669638ad915ea5af77fed3838556d9">sbgl_DestroyBuffer</a>(ctx, iBuf);</div>
-<div class="line"><span class="lineno">  337</span>    <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
-<div class="line"><span class="lineno">  338</span> </div>
-<div class="line"><span class="lineno">  339</span>    <span class="keywordflow">return</span> benchmarkOk ? 0 : 1;</div>
-<div class="line"><span class="lineno">  340</span>}</div>
+<div class="line"><span class="lineno">  314</span>    <span class="comment">/* Bind the rendering pipeline and geometry */</span></div>
+<div class="line"><span class="lineno">  315</span>    <a class="code hl_function" href="sbgl_8h.html#a9d911564e7ec91e610a86589fa550eae">sbgl_BindPipeline</a>(ctx, renderPipe);</div>
+<div class="line"><span class="lineno">  316</span>    <a class="code hl_function" href="sbgl_8h.html#ae8003c069bc114ce7dcec9f28ee16e7e">sbgl_BindBuffer</a>(ctx, iBuf, <a class="code hl_enumvalue" href="sbgl__types_8h.html#a53676ad01a55a2a06a77946e851d2cdda039e169090d8278b9871acab6c8650df">SBGL_BUFFER_USAGE_INDEX</a>);</div>
+<div class="line"><span class="lineno">  317</span> </div>
+<div class="line"><span class="lineno">  318</span>    <span class="comment">/* Setup graphics push constants using addresses retrieved from the voxel</span></div>
+<div class="line"><span class="lineno">  319</span><span class="comment">     * system */</span></div>
+<div class="line"><span class="lineno">  320</span>    <a class="code hl_struct" href="structRenderPushConstants.html">RenderPushConstants</a> rpc = {</div>
+<div class="line"><span class="lineno">  321</span>        .viewProj = viewProj,</div>
+<div class="line"><span class="lineno">  322</span>        .aabbAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79">sbgl_Voxel_GetAABBAddress</a>(voxelSys),</div>
+<div class="line"><span class="lineno">  323</span>        .voxelDataAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937">sbgl_Voxel_GetInstanceAddress</a>(voxelSys),</div>
+<div class="line"><span class="lineno">  324</span>        .paletteAddress = <a class="code hl_function" href="sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_Voxel_GetPaletteAddress</a>(voxelSys)};</div>
+<div class="line"><span class="lineno">  325</span>    <a class="code hl_function" href="sbgl_8h.html#a7c7bb4f66431af6e446f641d058fb4d1">sbgl_PushConstants</a>(ctx, <span class="keyword">sizeof</span>(rpc), &amp;rpc);</div>
+<div class="line"><span class="lineno">  326</span> </div>
+<div class="line"><span class="lineno">  327</span>    <span class="comment">/* Dispatch the voxel rendering commands (Graphics pass only) */</span></div>
+<div class="line"><span class="lineno">  328</span>    <a class="code hl_function" href="sbgl__voxel_8h.html#a4f5ec98662308e420f74ca7b45f49b54">sbgl_Voxel_Render</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  329</span> </div>
+<div class="line"><span class="lineno">  330</span>    <a class="code hl_function" href="sbgl_8h.html#a7ed3273fa5fa3d7b9f48fcff63652049">sbgl_EndDrawing</a>(ctx);</div>
+<div class="line"><span class="lineno">  331</span>    <span class="keywordtype">double</span> frameEnd = benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a> ? <a class="code hl_function" href="sbgl_8h.html#ae1ada367da10d748bc7f04dd9449e860">sbgl_GetTime</a>(ctx) : 0.0;</div>
+<div class="line"><span class="lineno">  332</span>    <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
+<div class="line"><span class="lineno">  333</span>      <span class="keywordflow">if</span> (<a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx) != <a class="code hl_enumvalue" href="sbgl__types_8h.html#a5db06e881d2a1abea794560f03ca465da88268a99e90f428ccdff646abdaef6b3">SBGL_SUCCESS</a>) {</div>
+<div class="line"><span class="lineno">  334</span>        fprintf(stderr, <span class="stringliteral">&quot;Benchmark frame submission failed (result %d)\n&quot;</span>,</div>
+<div class="line"><span class="lineno">  335</span>                <a class="code hl_function" href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a>(ctx));</div>
+<div class="line"><span class="lineno">  336</span>        benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  337</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  338</span>      }</div>
+<div class="line"><span class="lineno">  339</span>      <a class="code hl_function" href="sbgl__voxel_8c.html#aefc55fbf251fb34630709aa3547afb39">sbgl_voxel_profile_submitted</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  340</span>      <a class="code hl_struct" href="structVoxelBenchmarkFrame.html">VoxelBenchmarkFrame</a> *sample = &amp;benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#a8340f275e959e3c447c3ee8350b14571">frames</a>[benchmarkFrame];</div>
+<div class="line"><span class="lineno">  341</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a15640746c7f484ce18777006a8a821c8">cpu_valid</a> = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  342</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a2753d16d68094cf1e8b5e1f5f8a1b671">camera_x</a> = camera.<a class="code hl_variable" href="structsbgl__Camera.html#aa90cace2accfcb092d7fe0f55505c46f">position</a>.<a class="code hl_variable" href="unionsbgl__Vec3.html#ae66f07fa8296dc38c18d0df318f9401b">x</a>;</div>
+<div class="line"><span class="lineno">  343</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a37644bdec6d37013b1b50802ccc9ad5d">width</a> = width;</div>
+<div class="line"><span class="lineno">  344</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aafaa9e1bc90f1873249971e3ed627960">height</a> = height;</div>
+<div class="line"><span class="lineno">  345</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#ac749317f4624920d00418193d06fa9f5">frame_ms</a> = (frameEnd - currentTime) * 1000.0;</div>
+<div class="line"><span class="lineno">  346</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a69e413fe64d1c9bfd67f43af2e905a7a">begin_ms</a> = (afterBegin - currentTime) * 1000.0;</div>
+<div class="line"><span class="lineno">  347</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a114b707ff84245e86337bb618fb27d73">update_ms</a> = (updateEnd - updateStart) * 1000.0;</div>
+<div class="line"><span class="lineno">  348</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#a7e624eac4f28cd2a1ca01e2231939066">cull_ms</a> = (cullEnd - updateEnd) * 1000.0;</div>
+<div class="line"><span class="lineno">  349</span>      sample-&gt;<a class="code hl_variable" href="structVoxelBenchmarkFrame.html#aff38b2efbae803997b71056b929b3fa0">draw_ms</a> = (frameEnd - cullEnd) * 1000.0;</div>
+<div class="line"><span class="lineno">  350</span>      benchmarkFrame++;</div>
+<div class="line"><span class="lineno">  351</span>    }</div>
+<div class="line"><span class="lineno">  352</span>  }</div>
+<div class="line"><span class="lineno">  353</span> </div>
+<div class="line"><span class="lineno">  354</span>  <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  355</span><span class="comment">   * Gracefully release all resources before shutting down.</span></div>
+<div class="line"><span class="lineno">  356</span><span class="comment">   */</span></div>
+<div class="line"><span class="lineno">  357</span>  <a class="code hl_function" href="sbgl_8h.html#ad31330828b674339c58edc4d5536fbf9">sbgl_DeviceWaitIdle</a>(ctx);</div>
+<div class="line"><span class="lineno">  358</span>  <span class="keywordflow">if</span> (benchmarkOptions.<a class="code hl_variable" href="structVoxelBenchmarkOptions.html#a7eef78f8b49144546d44f59ac07b500d">enabled</a>) {</div>
+<div class="line"><span class="lineno">  359</span>    <a class="code hl_struct" href="structsbgl__VoxelProfileSample.html">sbgl_VoxelProfileSample</a> completed[<a class="code hl_define" href="sbgl__voxel__profile_8h.html#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a>];</div>
+<div class="line"><span class="lineno">  360</span>    uint32_t count = <a class="code hl_function" href="sbgl__voxel_8c.html#a689ef33a1c938b2eb35d46a41e88f11e">sbgl_voxel_profile_drain</a>(voxelSys, completed);</div>
+<div class="line"><span class="lineno">  361</span>    <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; count; i++)</div>
+<div class="line"><span class="lineno">  362</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="voxel__benchmark_8c.html#a0409c28ecd61b0f43da91431d2284abe">voxel_benchmark_complete</a>(&amp;benchmark, &amp;completed[i]))</div>
+<div class="line"><span class="lineno">  363</span>        benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  364</span>    <span class="keywordflow">if</span> (benchmarkFrame != benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>) {</div>
+<div class="line"><span class="lineno">  365</span>      fprintf(stderr, <span class="stringliteral">&quot;Benchmark stopped after %u/%u frames\n&quot;</span>, benchmarkFrame,</div>
+<div class="line"><span class="lineno">  366</span>              benchmark.<a class="code hl_variable" href="structVoxelBenchmark.html#ac66f8d98b6aefd2b270756e250c534b0">count</a>);</div>
+<div class="line"><span class="lineno">  367</span>      benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  368</span>    }</div>
+<div class="line"><span class="lineno">  369</span>    <span class="keywordflow">if</span> (benchmarkOk &amp;&amp; !<a class="code hl_function" href="voxel__benchmark_8c.html#a31980018df4d5727f9a137e68c43b247">voxel_benchmark_report</a>(&amp;benchmark, initMs, setupMs))</div>
+<div class="line"><span class="lineno">  370</span>      benchmarkOk = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  371</span>    <a class="code hl_function" href="voxel__benchmark_8c.html#ac9615c085337b81fd00b5699420f90c2">voxel_benchmark_destroy</a>(&amp;benchmark);</div>
+<div class="line"><span class="lineno">  372</span>  }</div>
+<div class="line"><span class="lineno">  373</span>  <a class="code hl_function" href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a>(voxelSys);</div>
+<div class="line"><span class="lineno">  374</span>  <a class="code hl_function" href="sbgl_8h.html#aef6447577a5cbb924b01f2733c455ac6">sbgl_DestroyPipeline</a>(ctx, renderPipe);</div>
+<div class="line"><span class="lineno">  375</span>  <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, vertShader);</div>
+<div class="line"><span class="lineno">  376</span>  <a class="code hl_function" href="sbgl_8h.html#a64c887ee0507cffda227fe50f1fbae0f">sbgl_DestroyShader</a>(ctx, fragShader);</div>
+<div class="line"><span class="lineno">  377</span>  <a class="code hl_function" href="sbgl_8h.html#aa5669638ad915ea5af77fed3838556d9">sbgl_DestroyBuffer</a>(ctx, iBuf);</div>
+<div class="line"><span class="lineno">  378</span>  <a class="code hl_function" href="sbgl_8h.html#ae3d01d694e042f4e7c15e70a9fd285c5">sbgl_Shutdown</a>(ctx);</div>
+<div class="line"><span class="lineno">  379</span> </div>
+<div class="line"><span class="lineno">  380</span>  <span class="keywordflow">return</span> benchmarkOk ? 0 : 1;</div>
+<div class="line"><span class="lineno">  381</span>}</div>
 <div class="ttc" id="ainclude_2sbgl__input_8h_html_a9455a66b9ef155c04cad198d091f6ae4a321eac758b83b92465fa9406159689de"><div class="ttname"><a href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a321eac758b83b92465fa9406159689de">SBGL_MOUSE_MODE_NORMAL</a></div><div class="ttdeci">@ SBGL_MOUSE_MODE_NORMAL</div><div class="ttdef"><b>Definition</b> <a href="include_2sbgl__input_8h_source.html#l00154">sbgl_input.h:154</a></div></div>
 <div class="ttc" id="ainclude_2sbgl__input_8h_html_a9455a66b9ef155c04cad198d091f6ae4a5cdcaeae8bd609f476b58d8d8fd2326d"><div class="ttname"><a href="include_2sbgl__input_8h.html#a9455a66b9ef155c04cad198d091f6ae4a5cdcaeae8bd609f476b58d8d8fd2326d">SBGL_MOUSE_MODE_CAPTURED</a></div><div class="ttdeci">@ SBGL_MOUSE_MODE_CAPTURED</div><div class="ttdef"><b>Definition</b> <a href="include_2sbgl__input_8h_source.html#l00157">sbgl_input.h:156</a></div></div>
 <div class="ttc" id="asbgl_8h_html_a0495c705e827c8420b91fa1caaefddfd"><div class="ttname"><a href="sbgl_8h.html#a0495c705e827c8420b91fa1caaefddfd">sbgl_GetResult</a></div><div class="ttdeci">sbgl_Result sbgl_GetResult(sbgl_Context *ctx)</div><div class="ttdoc">Retrieves the last result code from the context.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__core_8c_source.html#l00086">sbgl_core.c:86</a></div></div>
@@ -592,16 +634,16 @@ Functions</h2></td></tr>
 <div class="ttc" id="asbgl__voxel_8c_html_aafdc1d76dddd39caacf363afa6492881"><div class="ttname"><a href="sbgl__voxel_8c.html#aafdc1d76dddd39caacf363afa6492881">sbgl_voxel_profile_enable</a></div><div class="ttdeci">void sbgl_voxel_profile_enable(sbgl_VoxelSystem *sys)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00205">sbgl_voxel.c:205</a></div></div>
 <div class="ttc" id="asbgl__voxel_8c_html_ad86c19a9f16aa83a064ab61ef8f5305f"><div class="ttname"><a href="sbgl__voxel_8c.html#ad86c19a9f16aa83a064ab61ef8f5305f">sbgl_voxel_profile_begin</a></div><div class="ttdeci">bool sbgl_voxel_profile_begin(sbgl_VoxelSystem *sys, uint64_t frame, sbgl_VoxelProfileSample *completed, bool *has_completed)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00247">sbgl_voxel.c:247</a></div></div>
 <div class="ttc" id="asbgl__voxel_8c_html_aefc55fbf251fb34630709aa3547afb39"><div class="ttname"><a href="sbgl__voxel_8c.html#aefc55fbf251fb34630709aa3547afb39">sbgl_voxel_profile_submitted</a></div><div class="ttdeci">void sbgl_voxel_profile_submitted(sbgl_VoxelSystem *sys)</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00264">sbgl_voxel.c:264</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a1768bbe2f3c920865d243813614a9937"><div class="ttname"><a href="sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937">sbgl_Voxel_GetInstanceAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetInstanceAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the instance buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00888">sbgl_voxel.c:888</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a3a9e5ed165ef0ab2e474a0a4d4515824"><div class="ttname"><a href="sbgl__voxel_8h.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_Voxel_Cull</a></div><div class="ttdeci">void sbgl_Voxel_Cull(sbgl_VoxelSystem *sys, sbgl_Mat4 view_proj)</div><div class="ttdoc">Performs GPU-driven frustum culling on voxel chunks. MUST be called BEFORE sbgl_BeginDrawing.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00752">sbgl_voxel.c:752</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a40e594169c5c4a8f0509f648ce10615b"><div class="ttname"><a href="sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_Voxel_GetPaletteAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetPaletteAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the material palette buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00893">sbgl_voxel.c:893</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a41809a1af58095efc6533b5c694e7a79"><div class="ttname"><a href="sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79">sbgl_Voxel_GetAABBAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetAABBAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the AABB buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00883">sbgl_voxel.c:883</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a44fc66e40e2b8b50395d489b6bd55913"><div class="ttname"><a href="sbgl__voxel_8h.html#a44fc66e40e2b8b50395d489b6bd55913">sbgl_Voxel_Update</a></div><div class="ttdeci">void sbgl_Voxel_Update(sbgl_VoxelSystem *sys, sbgl_Vec3 camera_pos)</div><div class="ttdoc">Updates the voxel system state based on the current camera position. This function handles chunk gene...</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00593">sbgl_voxel.c:593</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_a4f5ec98662308e420f74ca7b45f49b54"><div class="ttname"><a href="sbgl__voxel_8h.html#a4f5ec98662308e420f74ca7b45f49b54">sbgl_Voxel_Render</a></div><div class="ttdeci">void sbgl_Voxel_Render(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Issues the indirect draw calls for visible voxel chunks. MUST be called BETWEEN sbgl_BeginDrawing and...</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00811">sbgl_voxel.c:811</a></div></div>
-<div class="ttc" id="asbgl__voxel_8h_html_ab64e997e15caa3a28a8125f06ccb174f"><div class="ttname"><a href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a></div><div class="ttdeci">void sbgl_Voxel_Destroy(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Destroys the voxel system and releases all associated resources.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00849">sbgl_voxel.c:849</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a1768bbe2f3c920865d243813614a9937"><div class="ttname"><a href="sbgl__voxel_8h.html#a1768bbe2f3c920865d243813614a9937">sbgl_Voxel_GetInstanceAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetInstanceAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the instance buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00924">sbgl_voxel.c:924</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a3a9e5ed165ef0ab2e474a0a4d4515824"><div class="ttname"><a href="sbgl__voxel_8h.html#a3a9e5ed165ef0ab2e474a0a4d4515824">sbgl_Voxel_Cull</a></div><div class="ttdeci">void sbgl_Voxel_Cull(sbgl_VoxelSystem *sys, sbgl_Mat4 view_proj)</div><div class="ttdoc">Performs GPU-driven frustum culling on voxel chunks. MUST be called BEFORE sbgl_BeginDrawing.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00788">sbgl_voxel.c:788</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a40e594169c5c4a8f0509f648ce10615b"><div class="ttname"><a href="sbgl__voxel_8h.html#a40e594169c5c4a8f0509f648ce10615b">sbgl_Voxel_GetPaletteAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetPaletteAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the material palette buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00929">sbgl_voxel.c:929</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a41809a1af58095efc6533b5c694e7a79"><div class="ttname"><a href="sbgl__voxel_8h.html#a41809a1af58095efc6533b5c694e7a79">sbgl_Voxel_GetAABBAddress</a></div><div class="ttdeci">uint64_t sbgl_Voxel_GetAABBAddress(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Returns the device address of the AABB buffer.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00919">sbgl_voxel.c:919</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a44fc66e40e2b8b50395d489b6bd55913"><div class="ttname"><a href="sbgl__voxel_8h.html#a44fc66e40e2b8b50395d489b6bd55913">sbgl_Voxel_Update</a></div><div class="ttdeci">void sbgl_Voxel_Update(sbgl_VoxelSystem *sys, sbgl_Vec3 camera_pos)</div><div class="ttdoc">Updates the voxel system state based on the current camera position. This function handles chunk gene...</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00629">sbgl_voxel.c:629</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_a4f5ec98662308e420f74ca7b45f49b54"><div class="ttname"><a href="sbgl__voxel_8h.html#a4f5ec98662308e420f74ca7b45f49b54">sbgl_Voxel_Render</a></div><div class="ttdeci">void sbgl_Voxel_Render(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Issues the indirect draw calls for visible voxel chunks. MUST be called BETWEEN sbgl_BeginDrawing and...</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00847">sbgl_voxel.c:847</a></div></div>
+<div class="ttc" id="asbgl__voxel_8h_html_ab64e997e15caa3a28a8125f06ccb174f"><div class="ttname"><a href="sbgl__voxel_8h.html#ab64e997e15caa3a28a8125f06ccb174f">sbgl_Voxel_Destroy</a></div><div class="ttdeci">void sbgl_Voxel_Destroy(sbgl_VoxelSystem *sys)</div><div class="ttdoc">Destroys the voxel system and releases all associated resources.</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00885">sbgl_voxel.c:885</a></div></div>
 <div class="ttc" id="asbgl__voxel_8h_html_ac8f9c1b283a72e4bcf80d87d4f1f9752"><div class="ttname"><a href="sbgl__voxel_8h.html#ac8f9c1b283a72e4bcf80d87d4f1f9752">sbgl_Voxel_Create</a></div><div class="ttdeci">sbgl_VoxelSystem * sbgl_Voxel_Create(sbgl_Context *ctx, const sbgl_VoxelConfig *config)</div><div class="ttdoc">Creates and initializes a new voxel system. This operation allocates GPU resources and internal track...</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel_8c_source.html#l00281">sbgl_voxel.c:281</a></div></div>
 <div class="ttc" id="asbgl__voxel__profile_8h_html_adfdc98b2ccf4a9b44cf5061768c07106"><div class="ttname"><a href="sbgl__voxel__profile_8h.html#adfdc98b2ccf4a9b44cf5061768c07106">SBGL_VOXEL_PROFILE_SLOTS</a></div><div class="ttdeci">#define SBGL_VOXEL_PROFILE_SLOTS</div><div class="ttdef"><b>Definition</b> <a href="sbgl__voxel__profile_8h_source.html#l00007">sbgl_voxel_profile.h:7</a></div></div>
-<div class="ttc" id="astructRenderPushConstants_html"><div class="ttname"><a href="structRenderPushConstants.html">RenderPushConstants</a></div><div class="ttdoc">Push constants for the graphics pipeline.</div><div class="ttdef"><b>Definition</b> <a href="voxel3D__main_8c_source.html#l00019">voxel3D_main.c:19</a></div></div>
+<div class="ttc" id="astructRenderPushConstants_html"><div class="ttname"><a href="structRenderPushConstants.html">RenderPushConstants</a></div><div class="ttdoc">Push constants for the graphics pipeline.</div><div class="ttdef"><b>Definition</b> <a href="voxel3D__main_8c_source.html#l00020">voxel3D_main.c:20</a></div></div>
 <div class="ttc" id="astructVoxelBenchmarkFrame_html"><div class="ttname"><a href="structVoxelBenchmarkFrame.html">VoxelBenchmarkFrame</a></div><div class="ttdef"><b>Definition</b> <a href="voxel__benchmark_8h_source.html#l00022">voxel_benchmark.h:22</a></div></div>
 <div class="ttc" id="astructVoxelBenchmarkFrame_html_a114b707ff84245e86337bb618fb27d73"><div class="ttname"><a href="structVoxelBenchmarkFrame.html#a114b707ff84245e86337bb618fb27d73">VoxelBenchmarkFrame::update_ms</a></div><div class="ttdeci">double update_ms</div><div class="ttdef"><b>Definition</b> <a href="voxel__benchmark_8h_source.html#l00027">voxel_benchmark.h:27</a></div></div>
 <div class="ttc" id="astructVoxelBenchmarkFrame_html_a15640746c7f484ce18777006a8a821c8"><div class="ttname"><a href="structVoxelBenchmarkFrame.html#a15640746c7f484ce18777006a8a821c8">VoxelBenchmarkFrame::cpu_valid</a></div><div class="ttdeci">bool cpu_valid</div><div class="ttdef"><b>Definition</b> <a href="voxel__benchmark_8h_source.html#l00023">voxel_benchmark.h:23</a></div></div>
